@@ -138,7 +138,7 @@ screen main_menu():
                     style "bojong_menu_btn"
 
             null height 30
-            text "v1.0 • Visual Novel Ren'Py":
+            text "v1.1 • Visual Novel Ren'Py":
                 size 19
                 color "#94a3b8"
                 xalign 0.0
@@ -438,7 +438,7 @@ screen activity_selector(current_day, slot_num):
                                 size 28
                                 bold True
                                 color "#fb923c"
-                            text "+Rp65.000":
+                            text "+Rp75.000":
                                 size 22
                                 bold True
                                 color "#4ade80"
@@ -450,10 +450,10 @@ screen activity_selector(current_day, slot_num):
                             size 18
                             color "#94a3b8"
 
-                # 4. Hangout Warnet
+                # 4. Hangout Warnet (Khusus Slot 1 sesuai GDD v1.1 & Master Notes)
                 button:
                     style "activity_card"
-                    sensitive can_afford(COST_WARNET)
+                    sensitive (slot_num == 1 and can_afford_warnet())
                     action [ Play("sound", "audio/sfx/ui_click.wav"), Return("warnet") ]
                     vbox:
                         spacing 8
@@ -462,18 +462,26 @@ screen activity_selector(current_day, slot_num):
                             text "Hangout – Warnet":
                                 size 28
                                 bold True
-                                color ("#a78bfa" if can_afford(COST_WARNET) else "#64748b")
-                            text "-Rp10.000":
-                                size 22
+                                color ("#a78bfa" if (slot_num == 1 and can_afford_warnet()) else "#64748b")
+                            text "-Rp30.000 • Slot 1":
+                                size 20
                                 bold True
-                                color ("#f87171" if can_afford(COST_WARNET) else "#64748b")
+                                color ("#f87171" if (slot_num == 1 and can_afford_warnet()) else "#64748b")
                                 xalign 1.0
-                        if can_afford(COST_WARNET):
+                        if slot_num != 1:
+                            text "Hanya tersedia pada Slot 1 (Pagi–Siang) bersama Jonathan.":
+                                size 20
+                                color "#94a3b8"
+                        elif can_afford_warnet():
                             text "Mabar game bareng Jonathan di warnet langganan untuk melepas penat kuliah.":
                                 size 20
                                 color "#cbd5e1"
+                        elif date_scheduled_today and can_afford(COST_WARNET):
+                            text "Sisakan minimal Rp30.000 untuk Date bersama Alya di Slot 2 hari ini.":
+                                size 20
+                                color "#fbbf24"
                         else:
-                            text "Uang tidak mencukupi (butuh minimal Rp10.000).":
+                            text "Uang tidak mencukupi (butuh minimal Rp30.000).":
                                 size 20
                                 color "#ef4444"
                         text "Lokasi: Warnet Bareng Jonathan":
@@ -518,17 +526,17 @@ screen activity_selector(current_day, slot_num):
                     ysize 176
                     vbox:
                         spacing 6
-                        text "CATATAN TARGET DAY 7":
+                        text "CATATAN TARGET DAY 7 (6 ENDING FINAL)":
                             size 22
                             bold True
                             color "#fbbf24"
                         text "• Good Ending: Uang >= Rp400.000, Skripsi 100%, Love >= 50%":
                             size 19
                             color "#e2e8f0"
-                        text "• Special Ending: Uang >= Rp400.000, Skripsi 100%, Love 100%":
+                        text "• Bonus Melamar Alya: Capai Good Ending dengan Love 100%!":
                             size 19
                             color "#fda4af"
-                        text "• Tips: Sisakan minimal Rp30.000 untuk event Date dengan Alya!":
+                        text "• Tips: Sisakan minimal Rp30.000 untuk Date Day 2 & Day 5!":
                             size 18
                             color "#94a3b8"
 
@@ -622,17 +630,17 @@ screen target_guide_modal():
                 size 22
                 color ("#4ade80" if thesis >= TARGET_THESIS else "#e2e8f0")
 
-            text "• Love Meter Alya: {b}[love]%{/b}   (Good >= 50%, Special = 100%)":
+            text "• Love Meter Alya: {b}[love]%{/b}   (Cukup >= 50%, Bonus Melamar = 100%)":
                 size 22
                 color ("#fda4af" if love >= TARGET_LOVE_GOOD else "#e2e8f0")
 
             null height 8
 
-            text "{b}Aturan Penting:{/b}":
+            text "{b}Aturan Penting (Balancing Final v1.1):{/b}":
                 size 24
                 color "#ffffff"
 
-            text "• Setiap hari (Day 1–6) memiliki 2 slot: Pagi–Siang dan Sore–Malam.\n• Event Date bersama Alya hadir di Day 2 dan Day 5 (biaya Rp30.000, +30% Love; menolak -20% Love).\n• Karaoke bersama Radit di Slot 2 gratis, tapi membuat Kevin bangun kesiangan sehingga Slot 1 besok terlewat!\n• Kerja Barista (+Rp75.000) & Kurir (+Rp65.000); Warnet (-Rp10.000).":
+            text "• Setiap hari (Day 1–6) memiliki 2 slot: Pagi–Siang dan Sore–Malam (aktivitas boleh diulang).\n• Kerja Kurir (+Rp75.000) & Barista (+Rp75.000); Skripsi (+18% per sesi, 5x = 100%).\n• Warnet khusus Slot 1 (-Rp30.000); Karaoke khusus Slot 2 (Rp0, tapi Slot 1 besok terlewat!).\n• Date bersama Alya hadir di Day 2 & Day 5 Slot 2 (-Rp30.000, +30% Love; menolak -20% Love).\n• Terdapat 6 Ending Final di Day 7 berdasarkan kombinasi Uang, Skripsi, dan Love Meter.":
                 size 20
                 color "#cbd5e1"
                 line_spacing 6
@@ -671,8 +679,8 @@ screen ending_summary(ending_type, ending_title, ending_desc):
             xfill True
             spacing 18
 
-            if ending_type == "special":
-                text "★ SPECIAL ENDING TERCAPAI ★":
+            if ending_type == "good_proposal":
+                text "★ GOOD ENDING (BONUS MELAMAR ALYA) ★":
                     size 26
                     bold True
                     color "#fb7185"
@@ -683,8 +691,20 @@ screen ending_summary(ending_type, ending_title, ending_desc):
                     bold True
                     color "#4ade80"
                     xalign 0.5
+            elif ending_type in ("success_cost", "humble", "graduated_loss"):
+                text "◆ ENDING TERCAPAI (LULUS DENGAN KONSEKUENSI)":
+                    size 26
+                    bold True
+                    color "#fbbf24"
+                    xalign 0.5
+            elif ending_type == "dropout":
+                text "✕ ENDING: DROP OUT":
+                    size 26
+                    bold True
+                    color "#fb923c"
+                    xalign 0.5
             else:
-                text "✕ BAD ENDING":
+                text "✕ ENDING: THE WORST OUTCOME":
                     size 26
                     bold True
                     color "#f87171"
@@ -757,8 +777,8 @@ screen ending_summary(ending_type, ending_title, ending_desc):
                             size 34
                             bold True
                             color ("#fb7185" if love >= TARGET_LOVE_GOOD else "#f87171")
-                        if love >= TARGET_LOVE_SPECIAL:
-                            text "100% — Cinta Sempurna!":
+                        if love >= TARGET_LOVE_PROPOSAL:
+                            text "100% — Bonus Melamar Terbuka!":
                                 size 18
                                 color "#fda4af"
                         elif love >= TARGET_LOVE_GOOD:
