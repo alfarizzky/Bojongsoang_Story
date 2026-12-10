@@ -1,0 +1,17 @@
+# Ren'Py compiled & generated files
+*.rpyc
+*.rpymc
+*.rpyb
+*.rpa
+game/cache/
+game/saves/
+errors.txt
+traceback.txt
+log.txt
+*.bak
+*~
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
