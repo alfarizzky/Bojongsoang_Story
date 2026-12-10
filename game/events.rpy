@@ -72,7 +72,7 @@ label event_day1_morning:
     # SCENE 5 — TUTORIAL AKTIVITAS
     scene bg kamar_siang with dissolve
     show kevin kos at pos_center with dissolve
-    "Sebagai mahasiswa semester 14 yang harus menyelesaikan skripsi (100%), mengumpulkan minimal Rp400.000 untuk biaya kos dan sidang, serta menjaga hubungannya dengan Alya, Kevin harus mengatur waktunya dengan baik."
+    "Sebagai mahasiswa semester 14 yang harus menyelesaikan skripsi (100%%), mengumpulkan minimal Rp400.000 untuk biaya kos dan sidang, serta menjaga hubungannya dengan Alya, Kevin harus mengatur waktunya dengan baik."
     "Setiap hari (Day 1–Day 6), Kevin memiliki dua slot aktivitas: Slot 1 (pagi hingga siang) dan Slot 2 (sore hingga malam). Aktivitas yang sama boleh dipilih kembali di kedua slot."
     "Warnet hanya tersedia di Slot 1 (-Rp30.000), sedangkan Karaoke hanya di Slot 2 (gratis, tetapi membuat Slot 1 besok hangus karena bangun kesiangan)."
     return
@@ -529,7 +529,7 @@ label event_day6_morning:
     scene bg kamar_siang with dissolve
     show kevin kos at pos_center with dissolve
     k "Hari ke-6—hari terakhir untuk menyiapkan segalanya sebelum besok menghadapi Hari ke-7!"
-    k "Status saat ini: Uang [format_rupiah(money)] (target Rp400.000), Skripsi [thesis]% (target 100%), dan Love Meter [love]%."
+    k "Status saat ini: Uang [format_rupiah(money)] (target Rp400.000), Skripsi [thesis]%% (target 100%%), dan Love Meter [love]%%."
     k "Tidak boleh ada langkah yang sia-sia hari ini."
     return
 

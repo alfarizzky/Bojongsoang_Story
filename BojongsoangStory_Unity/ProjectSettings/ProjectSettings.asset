@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 27
+  productGUID: 4b6f6a6f6e67736f616e6753746f7279
+  companyName: MBC Laboratory Workshop 2026
+  productName: Bojongsoang Story
+  bundleVersion: 1.1
+  defaultScreenWidth: 1920
+  defaultScreenHeight: 1080
+  fullscreenMode: 1
+  runInBackground: 1
+  resizableWindow: 1
+  activeInputHandler: 2
+  colorSpace: 1
