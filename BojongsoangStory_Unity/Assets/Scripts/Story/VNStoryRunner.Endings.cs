@@ -55,7 +55,9 @@ namespace BojongsoangStory
         private IEnumerator EndingGood()
         {
             Bgm("ending_good", 1.4f);
-            SplashArt("splash_good_ending");
+            stage.SetCinematicMode(StageCinematicMode.Celebration);
+            SplashArt("splash_good_ending", 0.9f);
+            yield return stage.FlashColor(new Color(1f, 0.97f, 0.88f, 0.70f), 0.10f, 0.06f, 0.50f);
 
             yield return Narrate("Setelah melewati perjuangan panjang di semester 14, Kevin akhirnya resmi dinyatakan lulus. Sidang skripsinya berjalan lancar, dan dosen pembimbing yang selama ini tegas akhirnya mengangguk puas.");
             yield return Narrate($"Tabungan hasil kerja kerasnya selama ini ({GameState.FormatRupiah(state.money)}) cukup untuk melunasi seluruh kebutuhan kos dan biaya administrasi kelulusan tanpa harus merasa terbebani.");
@@ -68,6 +70,7 @@ namespace BojongsoangStory
             yield return Narrate("Kevin tersenyum tipis. Untuk pertama kalinya setelah sekian lama, masa depan tidak lagi terasa menakutkan. Perjuangannya di Bojongsoang ditutup dengan kemenangan yang utuh.");
 
             Bgm("chapter_complete", 1.0f);
+            stage.SetCinematicMode(StageCinematicMode.None);
             screens.ShowEndingSummary(
                 EndingType.Good,
                 "GOOD ENDING — Akhirnya, Sarjana",
@@ -79,7 +82,9 @@ namespace BojongsoangStory
         private IEnumerator EndingGoodProposal()
         {
             Bgm("ending_good", 1.4f);
-            SplashArt("splash_good_ending");
+            stage.SetCinematicMode(StageCinematicMode.Celebration);
+            SplashArt("splash_good_ending", 0.9f);
+            yield return stage.FlashColor(new Color(1f, 0.97f, 0.88f, 0.70f), 0.10f, 0.06f, 0.50f);
 
             yield return Narrate("Setelah melewati perjuangan panjang di semester 14, Kevin akhirnya resmi dinyatakan lulus. Sidang skripsinya berjalan lancar, dan dosen pembimbing yang selama ini tegas akhirnya mengangguk puas.");
             yield return Narrate($"Tabungan hasil kerja kerasnya selama ini ({GameState.FormatRupiah(state.money)}) cukup untuk melunasi seluruh kebutuhan kos dan biaya administrasi kelulusan tanpa harus merasa terbebani.");
@@ -88,9 +93,10 @@ namespace BojongsoangStory
             yield return Say(CharacterId.Alya, "Selamat ya, Bub! Akhirnya kamu resmi lulus juga! Aku bangga banget sama kamu.");
             yield return Say(CharacterId.Kevin, "Makasih udah selalu nemenin dan sabar sama aku selama ini.");
 
-            // CABANG B — BONUS ADEGAN MELAMAR ALYA
-            yield return stage.FlashColor(new Color(1f, 1f, 1f, 0.85f), 0.1f, 0.06f, 0.35f);
-            SplashArt("splash_melamar");
+            // CABANG B — BONUS ADEGAN MELAMAR ALYA (Transisi Cahaya Romantis)
+            yield return stage.FlashColor(new Color(1f, 0.90f, 0.96f, 0.88f), 0.14f, 0.10f, 0.60f);
+            stage.SetCinematicMode(StageCinematicMode.Romance);
+            SplashArt("splash_melamar", 0.85f);
 
             yield return Narrate("Setelah tawa mereka mereda, Kevin terdiam sejenak. Raut wajahnya yang biasanya cuek berubah menjadi jauh lebih serius.");
             yield return Say(CharacterId.Kevin, "Sekarang skripsi udah selesai, dan aku udah siap mulai hidup baru. Selama ini kamu satu-satunya orang yang selalu ada di samping aku.");
@@ -100,6 +106,7 @@ namespace BojongsoangStory
             yield return Narrate("Dengan gelar sarjana di tangan, finansial yang aman, dan Alya yang menerima lamarannya, Kevin menutup kisahnya di Bojongsoang dengan akhir paling indah yang bisa ia impikan.");
 
             Bgm("chapter_complete", 1.0f);
+            stage.SetCinematicMode(StageCinematicMode.None);
             screens.ShowEndingSummary(
                 EndingType.GoodProposal,
                 "GOOD ENDING (TRUE) — Akhirnya, Sarjana & Awal Selamanya",
@@ -196,29 +203,39 @@ namespace BojongsoangStory
             yield return stage.FadeBlack(false, 0.25f);
         }
 
-        // ENDING 6 — THE WORST OUTCOME
+        // ENDING 6 — THE WORST OUTCOME (Psychological Thriller Atmosphere)
         private IEnumerator EndingWorstOutcome()
         {
-            Bgm("ending_bad", 1.4f);
-            SplashArt("splash_the_worst_outcome");
+            Bgm("horror", 1.2f);
+            stage.SetHorrorAtmosphere(true);
+            stage.SetThrillerEffect(true);
+            SplashArt("splash_the_worst_outcome", 0.9f);
+            Sfx("heartbeat", 0.9f);
 
             yield return Narrate($"Semester 14 akhirnya berakhir. Namun, Kevin tidak berhasil menyelesaikan skripsinya (terhenti di {state.thesis} persen). Setelah melewati batas waktu yang diberikan, ia dinyatakan Drop Out.");
             yield return Narrate($"Kondisi keuangannya juga semakin memburuk. Uang yang dimilikinya ({GameState.FormatRupiah(state.money)}) tidak cukup untuk memenuhi kebutuhan kos dan biaya hidup ke depannya.");
             yield return Narrate("Sementara itu, hubungannya dengan Alya telah benar-benar berakhir. Setelah berkali-kali merasa diabaikan dan dikesampingkan, Alya memilih pergi meninggalkan Kevin.");
-            yield return Narrate("Malam itu, Kevin kembali berada di kamar kosnya. Laptopnya masih menyala, menampilkan dokumen skripsi yang belum selesai. Tidak ada pesan baru di ponselnya.");
-            yield return Narrate("Tidak ada lagi yang bisa ia ajak bicara. Tidak ada lagi seseorang yang menunggunya pulang.");
 
-            StopBgm(1.2f);
-            yield return stage.FadeBlack(true, 0.7f);
+            Sfx("heartbeat", 1.0f);
+            stage.TriggerShake(8f, 0.35f);
+            yield return Narrate("Malam itu, ruang belajar kosnya terasa jauh lebih sempit dan dingin dari biasanya. Lampu meja berkedip redup, menyorot kertas skripsi yang berserakan di lantai dan layar laptop yang tak pernah tuntas.");
+            yield return Narrate("Ponsel di atas meja tergeletak dengan layar gelap. Tidak ada satu pun pesan masuk. Tidak ada lagi yang bisa ia ajak bicara. Tidak ada lagi seseorang yang menunggunya pulang.");
+
+            Sfx("stinger", 0.85f);
+            yield return stage.FlashColor(new Color(0.05f, 0.0f, 0.02f, 0.85f), 0.08f, 0.12f, 0.55f);
+            StopBgm(1.4f);
+            yield return stage.FadeBlack(true, 0.85f);
             yield return Wait(0.6f);
-            yield return stage.FadeBlack(false, 0.5f);
+            yield return stage.FadeBlack(false, 0.6f);
 
-            yield return Narrate("Kamar kos itu terbenam dalam sunyi yang dingin. Semua perjuangan, harapan, dan kesempatan yang pernah ia miliki di Bojongsoang berakhir tanpa sisa di kamar kecil itu.");
+            yield return Narrate("Ruang belajar itu terbenam dalam sunyi yang mencekam. Semua perjuangan, harapan, dan kesempatan yang pernah ia miliki di Bojongsoang seakan padam begitu saja di balik pintu yang tertutup.");
 
-            yield return stage.FadeBlack(true, 0.6f);
+            yield return stage.FadeBlack(true, 0.7f);
+            stage.SetThrillerEffect(false);
+            stage.SetHorrorAtmosphere(false);
             screens.ShowEndingSummary(
                 EndingType.WorstOutcome,
-                "THE WORST OUTCOME — Akhir dari Segalanya",
+                "THE WORST OUTCOME — Sunyi di Ruang Belajar",
                 "Kevin resmi Drop Out, kondisi keuangannya tidak mencukupi kebutuhan kos, dan hubungannya dengan Alya berakhir."
             );
             yield return stage.FadeBlack(false, 0.25f);

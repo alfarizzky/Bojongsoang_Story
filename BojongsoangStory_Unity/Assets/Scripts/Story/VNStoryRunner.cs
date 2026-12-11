@@ -14,6 +14,7 @@ namespace BojongsoangStory
         private VNAudioManager audioMgr;
 
         private Coroutine activeFlow;
+        private GameState sceneCheckpointState;
 
         public GameState State => state;
 
@@ -35,9 +36,11 @@ namespace BojongsoangStory
         {
             StopFlow();
             state.Reset();
+            sceneCheckpointState = state.Clone();
             dialogue.ClearBacklog();
             dialogue.ResetModes();
             dialogue.ClosePhoneImmediate();
+            stage.SetThrillerEffect(false);
             stage.SetHorrorAtmosphere(false);
             screens.BindState(state);
             activeFlow = StartCoroutine(RunFullGame(false));
@@ -48,12 +51,24 @@ namespace BojongsoangStory
             if (loadedState == null) return;
             StopFlow();
             state = loadedState.Clone();
+            sceneCheckpointState = state.Clone();
             dialogue.ClearBacklog();
             dialogue.ResetModes();
             dialogue.ClosePhoneImmediate();
+            stage.SetThrillerEffect(false);
             stage.SetHorrorAtmosphere(false);
             screens.BindState(state);
             activeFlow = StartCoroutine(RunFullGame(true));
+        }
+
+        public void RestartCurrentScene()
+        {
+            if (sceneCheckpointState == null)
+            {
+                StartNewGame();
+                return;
+            }
+            LoadSavedGame(sceneCheckpointState);
         }
 
         public void StopToMainMenu()
@@ -61,6 +76,7 @@ namespace BojongsoangStory
             StopFlow();
             dialogue.SetDialogueVisible(false);
             dialogue.ClosePhoneImmediate();
+            stage.SetThrillerEffect(false);
             stage.SetHorrorAtmosphere(false);
             stage.HideAllCharacters(0.1f);
             screens.ShowMainMenu(true);
@@ -149,6 +165,8 @@ namespace BojongsoangStory
 
             if (!fromSave || state.checkpointId == "prologue")
             {
+                state.checkpointId = "prologue";
+                sceneCheckpointState = state.Clone();
                 yield return RunPrologue();
                 state.day = 1;
                 state.currentSlot = 1;
@@ -157,6 +175,8 @@ namespace BojongsoangStory
 
             if (state.checkpointId == "day7" || state.day >= 7)
             {
+                state.checkpointId = "day7";
+                sceneCheckpointState = state.Clone();
                 yield return RunDay7Climax();
                 yield break;
             }
@@ -170,6 +190,7 @@ namespace BojongsoangStory
                 if (!resumingMidDay || state.checkpointId == "day_start")
                 {
                     state.checkpointId = "day_start";
+                    sceneCheckpointState = state.Clone();
                     state.dateScheduledToday = false;
                     state.lastSlot2Activity = "";
                     screens.SetHudVisible(false);
@@ -342,6 +363,7 @@ namespace BojongsoangStory
                 {
                     state.currentSlot = 1;
                     state.checkpointId = "slot1";
+                    sceneCheckpointState = state.Clone();
                     screens.SetHudVisible(true);
                     screens.RefreshHudImmediate();
 
@@ -361,6 +383,7 @@ namespace BojongsoangStory
                 // -------------------------------------------------------------
                 state.currentSlot = 2;
                 state.checkpointId = "slot2";
+                sceneCheckpointState = state.Clone();
                 screens.SetHudVisible(true);
                 screens.RefreshHudImmediate();
 

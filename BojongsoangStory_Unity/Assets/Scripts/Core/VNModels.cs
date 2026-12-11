@@ -59,6 +59,14 @@ namespace BojongsoangStory
         GhostFloat
     }
 
+    public enum StageCinematicMode
+    {
+        None,
+        Celebration,
+        Romance,
+        Thriller
+    }
+
     public enum ActivityType
     {
         Skripsi,
@@ -104,6 +112,7 @@ namespace BojongsoangStory
 
         // Checkpoint untuk Save/Load: "prologue", "day_start", "slot1", "slot2", "day7"
         public string checkpointId = "prologue";
+        public string saveName = "";
         public string saveTimestamp = "";
         public string summaryText = "";
 
@@ -129,6 +138,7 @@ namespace BojongsoangStory
             day4HorrorDone = false;
 
             checkpointId = "prologue";
+            saveName = "";
             saveTimestamp = "";
             summaryText = "";
         }
@@ -154,6 +164,11 @@ namespace BojongsoangStory
         public void AddLove(int delta)
         {
             love = Mathf.Clamp(love + delta, 0, 100);
+        }
+
+        public bool IsThesisCompleted()
+        {
+            return thesis >= GameConfig.TargetThesis;
         }
 
         public bool CanAfford(int cost)
@@ -227,6 +242,42 @@ namespace BojongsoangStory
         public Color speakerColor;
         public string text;
         public bool isChat;
+    }
+
+    public class StageSlotSnapshot
+    {
+        public StageSlot slot;
+        public bool visible;
+        public string spriteKey;
+        public CharacterId ownerId;
+        public SpriteFxMode fxMode;
+    }
+
+    public class StageSnapshot
+    {
+        public string bgKey = "black";
+        public bool isSplash;
+        public string propKey = "";
+        public bool horrorMode;
+        public StageCinematicMode cinematicMode = StageCinematicMode.None;
+        public System.Collections.Generic.List<StageSlotSnapshot> slots = new System.Collections.Generic.List<StageSlotSnapshot>();
+    }
+
+    public class PhoneMessageSnapshot
+    {
+        public CharacterId sender;
+        public string message;
+    }
+
+    public class DialogueStepSnapshot
+    {
+        public CharacterId speaker;
+        public string text;
+        public bool isChat;
+        public bool phoneOpen;
+        public CharacterId phoneContact;
+        public System.Collections.Generic.List<PhoneMessageSnapshot> phoneMessages = new System.Collections.Generic.List<PhoneMessageSnapshot>();
+        public StageSnapshot stage;
     }
 
     public class ChoiceOption

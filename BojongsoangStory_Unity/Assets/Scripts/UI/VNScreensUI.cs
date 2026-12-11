@@ -76,17 +76,26 @@ namespace BojongsoangStory
         private RectTransform saveLoadGrid;
         private bool isSaveMode;
 
+        // Custom Save Name Input Prompt
+        private GameObject saveNamePromptRoot;
+        private UnityEngine.UI.Text saveNamePromptTitle;
+        private UnityEngine.UI.Text saveNamePromptSub;
+        private UnityEngine.UI.InputField saveNameInput;
+        private int pendingSaveSlot = -1;
+
         private GameObject settingsModalRoot;
         private UnityEngine.UI.Text bgmPctTxt;
         private UnityEngine.UI.Text sfxPctTxt;
         private UnityEngine.UI.Text speedValTxt;
         private UnityEngine.UI.Text autoValTxt;
+        private GameObject restartSceneBtnObj;
         private GameObject returnMenuBtnObj;
 
         private GameObject aboutModalRoot;
 
         public Action OnStartNewGame;
         public Action<GameState> OnLoadGameState;
+        public Action OnRestartScene;
         public Action OnReturnToMainMenu;
 
         private bool inGameplay;
@@ -113,6 +122,7 @@ namespace BojongsoangStory
             BuildNotesObjectiveModal(parentCanvas);
             BuildBacklogModal(parentCanvas);
             BuildSaveLoadModal(parentCanvas);
+            BuildSaveNamePromptModal(parentCanvas);
             BuildSettingsModal(parentCanvas);
             BuildAboutModal(parentCanvas);
 
@@ -137,6 +147,47 @@ namespace BojongsoangStory
                 menuCharaRect.anchoredPosition = new Vector2(440f, -10f + yOff);
                 menuCharaRect.localRotation = Quaternion.Euler(0f, 0f, rot);
             }
+
+            // Allow Enter / Escape inside the Custom Save Name dialog
+            if (saveNamePromptRoot != null && saveNamePromptRoot.activeSelf)
+            {
+                if (IsPromptSubmitPressed())
+                {
+                    ConfirmSaveWithCustomName();
+                }
+                else if (IsPromptCancelPressed())
+                {
+                    CloseSaveNamePrompt();
+                }
+            }
+        }
+
+        private bool IsPromptSubmitPressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame))
+                return true;
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+                return true;
+#endif
+            return false;
+        }
+
+        private bool IsPromptCancelPressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && kb.escapeKey.wasPressedThisFrame)
+                return true;
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+            if (Input.GetKeyDown(KeyCode.Escape))
+                return true;
+#endif
+            return false;
         }
 
         private void OnDestroy()
@@ -159,6 +210,7 @@ namespace BojongsoangStory
                 (notesModalRoot != null && notesModalRoot.activeSelf) ||
                 (backlogModalRoot != null && backlogModalRoot.activeSelf) ||
                 (saveLoadModalRoot != null && saveLoadModalRoot.activeSelf) ||
+                (saveNamePromptRoot != null && saveNamePromptRoot.activeSelf) ||
                 (settingsModalRoot != null && settingsModalRoot.activeSelf) ||
                 (aboutModalRoot != null && aboutModalRoot.activeSelf) ||
                 (activityRoot != null && activityRoot.activeSelf) ||
@@ -381,6 +433,7 @@ namespace BojongsoangStory
                 if (endingRoot != null) endingRoot.SetActive(false);
                 if (activityRoot != null) activityRoot.SetActive(false);
                 if (notesModalRoot != null) notesModalRoot.SetActive(false);
+                if (saveNamePromptRoot != null) saveNamePromptRoot.SetActive(false);
                 if (dialogueUI != null)
                 {
                     dialogueUI.SetDialogueVisible(false);
@@ -561,7 +614,7 @@ namespace BojongsoangStory
                 memoBox.transform,
                 "<b>CATATAN TARGET DAY 7 & ATURAN PERMAINAN:</b>\n" +
                 "• <b>Good Ending:</b> Uang >= Rp400.000, Skripsi 100%, dan Love Alya >= 50% (Love 100% membuka bonus melamar!).\n" +
-                "• <b>2 Slot Waktu/Hari (Day 1–6):</b> Pagi–Siang & Sore–Malam. Aktivitas yang sama boleh diulang.\n" +
+                "• <b>2 Slot Waktu/Hari (Day 1–6):</b> Pagi–Siang & Sore–Malam. Jika Skripsi sudah <b>100%</b>, aktivitas Skripsi otomatis terkunci.\n" +
                 "• <b>Kerja Paruh Waktu:</b> Kurir & Barista sama-sama memberi <b>+Rp75.000</b>.\n" +
                 "• <b>Hangout:</b> Warnet khusus Slot 1 (<b>-Rp30.000</b>); Karaoke khusus Slot 2 (<b>Rp0</b>, namun Slot 1 besok hangus!).\n" +
                 "• <b>Date Alya (Day 2 & Day 5 Slot 2):</b> Terima (-Rp30.000, +30% Love) atau Tolak (-20% Love).",
@@ -807,15 +860,17 @@ namespace BojongsoangStory
 
             ActivityType? selected = null;
 
-            bool thesisMax = liveState.thesis >= 100;
+            bool thesisMax = liveState.IsThesisCompleted();
             AddLocationActivityCard(
                 "Progres Skripsi",
-                thesisMax ? "100% SELESAI" : "+18% Skripsi",
-                "Kerjakan revisi di kos atau bimbingan dosen di kampus.",
-                "Biaya: Rp0  •  Slot 1 & 2",
+                thesisMax ? "100% SELESAI • TERKUNCI" : "+18% Skripsi",
+                thesisMax
+                    ? "Skripsi sudah mencapai 100% dan tuntas! Aktivitas ini tidak dapat dipilih lagi."
+                    : "Kerjakan revisi di kos atau bimbingan dosen di kampus.",
+                thesisMax ? "Status: Siap Sidang • Pilih aktivitas lain" : "Biaya: Rp0  •  Slot 1 & 2",
                 "kampus",
-                VNTheme.IndigoBloom,
-                true,
+                thesisMax ? VNTheme.SageDeep : VNTheme.IndigoBloom,
+                !thesisMax,
                 () => selected = ActivityType.Skripsi
             );
 
@@ -1324,10 +1379,127 @@ namespace BojongsoangStory
             grid.constraintCount = 2;
         }
 
+        private void BuildSaveNamePromptModal(Transform parent)
+        {
+            UnityEngine.UI.Image dim = VNTheme.CreatePanel("SaveNamePromptModal", parent, VNTheme.BackdropDim, null, true);
+            VNTheme.StretchFull(dim.rectTransform);
+            saveNamePromptRoot = dim.gameObject;
+
+            UnityEngine.UI.Image card = VNTheme.CreatePanel("PromptCard", dim.transform, VNTheme.PetalPaper, VNTheme.OutlinedCardSprite, true);
+            card.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
+            card.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            card.rectTransform.sizeDelta = new Vector2(720f, 356f);
+            VNTheme.AddHardShadow(card.gameObject, 10f, -12f);
+
+            UnityEngine.UI.VerticalLayoutGroup vl = card.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
+            vl.padding = new RectOffset(40, 40, 32, 32);
+            vl.spacing = 14f;
+            vl.childControlWidth = true;
+            vl.childControlHeight = false;
+            vl.childForceExpandWidth = true;
+
+            saveNamePromptTitle = VNTheme.CreateText("Title", card.transform, "BERI NAMA SAVE — SLOT 1", 28, VNTheme.IndigoBloom, TextAnchor.MiddleLeft, true, false);
+            saveNamePromptTitle.rectTransform.sizeDelta = new Vector2(0f, 38f);
+
+            saveNamePromptSub = VNTheme.CreateText("Sub", card.transform, "Masukkan nama save pilihanmu agar mudah ditemukan saat Load.", 18, VNTheme.TextMutedLight, TextAnchor.MiddleLeft, false, false);
+            saveNamePromptSub.rectTransform.sizeDelta = new Vector2(0f, 28f);
+
+            // Tactile InputField box in Petal Frost + Ink Black outline
+            UnityEngine.UI.Image inputBg = VNTheme.CreatePanel("SaveNameInput", card.transform, VNTheme.TextWhite, VNTheme.OutlinedCardSprite, true);
+            inputBg.rectTransform.sizeDelta = new Vector2(0f, 64f);
+            inputBg.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
+
+            UnityEngine.UI.Text placeholderTxt = VNTheme.CreateText("Placeholder", inputBg.transform, "Contoh: Sebelum Date Alya Day 2...", 22, VNTheme.TextDisabled, TextAnchor.MiddleLeft, false, false);
+            placeholderTxt.fontStyle = FontStyle.Italic;
+            VNTheme.StretchFull(placeholderTxt.rectTransform, 20f, 6f, 20f, 6f);
+
+            UnityEngine.UI.Text inputTxt = VNTheme.CreateText("Text", inputBg.transform, "", 24, VNTheme.InkBlack, TextAnchor.MiddleLeft, true, false);
+            inputTxt.supportRichText = false;
+            inputTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            inputTxt.verticalOverflow = VerticalWrapMode.Truncate;
+            VNTheme.StretchFull(inputTxt.rectTransform, 20f, 6f, 20f, 6f);
+
+            saveNameInput = inputBg.gameObject.AddComponent<UnityEngine.UI.InputField>();
+            saveNameInput.targetGraphic = inputBg;
+            saveNameInput.textComponent = inputTxt;
+            saveNameInput.placeholder = placeholderTxt;
+            saveNameInput.lineType = UnityEngine.UI.InputField.LineType.SingleLine;
+            saveNameInput.characterLimit = 36;
+            saveNameInput.customCaretColor = true;
+            saveNameInput.caretColor = VNTheme.IndigoBloom;
+            saveNameInput.caretWidth = 3;
+            saveNameInput.selectionColor = new Color(1.0f, 0.627f, 0.992f, 0.45f);
+
+            AddSpacer(card.transform, 10f);
+
+            RectTransform btnRow = VNTheme.CreateRect("BtnRow", card.transform);
+            btnRow.sizeDelta = new Vector2(0f, 60f);
+            UnityEngine.UI.HorizontalLayoutGroup bh = btnRow.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+            bh.spacing = 20f;
+            bh.childAlignment = TextAnchor.MiddleRight;
+            bh.childControlWidth = false;
+            bh.childControlHeight = true;
+
+            UnityEngine.UI.Button cancelBtn = VNTheme.CreateStyledButton(
+                "CancelBtn", btnRow, "Batal", 21, VNTheme.PetalFrost, VNTheme.PetalHover, VNTheme.InkBlack,
+                () => { PlayClick(); CloseSaveNamePrompt(); },
+                VNTheme.OutlinedPillSprite
+            );
+            cancelBtn.GetComponent<RectTransform>().sizeDelta = new Vector2(160f, 56f);
+
+            UnityEngine.UI.Button confirmBtn = VNTheme.CreateStyledButton(
+                "ConfirmSaveBtn", btnRow, "Simpan Save", 21, VNTheme.IndigoBloom, VNTheme.IndigoDeep, VNTheme.PetalFrost,
+                () => { PlayClick(); ConfirmSaveWithCustomName(); },
+                VNTheme.OutlinedPillSprite
+            );
+            confirmBtn.GetComponent<RectTransform>().sizeDelta = new Vector2(220f, 56f);
+
+            saveNamePromptRoot.SetActive(false);
+        }
+
+        private void OpenSaveNamePrompt(int slotIdx, GameState existingSave)
+        {
+            pendingSaveSlot = slotIdx;
+            saveNamePromptTitle.text = $"BERI NAMA SAVE — SLOT {slotIdx}";
+            if (liveState != null)
+            {
+                saveNamePromptSub.text = $"Day {liveState.day} ({GameState.GetSlotName(liveState.currentSlot)})  •  {GameState.FormatRupiah(liveState.money)}  •  Skripsi {liveState.thesis}%";
+            }
+
+            string suggested = existingSave != null && !string.IsNullOrWhiteSpace(existingSave.saveName)
+                ? existingSave.saveName
+                : (liveState != null ? $"Day {liveState.day} - {GameState.GetDaySubtitle(liveState.day)}" : $"Save Slot {slotIdx}");
+
+            saveNameInput.text = suggested;
+            saveNamePromptRoot.SetActive(true);
+            UpdateModalBlock();
+            saveNameInput.ActivateInputField();
+            saveNameInput.Select();
+        }
+
+        private void CloseSaveNamePrompt()
+        {
+            pendingSaveSlot = -1;
+            if (saveNamePromptRoot != null) saveNamePromptRoot.SetActive(false);
+            UpdateModalBlock();
+        }
+
+        private void ConfirmSaveWithCustomName()
+        {
+            if (pendingSaveSlot < 1 || liveState == null) return;
+            string customName = saveNameInput != null ? saveNameInput.text.Trim() : "";
+            int slotToSave = pendingSaveSlot;
+            VNSaveManager.SaveSlot(slotToSave, liveState, customName);
+            string displayName = string.IsNullOrWhiteSpace(customName) ? $"Slot {slotToSave}" : customName;
+            CloseSaveNamePrompt();
+            ShowToast($"Tersimpan: \"{displayName}\" (Slot {slotToSave})", VNTheme.DrySage);
+            RefreshSaveLoadGrid();
+        }
+
         public void OpenSaveLoadModal(bool saveMode)
         {
             isSaveMode = saveMode;
-            saveLoadTitle.text = saveMode ? "SIMPAN PERMAINAN (SAVE)" : "MUAT PERMAINAN (LOAD)";
+            saveLoadTitle.text = saveMode ? "SIMPAN PERMAINAN (SAVE — PILIH SLOT)" : "MUAT PERMAINAN (LOAD)";
             RefreshSaveLoadGrid();
             saveLoadModalRoot.SetActive(true);
             UpdateModalBlock();
@@ -1358,9 +1530,7 @@ namespace BojongsoangStory
                         PlayClick();
                         if (isSaveMode)
                         {
-                            VNSaveManager.SaveSlot(slotIdx, liveState);
-                            ShowToast($"Tersimpan di Slot {slotIdx}!", VNTheme.DrySage);
-                            RefreshSaveLoadGrid();
+                            OpenSaveNamePrompt(slotIdx, saved);
                         }
                         else if (hasData)
                         {
@@ -1376,29 +1546,44 @@ namespace BojongsoangStory
                 btn.interactable = canClick;
 
                 RectTransform rt = btn.GetComponent<RectTransform>();
-                UnityEngine.UI.Text head = VNTheme.CreateText("Head", rt, $"SLOT {slotIdx}", 22, hasData ? VNTheme.IndigoBloom : VNTheme.TextMutedLight, TextAnchor.UpperLeft, true, false);
-                VNTheme.StretchFull(head.rectTransform, 22f, 108f, 220f, 16f);
 
-                UnityEngine.UI.Text timeTxt = VNTheme.CreateText("Time", rt, hasData ? saved.saveTimestamp : "Kosong", 17, VNTheme.TextMutedLight, TextAnchor.UpperRight, false, false);
-                VNTheme.StretchFull(timeTxt.rectTransform, 140f, 110f, 22f, 18f);
+                // Compact Slot Pill Badge
+                UnityEngine.UI.Image slotPill = VNTheme.CreatePanel("SlotPill", rt, hasData ? VNTheme.IndigoBloom : VNTheme.TextMutedLight, VNTheme.RoundedPillSprite, false);
+                slotPill.rectTransform.anchorMin = new Vector2(0f, 1f);
+                slotPill.rectTransform.anchorMax = new Vector2(0f, 1f);
+                slotPill.rectTransform.pivot = new Vector2(0f, 1f);
+                slotPill.rectTransform.anchoredPosition = new Vector2(20f, -16f);
+                slotPill.rectTransform.sizeDelta = new Vector2(92f, 30f);
+                UnityEngine.UI.Text pillTxt = VNTheme.CreateText("Txt", slotPill.transform, $"SLOT {slotIdx}", 15, VNTheme.PetalFrost, TextAnchor.MiddleCenter, true, false);
+                VNTheme.StretchFull(pillTxt.rectTransform, 6f, 2f, 6f, 2f);
+
+                string titleLabel = hasData
+                    ? (!string.IsNullOrWhiteSpace(saved.saveName) ? saved.saveName : $"Save Slot {slotIdx}")
+                    : "Slot Kosong";
+
+                UnityEngine.UI.Text head = VNTheme.CreateText("Head", rt, titleLabel, 21, hasData ? VNTheme.IndigoBloom : VNTheme.TextMutedLight, TextAnchor.UpperLeft, true, false);
+                VNTheme.StretchFull(head.rectTransform, 122f, 108f, 172f, 17f);
+
+                UnityEngine.UI.Text timeTxt = VNTheme.CreateText("Time", rt, hasData ? saved.saveTimestamp : "Kosong", 15, VNTheme.TextMutedLight, TextAnchor.UpperRight, false, false);
+                VNTheme.StretchFull(timeTxt.rectTransform, 320f, 110f, 20f, 20f);
 
                 UnityEngine.UI.Text desc = VNTheme.CreateText(
                     "Desc",
                     rt,
-                    hasData ? saved.summaryText : (isSaveMode ? "Klik untuk menyimpan progres di slot ini." : "Belum ada data tersimpan."),
-                    19,
+                    hasData ? saved.summaryText : (isSaveMode ? "Klik untuk memberi nama & menyimpan progres di slot ini." : "Belum ada data tersimpan."),
+                    18,
                     hasData ? VNTheme.InkBlack : VNTheme.TextDisabled,
                     TextAnchor.MiddleLeft,
                     false,
                     false
                 );
-                VNTheme.StretchFull(desc.rectTransform, 22f, 18f, 22f, 52f);
+                VNTheme.StretchFull(desc.rectTransform, 20f, 16f, 20f, 54f);
             }
         }
 
         private void BuildSettingsModal(Transform parent)
         {
-            RectTransform body = CreateModalShell(parent, "SettingsModal", "PENGATURAN (OPTIONS)", 880f, 600f, out settingsModalRoot, () =>
+            RectTransform body = CreateModalShell(parent, "SettingsModal", "PENGATURAN (OPTIONS)", 880f, 640f, out settingsModalRoot, () =>
             {
                 VNSaveManager.SaveSettings(settings);
                 settingsModalRoot.SetActive(false);
@@ -1437,13 +1622,42 @@ namespace BojongsoangStory
                 autoValTxt.text = $"{v:0.1} dtk";
             });
 
-            AddSpacer(body, 14f);
+            AddSpacer(body, 10f);
+
+            RectTransform actionRow = VNTheme.CreateRect("ActionRow", body);
+            actionRow.sizeDelta = new Vector2(0f, 60f);
+            UnityEngine.UI.HorizontalLayoutGroup ah = actionRow.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+            ah.spacing = 18f;
+            ah.childControlWidth = true;
+            ah.childControlHeight = true;
+            ah.childForceExpandWidth = true;
+            ah.childForceExpandHeight = true;
+
+            UnityEngine.UI.Button restartBtn = VNTheme.CreateStyledButton(
+                "RestartSceneBtn",
+                actionRow,
+                "↺ Ulangi Adegan / Slot Ini",
+                21,
+                VNTheme.SageCard,
+                VNTheme.DrySage,
+                VNTheme.InkBlack,
+                () =>
+                {
+                    PlayClick();
+                    VNSaveManager.SaveSettings(settings);
+                    settingsModalRoot.SetActive(false);
+                    UpdateModalBlock();
+                    OnRestartScene?.Invoke();
+                },
+                VNTheme.OutlinedPillSprite
+            );
+            restartSceneBtnObj = restartBtn.gameObject;
 
             UnityEngine.UI.Button retBtn = VNTheme.CreateStyledButton(
                 "ReturnTitleBtn",
-                body,
+                actionRow,
                 "Kembali ke Main Menu",
-                23,
+                21,
                 VNTheme.IndigoBloom,
                 VNTheme.IndigoDeep,
                 VNTheme.PetalFrost,
@@ -1456,7 +1670,6 @@ namespace BojongsoangStory
                 },
                 VNTheme.OutlinedPillSprite
             );
-            retBtn.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 58f);
             returnMenuBtnObj = retBtn.gameObject;
         }
 
@@ -1516,6 +1729,7 @@ namespace BojongsoangStory
 
         public void OpenSettingsModal()
         {
+            if (restartSceneBtnObj != null) restartSceneBtnObj.SetActive(inGameplay);
             if (returnMenuBtnObj != null) returnMenuBtnObj.SetActive(inGameplay);
             settingsModalRoot.SetActive(true);
             UpdateModalBlock();

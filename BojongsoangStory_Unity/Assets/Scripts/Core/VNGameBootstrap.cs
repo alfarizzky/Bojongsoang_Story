@@ -64,6 +64,7 @@ namespace BojongsoangStory
             // Layer 2: Dialogue Box, Phone Chat Overlay, & Choices
             VNDialogueUI dialogue = CreateChildComponent<VNDialogueUI>("DialogueUI");
             dialogue.Initialize(canvasGo.transform, audioMgr, settings);
+            dialogue.BindStageController(stage);
 
             // Layer 3: HUD, Activity Selector, Main Menu, Save/Load, Backlog, Settings, Endings
             VNScreensUI screens = CreateChildComponent<VNScreensUI>("ScreensUI");
@@ -81,6 +82,7 @@ namespace BojongsoangStory
 
             screens.OnStartNewGame = () => runner.StartNewGame();
             screens.OnLoadGameState = loaded => runner.LoadSavedGame(loaded);
+            screens.OnRestartScene = () => runner.RestartCurrentScene();
             screens.OnReturnToMainMenu = () => runner.StopToMainMenu();
         }
 

@@ -210,7 +210,14 @@ namespace BojongsoangStory
 
             int gained = state.AddThesis(GameConfig.RewardThesis);
             Sfx("cash");
-            Toast($"Progres Skripsi +{gained}%  (Sekarang: {state.thesis}%)", VNTheme.AccentSky);
+            if (state.IsThesisCompleted())
+            {
+                Toast("Skripsi 100% Tuntas! Aktivitas Skripsi selesai & terkunci untuk sesi berikutnya.", VNTheme.AccentEmerald);
+            }
+            else
+            {
+                Toast($"Progres Skripsi +{gained}%  (Sekarang: {state.thesis}%)", VNTheme.AccentSky);
+            }
             yield return Wait(0.7f);
         }
 

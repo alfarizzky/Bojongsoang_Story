@@ -30,7 +30,7 @@ namespace BojongsoangStory
             return false;
         }
 
-        public static void SaveSlot(int slotIndex, GameState state)
+        public static void SaveSlot(int slotIndex, GameState state, string customName = "")
         {
             if (slotIndex < 1 || slotIndex > MaxSlots || state == null) return;
 
@@ -42,6 +42,9 @@ namespace BojongsoangStory
                 }
 
                 GameState copy = state.Clone();
+                copy.saveName = string.IsNullOrWhiteSpace(customName)
+                    ? $"Save Slot {slotIndex} — Day {copy.day}"
+                    : customName.Trim();
                 copy.saveTimestamp = DateTime.Now.ToString("dd MMM yyyy • HH:mm");
                 copy.summaryText = $"Day {copy.day} ({GameState.GetSlotName(copy.currentSlot)})  |  {GameState.FormatRupiah(copy.money)}  |  Skripsi {copy.thesis}%  |  Love {copy.love}%";
 

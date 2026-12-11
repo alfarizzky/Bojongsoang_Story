@@ -16,9 +16,12 @@ namespace BojongsoangStory
         private UnityEngine.UI.Text dialogueText;
         private UnityEngine.UI.Text continueArrow;
 
+        private UnityEngine.UI.Button backBtn;
         private UnityEngine.UI.Text autoBtnLabel;
         private UnityEngine.UI.Text skipBtnLabel;
         private UnityEngine.UI.Button advanceCatcher;
+        private UnityEngine.UI.Image rewindBadgeBg;
+        private UnityEngine.UI.Text rewindBadgeText;
 
         // Choice Overlay
         private RectTransform choiceOverlay;
@@ -38,15 +41,21 @@ namespace BojongsoangStory
 
         private bool isTyping;
         private bool advanceRequested;
+        private bool backRequested;
         private bool uiHiddenByPlayer;
         private bool modalBlocking;
         private bool autoMode;
         private bool skipMode;
         private float arrowPhase;
 
+        private VNStageController stageController;
         private VNAudioManager audioManager;
         private GameSettingsData settings;
         private readonly List<DialogueLogEntry> backlog = new List<DialogueLogEntry>();
+        private readonly List<DialogueStepSnapshot> historySteps = new List<DialogueStepSnapshot>();
+        private readonly List<PhoneMessageSnapshot> livePhoneMessages = new List<PhoneMessageSnapshot>();
+        private int liveStepIndex = -1;
+        private int viewingStepIndex = -1;
 
         public IReadOnlyList<DialogueLogEntry> Backlog => backlog;
         public bool IsTyping => isTyping;
@@ -70,8 +79,20 @@ namespace BojongsoangStory
             ClosePhoneImmediate();
         }
 
+        public void BindStageController(VNStageController stage) { stageController = stage; }
         public void SetModalBlocking(bool blocked) { modalBlocking = blocked; }
-        public void ClearBacklog() { backlog.Clear(); }
+
+        public void ClearBacklog()
+        {
+            backlog.Clear();
+            historySteps.Clear();
+            livePhoneMessages.Clear();
+            liveStepIndex = -1;
+            viewingStepIndex = -1;
+            backRequested = false;
+            if (rewindBadgeBg != null) rewindBadgeBg.gameObject.SetActive(false);
+            if (backBtn != null) backBtn.interactable = false;
+        }
 
         public void ResetModes()
         {
@@ -160,22 +181,36 @@ namespace BojongsoangStory
             continueArrow.rectTransform.sizeDelta = new Vector2(36f, 36f);
             continueArrow.gameObject.SetActive(false);
 
-            // Compact Japanese VN Quick Toolbar
+            // Rewind / Replay Scene Status Pill (top-right edge of DialogueBox, visible when stepped back)
+            rewindBadgeBg = VNTheme.CreatePanel("RewindBadge", dialogueBox, VNTheme.IndigoBloom, VNTheme.OutlinedPillSprite, false);
+            rewindBadgeBg.rectTransform.anchorMin = new Vector2(1f, 1f);
+            rewindBadgeBg.rectTransform.anchorMax = new Vector2(1f, 1f);
+            rewindBadgeBg.rectTransform.pivot = new Vector2(1f, 0.5f);
+            rewindBadgeBg.rectTransform.anchoredPosition = new Vector2(-42f, 4f);
+            rewindBadgeBg.rectTransform.sizeDelta = new Vector2(310f, 42f);
+            VNTheme.AddHardShadow(rewindBadgeBg.gameObject, 3f, -4f);
+            rewindBadgeText = VNTheme.CreateText("Txt", rewindBadgeBg.transform, "◀ MENGULANG ADEGAN", 16, VNTheme.PetalFrost, TextAnchor.MiddleCenter, true, false);
+            VNTheme.StretchFull(rewindBadgeText.rectTransform, 14f, 2f, 14f, 2f);
+            rewindBadgeBg.gameObject.SetActive(false);
+
+            // Compact Japanese VN Quick Toolbar (including BACK to rewind/replay scenes!)
             RectTransform bar = VNTheme.CreateRect("QuickToolbar", dialogueBox);
             bar.anchorMin = new Vector2(1f, 0f);
             bar.anchorMax = new Vector2(1f, 0f);
             bar.pivot = new Vector2(1f, 0f);
             bar.anchoredPosition = new Vector2(-34f, 14f);
-            bar.sizeDelta = new Vector2(670f, 38f);
+            bar.sizeDelta = new Vector2(780f, 38f);
 
             UnityEngine.UI.HorizontalLayoutGroup hlg = bar.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
-            hlg.spacing = 8f;
+            hlg.spacing = 7f;
             hlg.childAlignment = TextAnchor.MiddleRight;
             hlg.childControlWidth = true;
             hlg.childControlHeight = true;
             hlg.childForceExpandWidth = true;
             hlg.childForceExpandHeight = true;
 
+            backBtn = CreateQuickButtonComponent(bar, "◀ BACK", RequestBack);
+            backBtn.interactable = false;
             autoBtnLabel = CreateQuickButton(bar, "AUTO", ToggleAuto);
             skipBtnLabel = CreateQuickButton(bar, "SKIP", ToggleSkip);
             CreateQuickButton(bar, "LOG", () => { PlayClick(); OnOpenLog?.Invoke(); });
@@ -185,17 +220,17 @@ namespace BojongsoangStory
             CreateQuickButton(bar, "HIDE", ToggleHideUI);
 
             // Shortcut hint bottom-left
-            UnityEngine.UI.Text hint = VNTheme.CreateText("HintText", dialogueBox, "Klik / Spasi: Lanjut   •   Klik Kanan: Sembunyikan UI", 16, VNTheme.TextMutedLight, TextAnchor.MiddleLeft, false, false);
+            UnityEngine.UI.Text hint = VNTheme.CreateText("HintText", dialogueBox, "Klik / Spasi: Lanjut   •   Backspace / ←: Back   •   Klik Kanan: Hide UI", 16, VNTheme.TextMutedLight, TextAnchor.MiddleLeft, false, false);
             hint.rectTransform.anchorMin = new Vector2(0f, 0f);
             hint.rectTransform.anchorMax = new Vector2(0f, 0f);
             hint.rectTransform.pivot = new Vector2(0f, 0f);
             hint.rectTransform.anchoredPosition = new Vector2(46f, 18f);
-            hint.rectTransform.sizeDelta = new Vector2(600f, 28f);
+            hint.rectTransform.sizeDelta = new Vector2(740f, 28f);
         }
 
-        private UnityEngine.UI.Text CreateQuickButton(Transform parent, string label, Action onClick)
+        private UnityEngine.UI.Button CreateQuickButtonComponent(Transform parent, string label, Action onClick)
         {
-            UnityEngine.UI.Button btn = VNTheme.CreateStyledButton(
+            return VNTheme.CreateStyledButton(
                 "Btn_" + label,
                 parent,
                 label,
@@ -209,6 +244,11 @@ namespace BojongsoangStory
                 true,
                 false
             );
+        }
+
+        private UnityEngine.UI.Text CreateQuickButton(Transform parent, string label, Action onClick)
+        {
+            UnityEngine.UI.Button btn = CreateQuickButtonComponent(parent, label, onClick);
             return btn.GetComponentInChildren<UnityEngine.UI.Text>();
         }
 
@@ -358,6 +398,35 @@ namespace BojongsoangStory
                 if (uiHiddenByPlayer) ToggleHideUI();
                 else if (!choiceOverlay.gameObject.activeSelf) HandleAdvanceInput();
             }
+            else if (IsBackKeyPressed())
+            {
+                if (!uiHiddenByPlayer && !choiceOverlay.gameObject.activeSelf) RequestBack();
+            }
+        }
+
+        private bool IsBackKeyPressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && (kb.backspaceKey.wasPressedThisFrame || kb.leftArrowKey.wasPressedThisFrame))
+                return true;
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+            if (Input.GetKeyDown(KeyCode.Backspace) || Input.GetKeyDown(KeyCode.LeftArrow))
+                return true;
+#endif
+            return false;
+        }
+
+        public void RequestBack()
+        {
+            if (modalBlocking || choiceOverlay.gameObject.activeSelf) return;
+            if (viewingStepIndex <= 0) return;
+            PlayClick();
+            autoMode = false;
+            skipMode = false;
+            RefreshModeLabels();
+            backRequested = true;
         }
 
         private bool IsConfirmKeyPressed()
@@ -464,6 +533,7 @@ namespace BojongsoangStory
             if (phoneOpen && activeChatContact == contact) return;
 
             ClearPhoneMessages();
+            livePhoneMessages.Clear();
             activeChatContact = contact;
             phoneOpen = true;
 
@@ -523,6 +593,10 @@ namespace BojongsoangStory
             msgTxt.lineSpacing = 1.15f;
             msgTxt.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
 
+            if (phoneOpen && phoneGroup != null && !uiHiddenByPlayer)
+            {
+                phoneGroup.alpha = 1f;
+            }
             Canvas.ForceUpdateCanvases();
             if (phoneScroll != null)
             {
@@ -530,9 +604,42 @@ namespace BojongsoangStory
             }
         }
 
+        private void ApplyPhoneVisualFromSnapshot(DialogueStepSnapshot snap)
+        {
+            if (snap == null || !snap.phoneOpen)
+            {
+                phoneOpen = false;
+                if (phoneGroup != null) phoneGroup.alpha = 0f;
+                ClearPhoneMessages();
+                return;
+            }
+
+            ClearPhoneMessages();
+            activeChatContact = snap.phoneContact;
+            phoneOpen = true;
+
+            string title = VNAssetRegistry.GetChatContactTitle(snap.phoneContact);
+            phoneContactName.text = title;
+            phoneAvatarLetter.text = string.IsNullOrEmpty(title) ? "?" : title.Substring(0, 1).ToUpperInvariant();
+
+            if (snap.phoneMessages != null)
+            {
+                for (int i = 0; i < snap.phoneMessages.Count; i++)
+                {
+                    AddPhoneBubble(snap.phoneMessages[i].sender, snap.phoneMessages[i].message);
+                }
+            }
+
+            if (phoneGroup != null && !uiHiddenByPlayer)
+            {
+                phoneGroup.alpha = 1f;
+            }
+        }
+
         public void ClosePhoneImmediate()
         {
             phoneOpen = false;
+            livePhoneMessages.Clear();
             if (phoneGroup != null) phoneGroup.alpha = 0f;
             ClearPhoneMessages();
         }
@@ -569,33 +676,38 @@ namespace BojongsoangStory
             if (isChat)
             {
                 if (speaker != CharacterId.Kevin) OpenPhoneChat(speaker);
+                livePhoneMessages.Add(new PhoneMessageSnapshot { sender = speaker, message = text });
                 AddPhoneBubble(speaker, text);
             }
 
-            bool hasSpeaker = !string.IsNullOrEmpty(displayName);
-            nameplateBg.gameObject.SetActive(hasSpeaker);
-            if (hasSpeaker)
+            // Capture snapshot for seamless BACK / Scene Rewind
+            DialogueStepSnapshot currentStep = new DialogueStepSnapshot
             {
-                nameplateBg.color = speakerColor;
-                nameplateText.text = displayName;
-                nameplateText.color = VNTheme.PetalFrost;
-                nameplateDot.color = VNTheme.Violet;
-                topAccentBar.color = speakerColor;
-
-                float width = Mathf.Clamp(displayName.Length * 16f + 104f, 220f, 480f);
-                nameplateBg.rectTransform.sizeDelta = new Vector2(width, 56f);
-            }
-            else
+                speaker = speaker,
+                text = text,
+                isChat = isChat,
+                phoneOpen = phoneOpen,
+                phoneContact = activeChatContact,
+                stage = stageController != null ? stageController.CaptureSnapshot() : null
+            };
+            for (int i = 0; i < livePhoneMessages.Count; i++)
             {
-                topAccentBar.color = VNTheme.DrySage;
+                currentStep.phoneMessages.Add(livePhoneMessages[i]);
             }
+            historySteps.Add(currentStep);
+            if (historySteps.Count > 150) historySteps.RemoveAt(0);
+            liveStepIndex = historySteps.Count - 1;
+            viewingStepIndex = liveStepIndex;
 
-            dialogueText.fontStyle = hasSpeaker ? FontStyle.Normal : FontStyle.Italic;
-            dialogueText.color = hasSpeaker ? VNTheme.InkBlack : new Color(0.14f, 0.20f, 0.22f, 1f);
+            if (rewindBadgeBg != null) rewindBadgeBg.gameObject.SetActive(false);
+            if (backBtn != null) backBtn.interactable = viewingStepIndex > 0;
+
+            ApplySpeakerHeader(speaker, isChat);
             dialogueText.text = "";
             continueArrow.gameObject.SetActive(false);
 
             advanceRequested = false;
+            backRequested = false;
             isTyping = true;
 
             float cps = Mathf.Clamp(settings != null ? settings.charsPerSecond : 48f, 18f, 120f);
@@ -609,6 +721,11 @@ namespace BojongsoangStory
                 int total = text.Length;
                 while (shown < total)
                 {
+                    if (backRequested)
+                    {
+                        dialogueText.text = text;
+                        break;
+                    }
                     if (advanceRequested)
                     {
                         advanceRequested = false;
@@ -630,7 +747,7 @@ namespace BojongsoangStory
             isTyping = false;
             continueArrow.gameObject.SetActive(true);
 
-            if (skipMode)
+            if (skipMode && !backRequested)
             {
                 yield return new WaitForSecondsRealtime(0.11f);
                 yield break;
@@ -639,19 +756,107 @@ namespace BojongsoangStory
             float autoTimer = 0f;
             float autoDelay = settings != null ? settings.autoDelaySeconds : 1.6f;
 
-            while (!advanceRequested)
+            while (true)
             {
-                if (skipMode) break;
-                if (autoMode && !modalBlocking && !uiHiddenByPlayer)
+                if (backRequested)
                 {
-                    autoTimer += Time.unscaledDeltaTime;
-                    if (autoTimer >= autoDelay) break;
+                    backRequested = false;
+                    if (viewingStepIndex > 0)
+                    {
+                        viewingStepIndex--;
+                        ApplyHistoryStepVisual(historySteps[viewingStepIndex], true);
+                        autoTimer = 0f;
+                    }
+                }
+
+                if (advanceRequested)
+                {
+                    advanceRequested = false;
+                    if (viewingStepIndex < liveStepIndex)
+                    {
+                        viewingStepIndex++;
+                        bool stillRewound = viewingStepIndex < liveStepIndex;
+                        ApplyHistoryStepVisual(historySteps[viewingStepIndex], stillRewound);
+                        autoTimer = 0f;
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
+
+                if (viewingStepIndex == liveStepIndex)
+                {
+                    if (skipMode) break;
+                    if (autoMode && !modalBlocking && !uiHiddenByPlayer)
+                    {
+                        autoTimer += Time.unscaledDeltaTime;
+                        if (autoTimer >= autoDelay) break;
+                    }
                 }
                 yield return null;
             }
 
             advanceRequested = false;
+            backRequested = false;
+            if (rewindBadgeBg != null) rewindBadgeBg.gameObject.SetActive(false);
             continueArrow.gameObject.SetActive(false);
+        }
+
+        private void ApplySpeakerHeader(CharacterId speaker, bool isChat)
+        {
+            string displayName = VNAssetRegistry.GetDisplayName(speaker, isChat);
+            Color speakerColor = VNAssetRegistry.GetCharacterColor(speaker);
+            bool hasSpeaker = !string.IsNullOrEmpty(displayName);
+
+            nameplateBg.gameObject.SetActive(hasSpeaker);
+            if (hasSpeaker)
+            {
+                nameplateBg.color = speakerColor;
+                nameplateText.text = displayName;
+                nameplateText.color = VNTheme.PetalFrost;
+                nameplateDot.color = VNTheme.Violet;
+                topAccentBar.color = speakerColor;
+
+                float width = Mathf.Clamp(displayName.Length * 16f + 104f, 220f, 480f);
+                nameplateBg.rectTransform.sizeDelta = new Vector2(width, 56f);
+            }
+            else
+            {
+                topAccentBar.color = VNTheme.DrySage;
+            }
+
+            dialogueText.fontStyle = hasSpeaker ? FontStyle.Normal : FontStyle.Italic;
+            dialogueText.color = hasSpeaker ? VNTheme.InkBlack : new Color(0.14f, 0.20f, 0.22f, 1f);
+        }
+
+        private void ApplyHistoryStepVisual(DialogueStepSnapshot step, bool isRewound)
+        {
+            if (step == null) return;
+
+            if (stageController != null && step.stage != null)
+            {
+                stageController.RestoreSnapshotImmediate(step.stage);
+                stageController.HighlightSpeaker(step.isChat ? CharacterId.Kevin : step.speaker);
+            }
+
+            ApplyPhoneVisualFromSnapshot(step);
+            ApplySpeakerHeader(step.speaker, step.isChat);
+            dialogueText.text = step.text;
+
+            if (rewindBadgeBg != null)
+            {
+                rewindBadgeBg.gameObject.SetActive(isRewound);
+                if (isRewound && rewindBadgeText != null)
+                {
+                    int stepsBack = liveStepIndex - viewingStepIndex;
+                    rewindBadgeText.text = $"◀ MENGULANG ADEGAN (-{stepsBack})";
+                }
+            }
+            if (backBtn != null)
+            {
+                backBtn.interactable = viewingStepIndex > 0;
+            }
         }
 
         public IEnumerator ShowChoices(string prompt, List<ChoiceOption> options, Action<int> onResult)

@@ -23,7 +23,13 @@ namespace BojongsoangStory
         private Coroutine bgFadeRoutine;
         private Coroutine shakeRoutine;
         private bool horrorMode;
+        private StageCinematicMode cinematicMode = StageCinematicMode.None;
         private float bgZoomPhase;
+        private float cinematicPhase;
+        private float flickerCooldown;
+        private string currentBgKey = "black";
+        private bool currentBgIsSplash;
+        private string currentPropKey = "";
 
         private class StageCharacterView
         {
@@ -183,18 +189,94 @@ namespace BojongsoangStory
         {
             float dt = Time.unscaledDeltaTime;
 
-            // Gentle cinematic Ken Burns micro-drift on active background
+            // Tailored cinematic camera & atmosphere motion per Ending / normal stage
             bgZoomPhase += dt * 0.14f;
-            float zoom = 1.022f + Mathf.Sin(bgZoomPhase) * 0.012f;
-            if (bgBack != null && bgBack.sprite != null)
+            if (cinematicMode == StageCinematicMode.Thriller)
             {
+                cinematicPhase += dt;
+                float zoom = 1.055f + Mathf.Sin(cinematicPhase * 0.55f) * 0.025f;
+                float swayRot = Mathf.Sin(cinematicPhase * 1.25f) * 0.85f;
+                float swayX = Mathf.Sin(cinematicPhase * 0.90f) * 16f;
+                float swayY = Mathf.Cos(cinematicPhase * 0.65f) * 8f;
+                if (bgBack != null && bgBack.sprite != null)
+                {
+                    bgBack.rectTransform.localScale = new Vector3(zoom, zoom, 1f);
+                    bgBack.rectTransform.localRotation = Quaternion.Euler(0f, 0f, swayRot);
+                    bgBack.rectTransform.anchoredPosition = new Vector2(swayX, swayY);
+                }
+                if (vignetteOverlay != null)
+                {
+                    float pulseV = 0.84f + 0.14f * Mathf.Sin(cinematicPhase * 2.4f);
+                    vignetteOverlay.color = new Color(1f, 0.90f, 0.92f, pulseV);
+                }
+                // Subtle eerie cold lamp flicker (non-strobing)
+                flickerCooldown -= dt;
+                if (flickerCooldown <= 0f)
+                {
+                    flickerCooldown = Random.Range(2.2f, 4.2f);
+                    if (flashOverlay != null)
+                    {
+                        StartCoroutine(SubtleLampFlicker());
+                    }
+                }
+            }
+            else if (cinematicMode == StageCinematicMode.Celebration)
+            {
+                cinematicPhase += dt;
+                // Smooth celebratory camera zoom-in on graduation photo
+                float ease = 1f - Mathf.Exp(-cinematicPhase * 0.22f);
+                float zoom = 1.00f + ease * 0.068f + Mathf.Sin(cinematicPhase * 0.35f) * 0.005f;
+                if (bgBack != null && bgBack.sprite != null)
+                {
+                    bgBack.rectTransform.localScale = new Vector3(zoom, zoom, 1f);
+                    bgBack.rectTransform.localRotation = Quaternion.identity;
+                    bgBack.rectTransform.anchoredPosition = new Vector2(0f, ease * 10f);
+                }
+            }
+            else if (cinematicMode == StageCinematicMode.Romance)
+            {
+                cinematicPhase += dt;
+                // Dreamy slow sunset zoom-in + gentle romantic float on proposal CG
+                float ease = 1f - Mathf.Exp(-cinematicPhase * 0.18f);
+                float zoom = 1.015f + ease * 0.075f + Mathf.Sin(cinematicPhase * 0.40f) * 0.006f;
+                float driftY = ease * 14f + Mathf.Sin(cinematicPhase * 0.55f) * 4f;
+                if (bgBack != null && bgBack.sprite != null)
+                {
+                    bgBack.rectTransform.localScale = new Vector3(zoom, zoom, 1f);
+                    bgBack.rectTransform.localRotation = Quaternion.identity;
+                    bgBack.rectTransform.anchoredPosition = new Vector2(Mathf.Sin(cinematicPhase * 0.28f) * 8f, driftY);
+                }
+            }
+            else if (bgBack != null && bgBack.sprite != null)
+            {
+                float zoom = 1.022f + Mathf.Sin(bgZoomPhase) * 0.012f;
                 bgBack.rectTransform.localScale = new Vector3(zoom, zoom, 1f);
+                bgBack.rectTransform.localRotation = Quaternion.identity;
+                bgBack.rectTransform.anchoredPosition = Vector2.zero;
             }
 
-            // Update drifting bokeh motes
-            Color moteTint = horrorMode
-                ? new Color(0.75f, 0.88f, 1f, 1f)
-                : new Color(1f, 0.78f, 0.96f, 1f);
+            // Update drifting bokeh motes (tuned per Ending mood!)
+            Color moteTint;
+            float moteBoost = 1.0f;
+            if (cinematicMode == StageCinematicMode.Celebration)
+            {
+                moteTint = new Color(1.0f, 0.90f, 0.52f, 1f); // Warm golden graduation sparkle
+                moteBoost = 1.65f;
+            }
+            else if (cinematicMode == StageCinematicMode.Romance)
+            {
+                moteTint = new Color(1.0f, 0.72f, 0.96f, 1f); // Dreamy sakura-violet romance glow
+                moteBoost = 1.75f;
+            }
+            else if (horrorMode || cinematicMode == StageCinematicMode.Thriller)
+            {
+                moteTint = new Color(0.68f, 0.80f, 0.95f, 1f); // Cold dusty pale motes
+                moteBoost = 0.65f;
+            }
+            else
+            {
+                moteTint = new Color(1f, 0.78f, 0.96f, 1f);
+            }
 
             for (int i = 0; i < motes.Count; i++)
             {
@@ -207,7 +289,7 @@ namespace BojongsoangStory
                 m.rt.anchoredPosition = pos;
 
                 float pulse = 0.65f + 0.35f * Mathf.Sin(Time.unscaledTime * 1.4f + m.phase);
-                m.img.color = new Color(moteTint.r, moteTint.g, moteTint.b, m.baseAlpha * pulse);
+                m.img.color = new Color(moteTint.r, moteTint.g, moteTint.b, Mathf.Clamp01(m.baseAlpha * pulse * moteBoost));
             }
 
             // Smooth character highlight & ghostly animations
@@ -249,28 +331,200 @@ namespace BojongsoangStory
         public void SetHorrorAtmosphere(bool enabled)
         {
             horrorMode = enabled;
-            if (vignetteOverlay != null)
+            if (vignetteOverlay != null && cinematicMode != StageCinematicMode.Thriller)
             {
                 vignetteOverlay.color = enabled ? new Color(1f, 1f, 1f, 0.92f) : new Color(1f, 1f, 1f, 0.25f);
             }
         }
 
+        public void SetCinematicMode(StageCinematicMode mode)
+        {
+            cinematicMode = mode;
+            cinematicPhase = 0f;
+            flickerCooldown = 1.6f;
+
+            if (mode == StageCinematicMode.Thriller)
+            {
+                horrorMode = true;
+            }
+            else if (mode == StageCinematicMode.Celebration || mode == StageCinematicMode.Romance)
+            {
+                horrorMode = false;
+                if (vignetteOverlay != null)
+                {
+                    vignetteOverlay.color = new Color(1f, 0.96f, 0.98f, 0.14f);
+                }
+            }
+            else
+            {
+                if (bgBack != null)
+                {
+                    bgBack.rectTransform.localRotation = Quaternion.identity;
+                    bgBack.rectTransform.anchoredPosition = Vector2.zero;
+                }
+                if (vignetteOverlay != null)
+                {
+                    vignetteOverlay.color = horrorMode ? new Color(1f, 1f, 1f, 0.92f) : new Color(1f, 1f, 1f, 0.25f);
+                }
+            }
+        }
+
+        public void SetThrillerEffect(bool enabled)
+        {
+            SetCinematicMode(enabled ? StageCinematicMode.Thriller : StageCinematicMode.None);
+        }
+
+        private IEnumerator SubtleLampFlicker()
+        {
+            if (flashOverlay == null) yield break;
+            Color flickerDark = new Color(0.0f, 0.02f, 0.04f, 0.24f);
+            flashOverlay.color = flickerDark;
+            yield return new WaitForSecondsRealtime(0.07f);
+            flashOverlay.color = new Color(0f, 0f, 0f, 0f);
+            yield return new WaitForSecondsRealtime(0.09f);
+            if (cinematicMode == StageCinematicMode.Thriller)
+            {
+                flashOverlay.color = new Color(0.0f, 0.02f, 0.04f, 0.16f);
+                yield return new WaitForSecondsRealtime(0.06f);
+                flashOverlay.color = new Color(0f, 0f, 0f, 0f);
+            }
+        }
+
+        public StageSnapshot CaptureSnapshot()
+        {
+            StageSnapshot snap = new StageSnapshot
+            {
+                bgKey = currentBgKey,
+                isSplash = currentBgIsSplash,
+                propKey = currentPropKey,
+                horrorMode = horrorMode,
+                cinematicMode = cinematicMode
+            };
+
+            foreach (KeyValuePair<StageSlot, StageCharacterView> kv in slotViews)
+            {
+                StageCharacterView v = kv.Value;
+                snap.slots.Add(new StageSlotSnapshot
+                {
+                    slot = kv.Key,
+                    visible = v.visible,
+                    spriteKey = v.currentKey,
+                    ownerId = v.ownerId,
+                    fxMode = v.fxMode
+                });
+            }
+            return snap;
+        }
+
+        public void RestoreSnapshotImmediate(StageSnapshot snap)
+        {
+            if (snap == null) return;
+
+            if (bgFadeRoutine != null)
+            {
+                StopCoroutine(bgFadeRoutine);
+                bgFadeRoutine = null;
+            }
+
+            currentBgKey = string.IsNullOrEmpty(snap.bgKey) ? "black" : snap.bgKey;
+            currentBgIsSplash = snap.isSplash;
+
+            if (currentBgKey == "black")
+            {
+                bgBack.sprite = null;
+                bgBack.color = new Color(1f, 1f, 1f, 0f);
+                bgFront.color = new Color(1f, 1f, 1f, 0f);
+            }
+            else
+            {
+                Sprite targetSpr = currentBgIsSplash
+                    ? VNAssetRegistry.LoadSplashArt(currentBgKey)
+                    : VNAssetRegistry.LoadBackground(currentBgKey);
+                if (targetSpr != null)
+                {
+                    ApplyAspectCover(bgBack, targetSpr);
+                    bgBack.sprite = targetSpr;
+                    bgBack.color = Color.white;
+                    bgFront.color = new Color(1f, 1f, 1f, 0f);
+                }
+            }
+
+            SetCinematicMode(snap.cinematicMode);
+            SetHorrorAtmosphere(snap.horrorMode);
+
+            if (propFadeRoutine != null)
+            {
+                StopCoroutine(propFadeRoutine);
+                propFadeRoutine = null;
+            }
+            currentPropKey = snap.propKey ?? "";
+            if (!string.IsNullOrEmpty(currentPropKey) && VNAssetRegistry.TryGetCharacterSprite(currentPropKey, out Sprite propSpr, out float propH))
+            {
+                float aspect = propSpr.rect.width / Mathf.Max(1f, propSpr.rect.height);
+                propImage.sprite = propSpr;
+                propImage.rectTransform.sizeDelta = new Vector2(propH * aspect, propH);
+                propGroup.alpha = 1f;
+            }
+            else if (propGroup != null)
+            {
+                propGroup.alpha = 0f;
+            }
+
+            if (snap.slots != null)
+            {
+                for (int i = 0; i < snap.slots.Count; i++)
+                {
+                    StageSlotSnapshot ss = snap.slots[i];
+                    if (!slotViews.TryGetValue(ss.slot, out StageCharacterView view)) continue;
+                    if (view.fadeRoutine != null)
+                    {
+                        StopCoroutine(view.fadeRoutine);
+                        view.fadeRoutine = null;
+                    }
+
+                    if (ss.visible && !string.IsNullOrEmpty(ss.spriteKey) &&
+                        VNAssetRegistry.TryGetCharacterSprite(ss.spriteKey, out Sprite charSpr, out float charH))
+                    {
+                        float aspect = charSpr.rect.width / Mathf.Max(1f, charSpr.rect.height);
+                        view.displayHeight = charH;
+                        view.root.sizeDelta = new Vector2(charH * aspect, charH);
+                        view.image.sprite = charSpr;
+                        view.currentKey = ss.spriteKey;
+                        view.ownerId = ss.ownerId;
+                        view.fxMode = ss.fxMode;
+                        view.visible = true;
+                        view.isSpeaking = true;
+                        view.group.alpha = 1f;
+                    }
+                    else
+                    {
+                        view.visible = false;
+                        view.currentKey = "";
+                        view.ownerId = CharacterId.Narrator;
+                        view.group.alpha = 0f;
+                    }
+                }
+            }
+        }
+
         public void SetBackground(string bgKey, float duration = 0.45f, bool clearCharacters = true)
         {
+            currentBgKey = string.IsNullOrEmpty(bgKey) ? "black" : bgKey;
+            currentBgIsSplash = false;
             HideProp(0.15f);
             if (clearCharacters)
             {
                 HideAllCharacters(0.2f);
             }
 
-            if (bgKey == "black")
+            if (currentBgKey == "black")
             {
                 if (bgFadeRoutine != null) StopCoroutine(bgFadeRoutine);
                 bgFadeRoutine = StartCoroutine(FadeBgToBlack(duration));
                 return;
             }
 
-            Sprite nextSprite = VNAssetRegistry.LoadBackground(bgKey);
+            Sprite nextSprite = VNAssetRegistry.LoadBackground(currentBgKey);
             if (nextSprite == null) return;
 
             if (bgFadeRoutine != null) StopCoroutine(bgFadeRoutine);
@@ -279,6 +533,8 @@ namespace BojongsoangStory
 
         public void SetSplashArt(string splashKey, float duration = 0.6f)
         {
+            currentBgKey = splashKey ?? "black";
+            currentBgIsSplash = true;
             HideProp(0.15f);
             HideAllCharacters(0.2f);
             Sprite splashSprite = VNAssetRegistry.LoadSplashArt(splashKey);
@@ -293,6 +549,7 @@ namespace BojongsoangStory
             if (propImage == null || propGroup == null) return;
             if (!VNAssetRegistry.TryGetCharacterSprite(propKey, out Sprite spr, out float height)) return;
 
+            currentPropKey = propKey;
             float aspect = spr.rect.width / Mathf.Max(1f, spr.rect.height);
             propImage.sprite = spr;
             propImage.rectTransform.sizeDelta = new Vector2(height * aspect, height);
@@ -302,6 +559,7 @@ namespace BojongsoangStory
 
         public void HideProp(float fadeDuration = 0.25f)
         {
+            currentPropKey = "";
             if (propGroup == null || propGroup.alpha <= 0.01f) return;
             if (propFadeRoutine != null) StopCoroutine(propFadeRoutine);
             propFadeRoutine = StartCoroutine(FadeCanvasGroup(propGroup, propGroup.alpha, 0f, fadeDuration));
