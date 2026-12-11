@@ -1,5 +1,5 @@
-## Bojongsoang Story — Regular Activity Scenes
-## Synchronized with GDD v1.1, Master Notes, Script Day 1-3, and sprite outfits/expressions:
+## Bojongsoang Story — Regular Activity Scenes (Day 1 - Day 6)
+## Synchronized with GDD v1.1, Master Notes, Script Day 1-6, and sprite outfits/expressions:
 ##   - Progres Skripsi (+18%, max 100%)
 ##   - Kerja Kurir (+Rp75.000) — Outfit: kevin kurir
 ##   - Kerja Barista (+Rp75.000) — Outfit: kevin barista
@@ -68,7 +68,7 @@ label activity_skripsi:
         k "Baik, Pak. Terima kasih atas masukannya."
         "Setelah bimbingan selesai, Kevin mencatat semua masukan dari dosen pembimbingnya. Setidaknya, sekarang dia tahu bagian mana yang harus diperbaiki."
 
-    # DAY 3 SLOT 2 — Mengerjakan Revisi Skripsi khusus sesuai Script Day 3
+    # DAY 3 SLOT 2 — Mengerjakan Revisi Skripsi sesuai Script Day 3
     elif day == 3 and current_slot == 2:
         scene bg belajar_malam with dissolve
         show kevin kos at pos_center with dissolve
@@ -81,7 +81,7 @@ label activity_skripsi:
         show kevin kos senyum at pos_center with dissolve
         k "Setidaknya ada yang selesai hari ini."
 
-    # DAY 1 — Skripsi mandiri di ruang belajar sesuai Script Day 1
+    # DAY 1 — Script Day 1
     elif day == 1:
         if current_slot == 1:
             scene bg belajar_siang with dissolve
@@ -99,7 +99,7 @@ label activity_skripsi:
             "Kevin melanjutkan revisi skripsinya hingga aktivitas tersebut selesai."
             show kevin kos senyum at pos_center with dissolve
 
-    # DAY 2 — Skripsi mandiri sesuai Script Day 2
+    # DAY 2 — Script Day 2
     elif day == 2:
         if current_slot == 1:
             scene bg belajar_siang with dissolve
@@ -119,48 +119,65 @@ label activity_skripsi:
             "Kevin menghabiskan waktunya untuk membaca dan memperbaiki skripsinya."
             show kevin kos senyum at pos_center with dissolve
 
-    # Sesi Final (mencapai 100% ACC di Kampus!)
-    elif thesis + REWARD_THESIS >= 100:
-        scene bg kampus with dissolve
-        play sound sfx_door
-        show dosen at pos_right with dissolve
-        show kevin skripsi fokus at pos_left with dissolve
-        d "Kevin... saya sudah baca seluruh naskah revisimu dari halaman pertama sampai lampiran."
-        k "Bagaimana, Pak? Masih ada yang perlu saya perbaiki?"
-        d "Semua catatan revisi sudah terpenuhi dengan baik. Saya ACC naskahmu untuk maju sidang!"
-        show kevin skripsi at pos_left with dissolve
-        k "Beneran, Pak?! Alhamdulillah... Terima kasih banyak, Pak!"
-        "Untuk pertama kalinya dalam berbulan-bulan, dada Kevin terasa lega luar biasa."
-
-    # Variasi Day 4-6: Bimbingan Kampus (Slot 1) vs Revisi Mandiri di Kos (Slot 2)
-    elif current_slot == 1:
-        scene bg kampus with dissolve
-        play sound sfx_footstep
-        show dosen at pos_right with dissolve
-        show kevin skripsi fokus at pos_left with dissolve
-        if thesis < 50:
-            show dosen kesel at pos_right with dissolve
-            d "Progres kamu masih [thesis] persen, Kevin. Waktu menuju batas sidang semakin sempit."
-            k "Maaf, Pak. Hari ini saya sudah selesaikan perbaikan struktur Bab dan pengujian utamanya."
-            show dosen at pos_right with dissolve
-            d "Baik, saya lihat ada peningkatan. Segera lanjutkan revisi bagian analisisnya tanpa menunda lagi."
-            show kevin skripsi at pos_left with dissolve
-            k "Siap, Pak. Terima kasih banyak arahannya."
+    # DAY 4 — Script Day 4
+    elif day == 4:
+        if current_slot == 1:
+            scene bg belajar_siang with dissolve
+            show kevin kos at pos_center with dissolve
+            "Kevin membuka laptop dan mulai mengerjakan revisi skripsinya."
+            "Kevin kembali menyicil beberapa bagian skripsinya berdasarkan catatan revisi dari dosen pembimbing."
+            k "Oke, bagian ini harus gue beresin dulu."
+            play sound sfx_typing
+            "Kevin mulai mengetik, membaca referensi, dan merapikan isi skripsinya."
+            show kevin kos senyum at pos_center with dissolve
         else:
-            d "Progres implementasi dan analisis kamu sudah jauh lebih rapi, Kevin."
-            show kevin skripsi at pos_left with dissolve
-            k "Saya kebut tiap ada waktu luang, Pak. Hasil evaluasi dan daftar pustakanya juga sudah saya cek ulang."
-            d "Bagus. Pertahankan ritme ini, tinggal sedikit lagi sampai naskahmu siap disidangkan."
-            k "Baik, Pak! Akan saya tuntaskan secepatnya."
+            scene bg belajar_malam with dissolve
+            show kevin kos at pos_center with dissolve
+            "Kevin kembali duduk di depan laptopnya."
+            "Kevin memutuskan untuk melanjutkan pengerjaan skripsinya hingga malam hari."
+            k "Sedikit lagi. Gue harus konsisten."
+            play sound sfx_typing
+            "Kevin mengetik dan merapikan beberapa bagian yang masih tertunda."
+            show kevin kos senyum at pos_center with dissolve
 
+    # DAY 5 — Script Day 5
+    elif day == 5:
+        if current_slot == 1:
+            scene bg belajar_siang with dissolve
+            show kevin kos at pos_center with dissolve
+            play sound sfx_typing
+            "Kevin membuka laptopnya dan kembali fokus mengerjakan bagian akhir revisi skripsinya."
+            k "Tinggal dikit lagi. Jangan sampai kendor di akhir-akhir."
+            "Kevin memeriksa ulang struktur penulisan, referensi, dan bagian analisisnya dengan teliti."
+            show kevin kos senyum at pos_center with dissolve
+        else:
+            scene bg belajar_malam with dissolve
+            show kevin kos at pos_center with dissolve
+            play sound sfx_typing
+            "Kevin kembali duduk di depan laptopnya untuk mengejar sisa revisi skripsi yang masih tertunda."
+            show kevin kos kesel at pos_center with dissolve
+            k "Waktunya tinggal besok. Harus kelar gimana pun caranya."
+            show kevin kos at pos_center with dissolve
+            "Kevin mengetik hingga malam dengan penuh konsentrasi."
+
+    # DAY 6 — Script Day 6
     else:
-        scene bg belajar_malam with dissolve
-        show kevin kos at pos_center with dissolve
-        play sound sfx_typing
-        "Suara ketikan keyboard memenuhi kamar kos yang sunyi. Kevin meninjau ulang hasil pengujian dan merapikan catatan revisi dari dosen pembimbing."
-        k "Oke, satu bagian lagi selesai... Jangan kendor, semester 14 harus jadi yang terakhir."
-        show kevin kos senyum at pos_center with dissolve
-        "Pelan tapi pasti, draf skripsinya semakin mendekati kata selesai."
+        if current_slot == 1:
+            scene bg belajar_siang with dissolve
+            show kevin kos at pos_center with dissolve
+            play sound sfx_typing
+            "Kevin membuka laptopnya dan mengebut pengerjaan bagian terakhir skripsinya."
+            k "Bab akhir, daftar pustaka, format... ayo kelar, ayo kelar."
+            "Kevin mencurahkan seluruh fokusnya tanpa jeda, merapikan bagian demi bagian hingga pekerjaannya pada sesi ini tuntas."
+            show kevin kos senyum at pos_center with dissolve
+        else:
+            scene bg belajar_malam with dissolve
+            show kevin kos at pos_center with dissolve
+            play sound sfx_typing
+            "Kevin duduk kembali di depan meja belajarnya dan mengecek ulang dokumen skripsinya untuk terakhir kali."
+            k "Oke... ini usaha terakhir gue. Tinggal beresin sisanya sampai tuntas."
+            "Hingga malam tiba, Kevin menyelesaikan revisi terakhirnya lalu menyimpan file final skripsinya."
+            show kevin kos senyum at pos_center with dissolve
 
     $ prev_t = thesis
     $ add_thesis(REWARD_THESIS)
@@ -201,13 +218,27 @@ label activity_kurir:
         else:
             "Kevin kembali mengambil pekerjaan sebagai kurir. Kali ini dia harus mengantarkan beberapa pesanan sebelum hari berakhir."
             k "Capek juga, tapi lumayan buat tabungan."
-    elif kurir_count % 2 == 1:
-        "Antrean jalanan Bojongsoang sempat menguji kesabaran, tapi Kevin sudah hafal setiap jalan tikus menuju kosan pelanggan."
-        cust "Makasih ya Mas, cepat banget sampainya!"
-        k "Sama-sama, Kak. Hati-hati makanannya masih panas."
+    elif day == 4:
+        if current_slot == 1:
+            "Siang itu Kevin menghabiskan waktunya mengantarkan beberapa pesanan pelanggan di sekitar Bojongsoang."
+            k "Lumayan, kalau begini terus uang kos sama biaya sidang aman."
+        else:
+            "Walaupun sudah cukup lelah, Kevin kembali mengantarkan pesanan pelanggan hingga malam hari."
+            k "Yang penting dapet tambahan buat tabungan."
+    elif day == 5:
+        if current_slot == 1:
+            "Kevin kembali berkeliling Bojongsoang mengantarkan paket dan pesanan pelanggan di bawah terik matahari siang."
+            k "Capek sih, tapi uang harus aman sebelum hari ketujuh."
+        else:
+            "Kevin kembali mengambil orderan kurir sore hingga malam demi memastikan uangnya mencukupi."
+            k "Sedikit lagi target uang aman."
     else:
-        "Beberapa jam Kevin bolak-balik mengantar pesanan makanan dan paket kecil milik anak kos di sekitar kampus."
-        k "Punggung agak pegal, tapi lumayan banget buat nambah tabungan kos dan sidang."
+        if current_slot == 1:
+            "Kevin mengambil shift terakhirnya sebagai kurir minggu ini, mengantarkan pesanan dengan cepat di sepanjang jalanan Bojongsoang."
+            k "Semoga tambahan hari ini cukup buat nutup uang kos sama sidang."
+        else:
+            "Di sore terakhir itu, Kevin kembali menyusuri jalanan Bojongsoang untuk menyelesaikan pengantaran terakhirnya."
+            k "Beres. Setidaknya gue udah berusaha maksimal buat keuangan minggu ini."
 
     $ add_money(REWARD_KURIR)
     play sound sfx_cash
@@ -251,19 +282,31 @@ label activity_barista:
         else:
             "Kevin menjalani shift sore di kafe. Beberapa pelanggan datang silih berganti hingga akhirnya waktu kerja selesai."
             k "Untungnya hari ini nggak terlalu ramai."
-    elif barista_count % 2 == 1:
-        "Aroma biji kopi yang baru digiling menyambut Kevin di balik meja bar kafe."
-        cust "Mas, pesan es kopi susu gula aren satu sama matcha latte less sugar ya!"
-        k "Siap, ditunggu sebentar ya Kak."
-        "Tangan Kevin bergerak cekatan menyiapkan pesanan hingga shift berakhir dengan lancar."
+    elif day == 4:
+        if current_slot == 1:
+            "Kevin bekerja di balik meja barista, melayani pelanggan dan menyiapkan pesanan minuman hingga shift-nya berakhir."
+            k "Satu pesanan lagi. Semoga nggak terlalu ramai hari ini."
+        else:
+            "Kevin menjalani shift sore hingga malam di kafe, melayani pelanggan sampai jam tutup."
+            k "Akhirnya shift hari ini selesai juga."
+    elif day == 5:
+        if current_slot == 1:
+            "Kevin menjalani shift paginya di kafe, meracik minuman dan melayani pelanggan yang datang silih berganti."
+            k "Oke, satu shift beres. Lumayan buat nambah tabungan."
+        else:
+            "Kevin mengambil shift sore di kafe dan melayani pelanggan hingga jam kerjanya usai."
+            k "Lumayan, tambahan lagi buat jaga-jaga."
     else:
-        scene bg kafe_ruang with dissolve
-        show kevin barista at pos_center with dissolve
-        "Ruang kafe sore ini dipenuhi mahasiswa yang sibuk dengan laptop masing-masing."
-        scene bg kafe_barista with dissolve
-        show kevin barista at pos_center with dissolve
-        k "Kadang kalau lagi ramai begini, gue hampir lupa kalau skripsi sendiri juga lagi nungguin di kos."
-        "Shift selesai tepat waktu, dan upah kerja hari ini langsung cair."
+        if current_slot == 1:
+            "Kevin menjalani shift terakhirnya di kafe dengan penuh semangat, meracik setiap pesanan hingga waktu kerjanya selesai."
+            k "Akhirnya beres juga shift hari ini. Lumayan banget buat jaga-jaga."
+        else:
+            scene bg kafe_ruang with dissolve
+            show kevin barista at pos_center with dissolve
+            "Kevin menyelesaikan shift malam terakhirnya di kafe dengan tenang sambil mengingat semua yang telah ia lalui selama enam hari terakhir."
+            scene bg kafe_barista with dissolve
+            show kevin barista at pos_center with dissolve
+            k "Pesanan terakhir selesai. Waktunya pulang."
 
     $ add_money(REWARD_BARISTA)
     play sound sfx_cash
@@ -307,10 +350,23 @@ label activity_warnet:
         k_chat "Di kos. Kenapa?"
         j_chat "Ke warnet, yuk. Gue udah bosen di kos."
         k_chat "Yaudah, bentar."
+    elif day == 4:
+        "Ponsel Kevin berbunyi. Ada pesan dari Jonathan."
+        j_chat "Vin, lu sibuk nggak?"
+        k_chat "Kenapa?"
+        j_chat "Ke warnet yuk. Udah lama nggak mabar."
+        k_chat "Sekarang?"
+        j_chat "Iya lah. Mumpung masih siang."
+        k_chat "Yaudah, tunggu."
+    elif day == 5:
+        "Ponsel Kevin berbunyi. Jonathan kembali mengirim pesan."
+        j_chat "Vin, warnet nggak? Gue lagi butuh duo nih."
+        k_chat "Bentar doang tapi ya."
+        j_chat "Aman, gas langsung!"
     else:
-        "Ponsel Kevin bergetar. Pesan masuk dari Jonathan."
-        j_chat "Vin! Gas warnet yuk, gue butuh temen mabar nih."
-        k_chat "Boleh lah, bentar gue ganti baju dulu."
+        "Jonathan mengirim pesan mengajak Kevin main ke warnet."
+        j_chat "Vin, hari terakhir nih! Mabar dulu bentar yuk biar nggak stres!"
+        k_chat "Gila lu, lagi mepet gini... yaudah deh, bentar doang."
 
     # Tahap 2: Berangkat ke Warnet (Outfit: kevin hoodie + jonathan)
     scene bg black with fade
@@ -360,17 +416,46 @@ label activity_warnet:
         k "Katanya satu match, dari tadi juga begitu."
         play sound sfx_typing
         "Setelah beberapa pertandingan, Kevin memutuskan untuk pulang."
-    else:
-        j "Duduk sebelah gue, Vin! Tim musuh tadi sombong banget, bantu gue ratain!"
-        show kevin senyum at pos_left with dissolve
-        k "Santai, Jo. Gue ambil role support aja, lagi males mikir keras."
+    elif day == 4:
+        "Kevin dan Jonathan bermain game bersama di warnet."
         show jonathan serius at pos_right with dissolve
-        play sound sfx_typing
-        "Beberapa jam berlalu cepat dipenuhi suara klik mouse, kalah-menang, dan obrolan santai tentang masa kuliah."
+        j "WOI, VIN! BELAKANG LU!"
+        show kevin kesel at pos_left with dissolve
+        k "ANJIR, MANA?!"
         show jonathan ketawa at pos_right with dissolve
-        j "NICE!! Masih jago ternyata lu, Vin! Semangat terus skripsinya ya!"
+        j "HAHAHAHA! MATI LU!"
+        k "Bacot banget lu."
+        show jonathan senyum at pos_right with dissolve
+        j "Wkwkwk. Sekali-sekali refreshing, Vin. Jangan skripsi mulu."
         show kevin at pos_left with dissolve
-        k "Iya, makasih Jo."
+        k "Iya, iya. Tapi abis ini gue pulang."
+        show jonathan ketawa at pos_right with dissolve
+        j "Santai aja, semester empat belas."
+        show kevin kesel at pos_left with dissolve
+        k "Mulai lagi lu."
+        play sound sfx_typing
+        "Setelah beberapa match, Kevin akhirnya memutuskan untuk pulang."
+    elif day == 5:
+        show jonathan at pos_right with dissolve
+        j "Muka lu kok agak pucet, Vin? Begadang skripsi?"
+        k "Semalam pas pulang gue kayak lihat sesuatu di jalanan dekat kos."
+        show jonathan serius at pos_right with dissolve
+        j "Wih, serius lu? Jangan-jangan kuntilanak Bojongsoang tuh!"
+        show kevin kesel at pos_left with dissolve
+        k "Udah, nggak usah dibahas. Main aja."
+        show jonathan ketawa at pos_right with dissolve
+        j "Wkwkwk, oke-oke, gas palo!"
+        play sound sfx_typing
+        "Kevin dan Jonathan bermain beberapa match bersama untuk mengalihkan pikiran sebelum akhirnya Kevin pulang ke kos."
+    else:
+        show jonathan ketawa at pos_right with dissolve
+        j "Nah gitu dong, Vin! Santai bentar nggak bakal bikin dunia kiamat."
+        show kevin kesel at pos_left with dissolve
+        k "Kalau gue beneran DO, lu yang tanggung jawab ya."
+        show jonathan senyum at pos_right with dissolve
+        j "Wkwkwk, aman! Gas!"
+        play sound sfx_typing
+        "Kevin menghabiskan waktunya bermain bersama Jonathan sebelum akhirnya kembali ke kos."
 
     $ add_money(-COST_WARNET)
     $ show_toast("Hangout Warnet • -Rp30.000  (Saldo: [format_rupiah(money)])", "#a78bfa")
@@ -488,25 +573,87 @@ label activity_karaoke:
         r "Yah, baru juga seru."
         k "Besok aja kalau mau lagi."
 
-    else:
+    elif day == 4:
         play music bgm_casual fadein 1.0
+        scene bg lorong_malam with dissolve
+        show kevin kos at pos_left with dissolve
+        show radit nyengir at pos_right with dissolve
+        "Radit menghampiri Kevin di lorong kos."
+        r "Vin! Keluar lu!"
+        k "Apaan lagi, Dit?"
+        r "Karaoke yuk. Gue lagi pengen nyanyi."
+        show kevin kos kesel at pos_left with dissolve
+        k "Lagi?"
+        show radit ketawa at pos_right with dissolve
+        r "Yaelah, kapan lagi kita menikmati masa muda?"
+        k "Masa muda lu berisik banget."
+        r "WKWKWK. Udah, ikut aja!"
+        show kevin kos at pos_left with dissolve
+        k "Yaudah, bentar."
+        scene bg black with fade
         scene bg kos_radit with dissolve
         show kevin kos at pos_left with dissolve
         show radit nyengir at pos_right with dissolve
-        r "Wah, ketagihan konser di kamar kos gue ya, Vin?"
-        k "Butuh pengalihan pikiran sebentar, Dit. Kepala penat banget hari ini."
-        show radit ketawa at pos_right with dissolve
-        r "Siap! Gratis tis, cukup modal suara sama perasaan! Gas terus sampai puas!"
         play sound sfx_karaoke
-        "Satu lagu berlanjut ke lagu berikutnya, diselingi cerita-cerita konyol Radit tentang kehidupan anak rantau di Bojongsoang."
-        show kevin kos senyum at pos_left with dissolve
-        "Tak terasa jam dinding kamar Radit sudah menunjukkan lewat tengah malam."
+        "Kevin dan Radit bernyanyi bersama di area kos."
+        r "WOI, VIN! IKUTAN NYANYI!"
+        show kevin kos kesel at pos_left with dissolve
+        k "Gue nggak hafal lagunya!"
+        show radit ketawa at pos_right with dissolve
+        r "NGGAK ADA ALASAN!"
+        k "Berisik banget lu, Dit!"
+        "Malam itu Kevin menghabiskan waktunya bersama Radit. Tanpa terasa, waktu sudah semakin larut."
+        show radit at pos_right with dissolve
+        r "Gila, udah malam aja."
         show kevin kos at pos_left with dissolve
-        k "Waduh, udah larut banget, Dit... Gue balik kamar dulu ya, mata udah berat."
+        k "Gue balik kamar dulu. Besok masih ada kerjaan."
         show radit nyengir at pos_right with dissolve
-        r "Oke, Vin! Ati-ati besok kesiangan lho!"
+        r "Oke, bro. Thanks udah nemenin."
+        k "Iya."
 
-    $ skip_next_morning = True
-    $ show_toast("Karaoke Seru (Rp0) • Tidur larut — Slot 1 besok terlewat!", "#fbbf24")
+    elif day == 5:
+        play music bgm_casual fadein 1.0
+        scene bg lorong_malam with dissolve
+        show kevin kos at pos_left with dissolve
+        show radit nyengir at pos_right with dissolve
+        "Radit menyapa Kevin di lorong kos sambil membawa speaker."
+        r "Vin! Muka lu tegang amat. Karaoke yuk biar rileks!"
+        k "Besok udah hari terakhir, Dit."
+        show radit ketawa at pos_right with dissolve
+        r "Justru sebelum hari terakhir harus santai bentar, Vin! Gratis ini."
+        show kevin kos senyum at pos_left with dissolve
+        k "Yaudah deh, bentar aja."
+        scene bg black with fade
+        scene bg kos_radit with dissolve
+        show kevin kos at pos_left with dissolve
+        show radit ketawa at pos_right with dissolve
+        play sound sfx_karaoke
+        "Seperti biasa, niat sebentar berubah menjadi larut malam. Kevin dan Radit bernyanyi hingga lupa waktu."
+        show kevin kos at pos_left with dissolve
+        k "Udah, Dit. Gue balik kamar dulu, besok hari penting."
+        show radit nyengir at pos_right with dissolve
+        r "Sip, Vin! Semangat buat besok!"
+
+    else:
+        play music bgm_casual fadein 1.0
+        scene bg lorong_malam with dissolve
+        show kevin kos at pos_left with dissolve
+        show radit nyengir at pos_right with dissolve
+        "Radit muncul di lorong kos sambil menenteng mikrofon."
+        r "Vin! Malam terakhir minggu ini, masa nggak karaoke perpisahan dulu?"
+        show kevin kos senyum at pos_left with dissolve
+        k "Yaudah deh, sekali ini aja."
+        scene bg black with fade
+        scene bg kos_radit with dissolve
+        show kevin kos senyum at pos_left with dissolve
+        show radit ketawa at pos_right with dissolve
+        play sound sfx_karaoke
+        "Kevin dan Radit bernyanyi bersama melepas penat hingga larut malam. Kevin melupakan sejenak segala beban yang menunggunya esok hari."
+
+    if day < 6:
+        $ skip_next_morning = True
+        $ show_toast("Karaoke Seru (Rp0) • Tidur larut — Slot 1 besok terlewat!", "#fbbf24")
+    else:
+        $ show_toast("Karaoke Perpisahan (Rp0) • Slot terakhir selesai!", "#fbbf24")
     pause 0.9
     return

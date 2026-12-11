@@ -1,13 +1,12 @@
 ## Bojongsoang Story — Story & Special Events (Day 1 - Day 6)
-## Synchronized with GDD v1.1, Master Notes, Script Day 1-3, and sprite outfits/expressions.
-## Note: Alya consistently calls Kevin "Bub" per Master Notes & GDD rules.
+## Synchronized with GDD v1.1, Master Notes, Script Day 1-6, and all new outfits/props.
+## Note: Alya consistently calls Kevin "Bub" per GDD & Master Notes rules.
 
 ## =============================================================================
 ## DAY 1 — SCENE 1-5 (PAGI: KAMAR KOS, CHAT DOSEN, CHAT ALYA, RADIT, TUTORIAL)
 ## =============================================================================
 
 label event_day1_morning:
-    # SCENE 1 — KAMAR KOS (PAGI, LAMPU BELUM MENYALA)
     play music bgm_daily fadein 1.0
     scene bg kamar_malam with dissolve
     show kevin kos at pos_center with dissolve
@@ -243,11 +242,10 @@ label event_day2_night:
 
 
 ## =============================================================================
-## DAY 3 — SCENE 2-3 (CHAT DOSEN PEMBIMBING & CHAT ALYA PAGI)
+## DAY 3 — SCENE 2-3 & PENUTUP MALAM
 ## =============================================================================
 
 label event_day3_morning:
-    # SCENE 2 — PESAN DOSEN PEMBIMBING
     play music bgm_daily fadein 1.0
     scene bg belajar_siang with dissolve
     show kevin kos at pos_center with dissolve
@@ -259,7 +257,6 @@ label event_day3_morning:
     k_chat "Baik, Pak. Terima kasih. Saya akan mengusahakan untuk datang."
     "Kevin kembali melihat laptopnya. Dia sadar bahwa skripsinya tidak bisa terus ditunda."
 
-    # SCENE 3 — CHAT ALYA
     scene bg kamar_siang with dissolve
     show kevin kos at pos_center with dissolve
     play sound sfx_notif
@@ -276,10 +273,6 @@ label event_day3_morning:
     "Kevin tersenyum kecil membaca pesan dari Alya. Setidaknya, masih ada seseorang yang selalu mengingatkannya untuk menjaga diri."
     return
 
-
-## =============================================================================
-## DAY 3 — SCENE 6 (PENUTUP DAY 3: CHAT ALYA MALAM)
-## =============================================================================
 
 label event_day3_night:
     play music bgm_night fadein 1.2
@@ -304,7 +297,7 @@ label event_day3_night:
 
 
 ## =============================================================================
-## DAY 4 — PAGI (CHAT ALYA) & SPECIAL HORROR EVENT (MALAM DI JALAN BOJONGSOANG)
+## DAY 4 — SCENE 2 (CHAT ALYA PAGI) & SCENE 5-7 (SPECIAL HORROR EVENT)
 ## =============================================================================
 
 label event_day4_morning:
@@ -313,118 +306,157 @@ label event_day4_morning:
     show kevin kos at pos_center with dissolve
     play sound sfx_notif
 
-    "Ponsel Kevin berbunyi di pagi Hari ke-4."
-    a_chat "Pagi, Bub! Udah masuk pertengahan minggu nih, semangat terus ya!"
-    k_chat "Pagi. Iya, ini lagi cek jadwal hari ini."
-    a_chat "Jangan lupa makan siang nanti, Bub!"
+    "Ponsel Kevin berbunyi. Ada pesan masuk dari Alya."
+    a_chat "Pagi, Bub! Udah bangun belum?"
+    k_chat "Udah."
+    a_chat "Tumben jawabnya singkat banget wkwk."
+    k_chat "Emang kenapa?"
+    a_chat "Nggak kenapa-kenapa. Cuma mau ngingetin jangan lupa sarapan."
+    a_chat "Terus jangan terlalu dipaksain juga ya, Bub. Pelan-pelan aja, yang penting kelar."
+    k_chat "Iya, iya. Kamu juga jangan lupa makan."
+    a_chat "Siap, Bub! Semangat buat hari ini yaa."
     show kevin kos senyum at pos_center with dissolve
-    k_chat "Siap, makasih."
-    show kevin kos at pos_center with dissolve
-    k "Progres skripsi sekarang [thesis] persen, tabungan [format_rupiah(money)]. Ayo atur langkah dengan cermat hari ini."
+    k_chat "Makasih."
+    "Setelah membaca pesan dari Alya, Kevin meletakkan ponselnya dan bersiap menjalani hari keempatnya."
     return
 
 
 label event_day4_horror:
     $ day4_horror_done = True
-    stop music fadeout 1.2
+    stop music fadeout 1.0
     scene bg black with fade
-    pause 0.5
+    pause 0.35
 
-    # Transisi khusus sesuai GDD v1.1 & Master Notes jika Aktivitas 2 dilakukan di kos
+    # Transisi otomatis sesuai Script Day 4 Scene 5
     if last_slot2_activity in ("skripsi", "karaoke"):
         scene bg kamar_malam with dissolve
         show kevin kos at pos_center with dissolve
-        "Setelah menyelesaikan aktivitas di kos, perut Kevin terasa lapar. Ia pun memakai hoodie dan keluar sebentar membeli makan ke warung dekat gang."
+        "Karena perutnya mulai lapar setelah aktivitas malam itu, Kevin keluar sebentar berjalan kaki membeli makan di warung dekat gang. Usai membeli makan, ia berjalan pulang menyusuri jalanan sepi menuju kos."
         scene bg black with fade
         pause 0.3
+    else:
+        "Setelah menyelesaikan pekerjaannya malam itu, Kevin berjalan kaki menyusuri jalanan sepi Bojongsoang untuk pulang menuju kos."
 
-    play music bgm_horror fadein 1.5
+    # SCENE 5 — PULANG MALAM DI JALANAN
+    play music bgm_night fadein 1.2
     scene bg jalan_malam_horror with dissolve
     show kevin at pos_center with dissolve
 
-    "Jam sudah menunjukkan larut malam saat Kevin berjalan kaki pulang menuju kos."
-    "Suasana jalanan kecil di sudut Bojongsoang malam ini terasa sangat sepi. Semua warung sudah tutup, hanya angin malam dan lampu jalan yang redup menemani langkahnya."
+    "Malam sudah semakin larut. Jalanan sekitar Bojongsoang yang biasanya ramai kini terasa lengang dan gelap. Lampu jalan hanya menyala redup di beberapa titik."
+    "Kevin berjalan sendirian sambil sesekali melihat layar ponselnya."
+    k "Sepi banget malam ini... besok masih harus lanjut revisi lagi."
+
+    play sound sfx_laugh
+    "Tiba-tiba terdengar suara tawa perempuan yang lirih dari arah belakang."
+    show kevin kesel at pos_center with dissolve
+    k "..."
+    "Langkah Kevin terhenti seketika."
+    k "Siapa itu?"
+    "Kevin menoleh ke belakang. Jalanan kosong. Tidak ada satu pun orang yang lewat."
+    show kevin at pos_center with dissolve
+    k "Perasaan gue aja kali. Udah malem, capek."
 
     play sound sfx_footstep
-    k "Tumben banget jalanan sepi begini..."
-
-    "Angin dingin tiba-tiba berembus dari belakang."
+    "Kevin mempercepat langkahnya. Namun baru beberapa langkah, suara angin terasa makin dingin."
     play sound sfx_laugh
-    h "Hihihihi... Hihihihihi..."
-
+    "Suara tawa itu terdengar lagi—kali ini lebih jelas dan lebih dekat dari sebelumnya."
     show kevin kesel at pos_center with dissolve
-    play sound sfx_heartbeat
-    "Kevin mendengar suara tawa perempuan samar dari arah belakang. Ia langsung menoleh, tetapi jalanan di belakangnya kosong tak berpenghuni."
-    k "S-siapa tuh?! ...Nggak ada siapa-siapa?"
+    k "Hah?!"
 
-    "Dengan perasaan tidak enak, Kevin mempercepat langkahnya ke depan."
+    play music bgm_horror fadein 1.0
     show kuntilanak at ghost_far
-    "Dari kejauhan di bawah lampu jalan yang berkedip, Kevin melihat sesosok perempuan berambut panjang dan berpakaian putih berdiri diam menghadap ke arahnya."
-    k "Eh... itu siapa malam-malam berdiri di tengah jalan?!"
+    "Kevin perlahan menoleh ke depan dan menyipitkan matanya ke arah bawah lampu jalan yang berkedip redup."
+    "Di kejauhan, tepat di bawah tiang lampu jalan, terlihat sosok perempuan berdiri diam menghadap ke arahnya. Rambutnya panjang terurai menutupi sebagian wajahnya, mengenakan pakaian putih panjang yang tampak lusuh."
+    "Sosok itu sama sekali tidak bergerak."
+    k "..."
+    k "Mbak...?"
+    play sound sfx_heartbeat
+    "Tidak ada jawaban. Hanya suara angin malam dan detak jantung Kevin yang mulai berpacu kencang."
+    k "Oke... nggak lucu. Mending gue langsung lewat."
+    "Kevin menunduk dan berusaha terus berjalan, mencoba meyakinkan dirinya bahwa itu hanya orang biasa."
 
-    "Kevin menyipitkan mata, mencoba memastikan apa yang dilihatnya..."
+    play sound sfx_footstep
+    "Beberapa detik kemudian, Kevin memberanikan diri mengangkat kepala dan melihat sekali lagi."
     play sound sfx_stinger
     scene bg jalan_malam_horror with flash_red
     show kuntilanak at ghost_float
     with horror_flash
     show kevin kesel at pos_left with dissolve
 
-    "Ketika Kevin berkedip, sosok itu mendadak sudah berada jauh lebih dekat—melayang beberapa sentimeter di atas aspal!"
-    h "Mau... pulang ke mana, Mas...?"
+    "Sosok kuntilanak itu kini sudah berdiri jauh lebih dekat tepat di hadapannya—tanpa pernah terdengar melangkah sedikit pun."
+    k "ANJING!!"
 
-    play sound sfx_heartbeat
-    k "ASTAGHFIRULLAH!! KUNTILANAK!!"
+    play sound sfx_footstep
+    "Kevin langsung berbalik dan berlari sekuat tenaga menuju arah kosnya."
+    "Kevin tidak lagi memikirkan apa pun selain mencapai gerbang kos secepat mungkin."
+    k "Sial! Sial! Sial! Jangan noleh, jangan noleh!"
+    "Kevin terus berlari menembus jalanan gelap tanpa berani menoleh ke belakang."
 
-    menu:
-        "Kevin panik setengah mati!"
-
-        "Langsung berlari sekuat tenaga menuju kos!":
-            play sound sfx_footstep
-            k "PERMISI MAAF NUMPANG LEWAT!!"
-            "Kevin langsung memutar badan dan berlari sekencang mungkin tanpa berani menoleh lagi!"
-
-        "Baca doa dan langsung lari menuju gang kos!":
-            play sound sfx_footstep
-            k "Bismillah... Bismillah... Ya Allah lindungi hamba..."
-            "Dengan suara gemetar, Kevin langsung berlari kencang menuju gang kosan!"
-
-    play sound sfx_laugh
+    # SCENE 6 — DEPAN KOS (MALAM)
+    scene bg black with fade
     scene bg lorong_malam with dissolve
     show kevin kesel at pos_center with dissolve
-    play sound sfx_footstep
-    "Dengan napas terengah-engah, Kevin akhirnya sampai di depan kos. Ia sempat menoleh ke belakang—jalanan sudah kembali sepi dan sosok putih itu menghilang entah ke mana."
+    play sound sfx_heartbeat
 
+    "Kevin akhirnya sampai di depan kosnya. Ia berhenti sejenak dengan napas terengah-engah."
+    k "Hah... hah..."
+    k "Apa-apaan tadi..."
+    "Dengan ragu, Kevin perlahan menoleh ke arah jalanan gelap yang baru saja ia lewati."
+    "Jalanan tampak benar-benar kosong. Tidak ada siapa pun di sana. Sosok berpakaian putih itu telah menghilang begitu saja."
+    k "Gue... nggak mungkin salah lihat, kan?"
+    "Tanpa berpikir panjang, Kevin langsung bergegas masuk ke dalam kos."
+
+    # SCENE 7 — PENUTUP DAY 4 (KAMAR KOS LARUT MALAM)
+    scene bg black with fade
     play sound sfx_door
     scene bg kamar_malam with dissolve
     show kevin kos kaget at pos_center with dissolve
-    stop music fadeout 1.5
-    play music bgm_night fadein 1.5
+    stop music fadeout 1.2
+    play music bgm_night fadein 1.2
 
-    "KLIK! Kevin segera masuk ke kamar, mengunci pintu rapat-rapat, dan bersandar sambil mengatur napasnya."
-    k "Hah... hah... Gila... Bojongsoang malam-malam emang nggak bisa diremehkan..."
+    "Kevin masuk ke kamar, langsung mengunci pintu, dan duduk di tepi kasur sambil mengatur napas."
+    "Jantungnya masih berdetak cepat. Ia mencoba menenangkan dirinya sendiri."
     show kevin kos at pos_center with dissolve
-    k "Untung gue selamat sampai kamar... Mending langsung tidur dan jangan keluar larut malam lagi."
-    pause 0.5
+    k "Capek banget kayaknya gue."
+    k "Mungkin cuma halusinasi gara-gara kurang tidur."
+
+    play sound sfx_notif
+    "Ponsel Kevin berbunyi. Ada pesan masuk dari Alya."
+    a_chat "Bub, udah pulang?"
+    a_chat "Jangan tidur terlalu malam ya."
+    k_chat "Udah."
+    a_chat "Okeee. Istirahat yang cukup ya, Bub."
+    a_chat "Good night!"
+    show kevin kos senyum at pos_center with dissolve
+    k_chat "Good night."
+
+    show kevin kos at pos_center with dissolve
+    "Kevin meletakkan ponselnya di atas meja. Ia berusaha memejamkan mata, tetapi bayangan sosok di jalanan tadi masih terus terlintas di kepalanya."
+    scene bg black with fade
+    play sound sfx_laugh
+    pause 0.35
+    play sound sfx_stinger
+    "Malam keempat berakhir dengan cara yang tak pernah ia duga. Namun, Kevin tahu besok ia tetap harus bangkit dan melanjutkan perjuangannya."
     return
 
 
 ## =============================================================================
-## DAY 5 — AJAKAN DATE 2 (PAGI), DATE 2 (SLOT 2), DAN PENUTUP MALAM
+## DAY 5 — SCENE 2 (AJAKAN DATE 2), SCENE 4 (DATE TOKO BUNGA), SCENE 5 (MALAM)
 ## =============================================================================
 
 label event_day5_invite:
     play music bgm_daily fadein 1.0
     scene bg kamar_siang with dissolve
     show kevin kos at pos_center with dissolve
-
-    k "Kejadian semalam masih bikin merinding kalau diingat... Tapi hari terus berjalan, tinggal dua hari lagi menuju Hari ke-7."
-
     play sound sfx_notif
+
     "Ponsel Kevin berbunyi. Ada pesan masuk dari Alya."
-    if date1_accepted:
-        a_chat "Pagi, Bub! Sore ini temenin aku ke toko bunga baru di dekat Bojongsoang yuk, habis itu kita nongkrong bareng! Aku pengen ngobrol sesuatu sama kamu."
-    else:
-        a_chat "Pagi, Bub... kemarin kan kamu lagi sibuk banget. Sore ini bisa nggak luangin waktu sebentar buat aku? Kita jalan ke toko bunga terus makan bareng yuk... aku beneran pengen ketemu."
+    a_chat "Pagi, Bub! Semalam tidurnya nyenyak nggak?"
+    k_chat "Lumayan."
+    a_chat "Syukurlah. Oh iya, Bub, hari ini aku ada kerjaan sampai sore."
+    a_chat "Nanti habis aku pulang kerja, temenin aku jalan ke toko bunga yuk?"
+    k_chat "Ke toko bunga? Buat apa?"
+    a_chat "Lagi pengen lihat-lihat bunga aja, sekalian refreshing berdua. Kamu mau nggak, Bub?"
 
     if not can_afford(COST_DATE):
         show kevin kos kesel at pos_center with dissolve
@@ -437,9 +469,11 @@ label event_day5_invite:
             $ date2_accepted = True
             $ date_scheduled_today = True
             show kevin kos senyum at pos_center with dissolve
-            k_chat "Boleh, Al. Sore ini ketemu di depan toko bunga ya."
+            k_chat "Boleh. Nanti sore kabarin aja kalau udah beres kerja."
             play sound sfx_notif
-            a_chat "Yeyyy!! Makasih ya, Bub! Sampai ketemu nanti sore!"
+            a_chat "Yeyyy! Makasih ya, Bub!"
+            a_chat "Nanti aku langsung nyusul dari tempat kerja, jadi maaf ya kalau masih pakai baju kerja hehehe."
+            k_chat "Iya, santai aja."
 
             $ add_love(REWARD_DATE_LOVE)
             $ show_toast("Ajakan Date 2 Diterima! • +30% Love Meter (Slot 2 untuk Date)", "#fb7185")
@@ -451,14 +485,12 @@ label event_day5_invite:
             $ date_scheduled_today = False
             play music bgm_drama fadein 0.8
             show kevin kos at pos_center with dissolve
-            k_chat "Maaf banget, Al. Sore ini aku masih belum bisa ketemu, harus beresin target dulu."
+            k_chat "Maaf ya, hari ini aku masih harus ngejar urusan lain. Waktunya udah mepet banget."
             play sound sfx_notif
-            if not date1_accepted:
-                a_chat "Dua kali berturut-turut ya, Bub... Aku ngerti kamu sibuk, tapi rasanya aku udah nggak jadi prioritas kamu. Ya udah, terserah kamu aja."
-            else:
-                a_chat "Oh... ya udah deh, Bub. Maaf ya kalau aku ganggu waktu kamu. Semangat terus."
+            a_chat "Oh... gitu ya."
+            a_chat "Yaudah deh, nggak apa-apa. Semangat ya."
+            k_chat "Iya, maaf ya."
 
-            "Layar ponsel meredup. Kevin menatap pesan terakhir itu dengan perasaan campur aduk."
             $ add_love(PENALTY_DATE_LOVE)
             $ show_toast("Ajakan Date 2 Ditolak • -20% Love Meter (Slot 2 tetap bebas)", "#f87171")
             pause 0.8
@@ -466,79 +498,133 @@ label event_day5_invite:
 
 
 label event_day5_date2:
-    play music bgm_romance fadein 1.2
+    scene bg black with fade
+    play music bgm_dating2 fadein 1.2
     scene bg toko_bunga_depan with dissolve
-    show kevin date at pos_left with dissolve
-    show alya tawa at pos_right with dissolve
+    show kevin bunga at pos_left with dissolve
+    show alya kerja senyum at pos_right with dissolve
 
-    a "Bub!! Lihat deh depannya lucu banget kan? Ayo masuk ke dalam!"
-    show kevin date senyum at pos_left with dissolve
-    k "Iya, tempatnya rapi banget. Ayo masuk."
+    "Sore itu Kevin menunggu di depan sebuah toko bunga yang hangat dan harum di sekitar Bojongsoang. Tak lama kemudian, Alya datang tergesa-gesa masih mengenakan pakaian kerjanya."
+    a "Haloo, Bub! Maaf ya aku agak telat, tadi baru banget selesai kerja langsung ke sini."
+    show kevin bunga senyum at pos_left with dissolve
+    k "Nggak apa-apa. Kamu kelihatan capek banget."
+    show alya kerja at pos_right with dissolve
+    a "Hehe, lumayan sih. Tapi begitu lihat kamu sama bunga-bunga di sini langsung seger lagi kok!"
 
     scene bg toko_bunga_dalam with dissolve
-    show kevin date at pos_left with dissolve
-    show alya senyum at pos_right with dissolve
+    show kevin bunga at pos_left with dissolve
+    show alya kerja senyum at pos_right with dissolve
+    "Mereka berdua masuk dan berjalan perlahan menyusuri deretan bunga warna-warni yang tersusun rapi di dalam toko."
+    a "Lucu-lucu banget nggak sih bunganya, Bub? Kalau lagi capek, lihat bunga tuh rasanya tenang aja."
+    show kevin bunga senyum at pos_left with dissolve
+    k "Iya, lumayan adem di sini."
 
-    "Aroma segar bunga mawar, baby's breath, dan matahari menyambut mereka begitu pintu kaca toko bunga terbuka."
-    a "Aku suka banget warna bunga-bunga di sini, terutama yang putih sama peach... rasanya damai banget lihatnya."
-    show kevin date teasing at pos_left with dissolve
-    k "Catat nih, berarti kamu paling suka buket bunga warna putih dan peach ya."
+    show alya kerja at pos_right with dissolve
+    a "Eh iya, dari tadi aku perhatiin kamu agak melamun. Kenapa, Bub? Skripsi lagi bikin pusing?"
+    show kevin bunga at pos_left with dissolve
+    k "Bukan cuma skripsi sih... semalam pas pulang malam, gue—eh, aku kayak lihat sosok aneh di jalanan dekat kos."
+    show alya kerja shock at pos_right with dissolve
+    a "Hah?! Seriusan, Bub?! Kamu nggak kenapa-kenapa, kan?"
+    k "Aman kok. Langsung lari balik ke kos. Mungkin juga cuma efek capek."
+    show alya kerja at pos_right with dissolve
+    a "Tetep aja serem! Lain kali jangan pulang terlalu malam sendirian ya, Bub. Kalau ada apa-apa kabarin aku."
 
-    show alya tawa at pos_right with dissolve
-    a "Ih, kok dicatat segala sih, Bub? Emang mau ngasih aku bunga kapan?"
-    show kevin date senyum at pos_left with dissolve
-    k "Nanti, pas aku udah beresin semua perjuanganku di sini. Tungguin aku ya, Al."
+    show kevin bunga nyengir at pos_left with dissolve
+    k "Iya, bawel. Nih, kamu mau bunga yang mana? Biar aku beliin."
+    show alya kerja shock at pos_right with dissolve
+    a "Eh, beneran? Nggak usah yang mahal-mahal, Bub, yang kecil ini aja udah cantik banget."
 
-    scene bg dating with dissolve
-    show kevin date senyum at pos_left with dissolve
-    show alya senyum at pos_right with dissolve
-    "Mereka menutup sore dengan secangkir teh hangat dan obrolan panjang tentang mimpi setelah lulus kuliah."
-    a "Aku selalu percaya sama kamu, Bub. Apa pun yang terjadi di Hari ke-7 nanti, aku bangga sama usaha kamu."
+    show prop bunga_alya at pos_prop_center
+    play sound sfx_cash
+    "Kevin membayar seikat bunga sederhana untuk Alya. Alya menerimanya sambil tersenyum lebar."
+    show alya kerja senyum at pos_right with dissolve
+    a "Makasih banyak ya, Bub. Aku suka banget. Makasih juga udah selalu nyempetin waktu buat aku walau kamu lagi sibuk banget."
+    hide prop bunga_alya with dissolve
+
+    show kevin bunga senyum at pos_left with dissolve
+    k "Iya, sama-sama. Maaf juga kalau selama ini aku sering cuek."
+    a "Nggak apa-apa, Bub. Aku tahu kamu lagi berjuang keras. Aku bakal terus dukung kamu sampai selesai."
+    "Sore itu terasa jauh lebih hangat dari biasanya. Di tengah tekanan semester akhir dan kejadian mencekam semalam, kehadiran Alya membuat Kevin merasa tidak sendirian."
 
     $ add_money(-COST_DATE)
-    play sound sfx_cash
     $ show_toast("Date 2 Selesai! • Biaya -Rp30.000  (Love Meter: [love]%)", "#fb7185")
     pause 0.9
     return
 
 
 label event_day5_night:
+    scene bg black with fade
     play music bgm_night fadein 1.2
     scene bg kamar_malam with dissolve
     show kevin kos at pos_center with dissolve
 
+    "Malam hari, Kevin kembali ke kamar kosnya dan merebahkan diri di kasur."
+
     if date2_accepted:
         play sound sfx_notif
-        a_chat "Makasih buat sore ini ya, Bub! Aku seneng banget bisa jalan bareng kamu ke toko bunga tadi."
+        a_chat "Bub, makasih banget ya buat hari ini. Bunganya udah aku taruh di meja kamar."
         show kevin kos senyum at pos_center with dissolve
-        k_chat "Sama-sama, Al. Besok hari terakhir sebelum penentuan, aku bakal maksimalin semuanya."
-        a_chat "Semangat, Bub! Good night!"
+        k_chat "Iya, sama-sama. Istirahat ya, kamu tadi habis kerja."
+        a_chat "Siap, Bub! Semangat buat besok, bentar lagi semuanya beres. Good night, Bub!"
+        k_chat "Good night."
+    elif love >= TARGET_LOVE_GOOD:
+        play sound sfx_notif
+        a_chat "Jangan lupa istirahat ya, Bub. Semoga besok semua urusan kamu lancar."
+        k_chat "Iya, makasih. Maaf soal hari ini."
+        a_chat "Iya, nggak apa-apa. Good night, Bub."
         k_chat "Good night."
     else:
-        "Kamar kos terasa lebih sunyi dari biasanya malam ini. Tidak ada pesan baru di layar ponsel Kevin."
-        k "Tinggal besok hari terakhir aktivitas. Aku harus benar-benar memaksimalkan waktu yang tersisa."
+        "Kevin sempat melirik layar ponselnya yang tetap sunyi. Tidak ada pesan masuk dari Alya malam itu. Tanpa perlu ada kata-kata lagi, Kevin bisa merasakan jarak di antara mereka semakin melebar."
+
+    show kevin kos at pos_center with dissolve
+    "Kevin menatap kalender dan laptop di atas mejanya. Besok adalah hari keenam—kesempatan terakhirnya sebelum batas waktu semester 14 benar-benar tiba."
+    k "Tinggal besok... nggak boleh ada yang meleset lagi."
+    "Kevin memejamkan matanya, menutup hari kelima dengan penuh tekad."
     return
 
 
 ## =============================================================================
-## DAY 6 — HARI TERAKHIR AKTIVITAS (PAGI & MALAM)
+## DAY 6 — SCENE 2-3 (PESAN DOSEN & CHAT ALYA KONDISIONAL) & SCENE 6 (PENUTUP)
 ## =============================================================================
 
 label event_day6_morning:
     play music bgm_daily fadein 1.0
+    scene bg belajar_siang with dissolve
+    show kevin kos at pos_center with dissolve
+    play sound sfx_notif
+
+    "Ponsel Kevin berbunyi. Ada pesan penting dari dosen pembimbing."
+    d_chat "Kevin, saya ingatkan sekali lagi. Besok adalah batas akhir pengumpulan final skripsi untuk mahasiswa semester 14."
+    d_chat "Tidak ada perpanjangan waktu lagi. Pastikan seluruh revisi kamu sudah selesai 100%% hari ini."
+    k_chat "Baik, Pak. Akan saya pastikan semuanya selesai hari ini."
+    "Kevin menatap layar ponselnya cukup lama. Pesan itu menjadi penegas bahwa pilihan aktivitasnya hari ini akan menentukan masa depannya."
+
+    # SCENE 3 — CHAT ALYA (KONDISIONAL)
     scene bg kamar_siang with dissolve
     show kevin kos at pos_center with dissolve
-    k "Hari ke-6—hari terakhir untuk menyiapkan segalanya sebelum besok menghadapi Hari ke-7!"
-    k "Status saat ini: Uang [format_rupiah(money)] (target Rp400.000), Skripsi [thesis]%% (target 100%%), dan Love Meter [love]%%."
-    k "Tidak boleh ada langkah yang sia-sia hari ini."
+
+    if love >= TARGET_LOVE_GOOD:
+        play sound sfx_notif
+        "Tak lama kemudian, masuk pesan penyemangat dari Alya."
+        a_chat "Pagi, Bub! Hari ini hari terakhir kamu ngejar semuanya, kan?"
+        k_chat "Iya, doain aja biar lancar."
+        a_chat "Pasti aku doain terus kok, Bub! Jangan lupa makan, semangat buat hari terakhir ini ya!"
+        show kevin kos senyum at pos_center with dissolve
+        k_chat "Makasih banyak ya."
+        "Kevin menghela napas lega. Dukungan sederhana dari Alya membuatnya sedikit lebih tenang menghadapi hari penentuan ini."
+    else:
+        "Kevin sempat menunggu sejenak, tetapi layar ponselnya tetap hening. Tidak ada pesan masuk dari Alya pagi itu. Ia akhirnya meletakkan ponselnya dan memilih fokus pada apa yang masih tersisa hari ini."
     return
 
 
 label event_day6_night:
+    scene bg black with fade
     play music bgm_night fadein 1.2
     scene bg kamar_malam with dissolve
     show kevin kos at pos_center with dissolve
-    "Hari ke-6 resmi berakhir. Kevin menatap layar laptop dan catatan keuangannya dengan napas panjang."
-    k "Semuanya sudah gue usahakan selama enam hari ini. Besok... Hari ke-7 akan menentukan akhir perjalanan semester 14 gue."
-    "Kevin mematikan lampu kamar dan mencoba beristirahat menjelang hari penentuan."
+
+    "Malam keenam akhirnya tiba. Kevin duduk diam di tepi kasur, menatap laptop di atas meja belajarnya, dompetnya, dan ponsel di genggamannya."
+    k "Enam hari akhirnya lewat juga."
+    k "Semua yang udah gue pilih selama seminggu ini... hasilnya bakal kebuka sebentar lagi."
+    "Kevin menarik napas panjang, mematikan lampu kamar, dan memejamkan matanya. Esok hari adalah titik balik dari seluruh perjuangannya di Bojongsoang."
     return

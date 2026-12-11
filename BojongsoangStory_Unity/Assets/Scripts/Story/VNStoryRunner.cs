@@ -89,6 +89,15 @@ namespace BojongsoangStory
             stage.SetBackground(bgKey, duration, clearChars);
         }
 
+        private void SplashArt(string splashKey, float duration = 0.6f)
+        {
+            dialogue.ClosePhoneImmediate();
+            stage.SetSplashArt(splashKey, duration);
+        }
+
+        private void ShowProp(string propKey) => stage.ShowProp(propKey, 0.35f);
+        private void HideProp() => stage.HideProp(0.25f);
+
         private void Show(string spriteKey, StageSlot slot, CharacterId owner, SpriteFxMode fx = SpriteFxMode.Normal)
         {
             stage.ShowCharacter(spriteKey, slot, owner, 0.28f, fx);
@@ -237,43 +246,90 @@ namespace BojongsoangStory
                     else if (state.day == 4)
                     {
                         Bgm("daily", 1.0f);
-                        Scene("kamar_siang");
+                        Scene("kamar_malam");
+                        Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
+                        yield return Narrate("Hari keempat dimulai. Kevin perlahan membuka matanya di kamar kos yang lampunya belum menyala.");
+                        Scene("kamar_siang", 0.35f, false);
+                        yield return Narrate("Kevin kembali dihadapkan pada rutinitas yang sama: skripsi yang belum selesai, pekerjaan paruh waktu, dan target uang kos serta biaya sidang yang harus ia kejar.");
+
                         if (skipMorningToday)
                         {
                             Show("kevin_kos_kaget", StageSlot.Center, CharacterId.Kevin);
-                            yield return Say(CharacterId.Kevin, "Waduh... kesiangan lagi gara-gara karaoke semalam!");
-                            yield return Narrate("Karena bangun terlalu siang, Slot 1 Hari ke-4 otomatis terlewat.");
+                            yield return Say(CharacterId.Kevin, "Hah?! Jam berapa ini?!");
+                            yield return Narrate("Kevin melihat jam di ponselnya dan langsung menyadari bahwa dirinya bangun kesiangan.");
+                            Show("kevin_kos_kesel", StageSlot.Center, CharacterId.Kevin);
+                            yield return Say(CharacterId.Kevin, "Aduh, gara-gara karaoke semalam...");
+                            yield return Narrate("Karena tidur terlalu larut bersama Radit, Kevin kehilangan kesempatan untuk melakukan aktivitas pertamanya hari ini.");
                             Toast("Bangun Kesiangan! • Slot 1 Day 4 Otomatis Dilewati", VNTheme.AccentDanger);
                             yield return Wait(0.8f);
                         }
+                        else
+                        {
+                            Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
+                            yield return Narrate("Kevin menyalakan lampu kamar dan bangun seperti biasa.");
+                            yield return Say(CharacterId.Kevin, "Hmm... masih pagi.");
+                            yield return Say(CharacterId.Kevin, "Kayaknya hari ini harus lebih produktif.");
+                        }
+
                         yield return EventDay4Morning();
                     }
                     else if (state.day == 5)
                     {
                         Bgm("daily", 1.0f);
-                        Scene("kamar_siang");
+                        Scene("kamar_malam");
+                        Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
+                        yield return Narrate("Pagi hari kelima tiba. Kevin terbangun di kamar kos dengan lampu yang belum menyala, masih sedikit teringat kejadian aneh di jalanan semalam.");
+                        Scene("kamar_siang", 0.35f, false);
+
                         if (skipMorningToday)
                         {
                             Show("kevin_kos_kaget", StageSlot.Center, CharacterId.Kevin);
-                            yield return Say(CharacterId.Kevin, "Aduh... jam berapa ini?! Kesiangan gara-gara karaoke semalam...");
-                            yield return Narrate("Karena bangun terlalu siang, Slot 1 Hari ke-5 otomatis terlewat.");
+                            yield return Say(CharacterId.Kevin, "Aduh... jam berapa ini?!");
+                            yield return Narrate("Kevin melihat layar ponselnya dan menyadari bahwa ia kembali bangun kesiangan.");
+                            Show("kevin_kos_kesel", StageSlot.Center, CharacterId.Kevin);
+                            yield return Say(CharacterId.Kevin, "Udah semalam ketemu yang aneh-aneh, sekarang kesiangan lagi gara-gara karaoke...");
+                            yield return Narrate("Karena tidur terlalu larut bersama Radit, Kevin kehilangan kesempatan untuk melakukan aktivitas pertamanya hari ini.");
                             Toast("Bangun Kesiangan! • Slot 1 Day 5 Otomatis Dilewati", VNTheme.AccentDanger);
                             yield return Wait(0.8f);
                         }
+                        else
+                        {
+                            Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
+                            yield return Narrate("Kevin menyalakan lampu kamar dan duduk sejenak di tepi kasur.");
+                            yield return Say(CharacterId.Kevin, "Semalam itu... beneran apa cuma halusinasi sih?");
+                            yield return Say(CharacterId.Kevin, "Udahlah, nggak usah dipikirin. Dua hari lagi batas akhir.");
+                            yield return Narrate("Kevin menghela napas dan bersiap menjalani aktivitas hari kelimanya.");
+                        }
+
                         yield return EventDay5Invite();
                     }
                     else if (state.day == 6)
                     {
                         Bgm("daily", 1.0f);
-                        Scene("kamar_siang");
+                        Scene("kamar_malam");
+                        Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
+                        yield return Narrate("Hari keenam tiba. Ini adalah hari terakhir Kevin untuk menyelesaikan segala tanggung jawabnya sebelum batas waktu semester 14 benar-benar ditutup.");
+                        Scene("kamar_siang", 0.35f, false);
+
                         if (skipMorningToday)
                         {
                             Show("kevin_kos_kaget", StageSlot.Center, CharacterId.Kevin);
-                            yield return Say(CharacterId.Kevin, "Gawat... hari terakhir malah kesiangan gara-gara karaoke semalam!");
-                            yield return Narrate("Karena bangun terlambat, Slot 1 Hari ke-6 terpaksa terlewat.");
+                            yield return Say(CharacterId.Kevin, "HAH?! GUE KESIANGAN DI HARI TERAKHIR?!");
+                            yield return Narrate("Kevin panik melihat jam di ponselnya.");
+                            Show("kevin_kos_kesel", StageSlot.Center, CharacterId.Kevin);
+                            yield return Say(CharacterId.Kevin, "Gila, gara-gara karaoke semalam... waktu gue tinggal satu slot lagi!");
+                            yield return Narrate("Karena bangun terlalu siang, Kevin kehilangan kesempatan terakhirnya pada slot pagi.");
                             Toast("Bangun Kesiangan! • Slot 1 Day 6 Otomatis Dilewati", VNTheme.AccentDanger);
                             yield return Wait(0.8f);
                         }
+                        else
+                        {
+                            Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
+                            yield return Narrate("Kevin menyalakan lampu kamar dan langsung bangkit dari kasurnya.");
+                            yield return Say(CharacterId.Kevin, "Hari terakhir... nggak kerasa udah hari keenam aja.");
+                            yield return Say(CharacterId.Kevin, "Hari ini harus dimaksimalin. Nggak ada lagi kata besok.");
+                        }
+
                         yield return EventDay6Morning();
                     }
                 }
@@ -322,7 +378,12 @@ namespace BojongsoangStory
                 {
                     Scene("kamar_siang");
                     Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
-                    yield return Narrate("Hari mulai beranjak sore. Setelah menyelesaikan aktivitas sebelumnya, Kevin harus menentukan kegiatan berikutnya.");
+                    if (state.day == 6)
+                        yield return Narrate("Langit sore mulai berubah jingga. Ini adalah slot aktivitas terakhir Kevin di sepanjang permainan sebelum hasil akhirnya ditentukan.");
+                    else if (state.day == 4)
+                        yield return Narrate("Matahari mulai terbenam. Kevin masih memiliki satu slot aktivitas untuk sore hingga malam hari.");
+                    else
+                        yield return Narrate("Hari mulai beranjak sore. Setelah menyelesaikan aktivitas sebelumnya, Kevin harus menentukan kegiatan berikutnya.");
 
                     ActivityType chosen2 = ActivityType.Skripsi;
                     yield return screens.ShowActivitySelector(state.day, 2, a => chosen2 = a);

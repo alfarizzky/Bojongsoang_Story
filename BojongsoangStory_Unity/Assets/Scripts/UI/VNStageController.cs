@@ -10,6 +10,9 @@ namespace BojongsoangStory
         private UnityEngine.UI.Image bgBack;
         private UnityEngine.UI.Image bgFront;
         private UnityEngine.UI.Image bottomAtmosphere;
+        private UnityEngine.UI.Image propImage;
+        private CanvasGroup propGroup;
+        private Coroutine propFadeRoutine;
         private UnityEngine.UI.Image vignetteOverlay;
         private UnityEngine.UI.Image flashOverlay;
         private UnityEngine.UI.Image blackCurtain;
@@ -74,6 +77,20 @@ namespace BojongsoangStory
             slotViews[StageSlot.Left]   = CreateCharacterSlot("Char_Left", charLayer, -440f);
             slotViews[StageSlot.Center] = CreateCharacterSlot("Char_Center", charLayer, 0f);
             slotViews[StageSlot.Right]  = CreateCharacterSlot("Char_Right", charLayer, 440f);
+
+            // Centered Prop Overlay (e.g., buket bunga untuk Alya on Day 5 Date 2)
+            RectTransform propRt = VNTheme.CreateRect("PropOverlay", stageRoot);
+            propRt.anchorMin = new Vector2(0.5f, 0.54f);
+            propRt.anchorMax = new Vector2(0.5f, 0.54f);
+            propRt.pivot = new Vector2(0.5f, 0.5f);
+            propRt.anchoredPosition = Vector2.zero;
+            propRt.sizeDelta = new Vector2(460f, 560f);
+            propImage = propRt.gameObject.AddComponent<UnityEngine.UI.Image>();
+            propImage.preserveAspect = true;
+            propImage.raycastTarget = false;
+            propGroup = propRt.gameObject.AddComponent<CanvasGroup>();
+            propGroup.alpha = 0f;
+            propGroup.blocksRaycasts = false;
 
             // Subtle bottom atmospheric gradient so dialogue box sits luxuriously on screen
             bottomAtmosphere = VNTheme.CreatePanel("BottomAtmosphere", stageRoot, new Color(1f, 1f, 1f, 0.72f), VNTheme.BottomGradientSprite, false);
@@ -240,6 +257,7 @@ namespace BojongsoangStory
 
         public void SetBackground(string bgKey, float duration = 0.45f, bool clearCharacters = true)
         {
+            HideProp(0.15f);
             if (clearCharacters)
             {
                 HideAllCharacters(0.2f);
@@ -257,6 +275,36 @@ namespace BojongsoangStory
 
             if (bgFadeRoutine != null) StopCoroutine(bgFadeRoutine);
             bgFadeRoutine = StartCoroutine(CrossfadeBackground(nextSprite, duration));
+        }
+
+        public void SetSplashArt(string splashKey, float duration = 0.6f)
+        {
+            HideProp(0.15f);
+            HideAllCharacters(0.2f);
+            Sprite splashSprite = VNAssetRegistry.LoadSplashArt(splashKey);
+            if (splashSprite == null) return;
+
+            if (bgFadeRoutine != null) StopCoroutine(bgFadeRoutine);
+            bgFadeRoutine = StartCoroutine(CrossfadeBackground(splashSprite, duration));
+        }
+
+        public void ShowProp(string propKey, float fadeDuration = 0.35f)
+        {
+            if (propImage == null || propGroup == null) return;
+            if (!VNAssetRegistry.TryGetCharacterSprite(propKey, out Sprite spr, out float height)) return;
+
+            float aspect = spr.rect.width / Mathf.Max(1f, spr.rect.height);
+            propImage.sprite = spr;
+            propImage.rectTransform.sizeDelta = new Vector2(height * aspect, height);
+            if (propFadeRoutine != null) StopCoroutine(propFadeRoutine);
+            propFadeRoutine = StartCoroutine(FadeCanvasGroup(propGroup, propGroup.alpha, 1f, fadeDuration));
+        }
+
+        public void HideProp(float fadeDuration = 0.25f)
+        {
+            if (propGroup == null || propGroup.alpha <= 0.01f) return;
+            if (propFadeRoutine != null) StopCoroutine(propFadeRoutine);
+            propFadeRoutine = StartCoroutine(FadeCanvasGroup(propGroup, propGroup.alpha, 0f, fadeDuration));
         }
 
         private IEnumerator CrossfadeBackground(Sprite nextSprite, float duration)

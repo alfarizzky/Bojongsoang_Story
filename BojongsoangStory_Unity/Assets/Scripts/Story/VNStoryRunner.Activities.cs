@@ -76,7 +76,6 @@ namespace BojongsoangStory
                 yield return Say(CharacterId.Kevin, "Baik, Pak. Terima kasih atas masukannya.");
                 yield return Narrate("Setelah bimbingan selesai, Kevin mencatat semua masukan dari dosen pembimbingnya. Setidaknya, sekarang dia tahu bagian mana yang harus diperbaiki.");
             }
-            // DAY 3 SLOT 2 — Mengerjakan Revisi Skripsi sesuai Script Day 3
             else if (state.day == 3 && state.currentSlot == 2)
             {
                 Scene("belajar_malam");
@@ -90,7 +89,6 @@ namespace BojongsoangStory
                 Show("kevin_kos_senyum", StageSlot.Center, CharacterId.Kevin);
                 yield return Say(CharacterId.Kevin, "Setidaknya ada yang selesai hari ini.");
             }
-            // DAY 1 — Script Day 1
             else if (state.day == 1)
             {
                 if (state.currentSlot == 1)
@@ -113,7 +111,6 @@ namespace BojongsoangStory
                     Show("kevin_kos_senyum", StageSlot.Center, CharacterId.Kevin);
                 }
             }
-            // DAY 2 — Script Day 2
             else if (state.day == 2)
             {
                 if (state.currentSlot == 1)
@@ -138,56 +135,77 @@ namespace BojongsoangStory
                     Show("kevin_kos_senyum", StageSlot.Center, CharacterId.Kevin);
                 }
             }
-            // Sesi Final mencapai 100% ACC di Kampus
-            else if (state.thesis + GameConfig.RewardThesis >= 100)
+            else if (state.day == 4)
             {
-                Scene("kampus");
-                Sfx("door");
-                Show("dosen", StageSlot.Right, CharacterId.Dosen);
-                Show("kevin_skripsi_fokus", StageSlot.Left, CharacterId.Kevin);
-                yield return Say(CharacterId.Dosen, "Kevin... saya sudah baca seluruh naskah revisimu dari halaman pertama sampai lampiran.");
-                yield return Say(CharacterId.Kevin, "Bagaimana, Pak? Masih ada yang perlu saya perbaiki?");
-                yield return Say(CharacterId.Dosen, "Semua catatan revisi sudah terpenuhi dengan baik. Saya ACC naskahmu untuk maju sidang!");
-                Show("kevin_skripsi", StageSlot.Left, CharacterId.Kevin);
-                yield return Say(CharacterId.Kevin, "Beneran, Pak?! Alhamdulillah... Terima kasih banyak, Pak!");
-                yield return Narrate("Untuk pertama kalinya dalam berbulan-bulan, dada Kevin terasa lega luar biasa.");
-            }
-            // Day 4-6 Bimbingan Kampus (Slot 1)
-            else if (state.currentSlot == 1)
-            {
-                Scene("kampus");
-                Sfx("footstep");
-                Show("dosen", StageSlot.Right, CharacterId.Dosen);
-                Show("kevin_skripsi_fokus", StageSlot.Left, CharacterId.Kevin);
-                if (state.thesis < 50)
+                if (state.currentSlot == 1)
                 {
-                    Show("dosen_kesel", StageSlot.Right, CharacterId.Dosen);
-                    yield return Say(CharacterId.Dosen, $"Progres kamu masih {state.thesis} persen, Kevin. Waktu menuju batas sidang semakin sempit.");
-                    yield return Say(CharacterId.Kevin, "Maaf, Pak. Hari ini saya sudah selesaikan perbaikan struktur Bab dan pengujian utamanya.");
-                    Show("dosen", StageSlot.Right, CharacterId.Dosen);
-                    yield return Say(CharacterId.Dosen, "Baik, saya lihat ada peningkatan. Segera lanjutkan revisi bagian analisisnya tanpa menunda lagi.");
-                    Show("kevin_skripsi", StageSlot.Left, CharacterId.Kevin);
-                    yield return Say(CharacterId.Kevin, "Siap, Pak. Terima kasih banyak arahannya.");
+                    Scene("belajar_siang");
+                    Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
+                    yield return Narrate("Kevin membuka laptop dan mulai mengerjakan revisi skripsinya.");
+                    yield return Narrate("Kevin kembali menyicil beberapa bagian skripsinya berdasarkan catatan revisi dari dosen pembimbing.");
+                    yield return Say(CharacterId.Kevin, "Oke, bagian ini harus gue beresin dulu.");
+                    Sfx("typing");
+                    yield return Narrate("Kevin mulai mengetik, membaca referensi, dan merapikan isi skripsinya.");
+                    Show("kevin_kos_senyum", StageSlot.Center, CharacterId.Kevin);
                 }
                 else
                 {
-                    yield return Say(CharacterId.Dosen, "Progres implementasi dan analisis kamu sudah jauh lebih rapi, Kevin.");
-                    Show("kevin_skripsi", StageSlot.Left, CharacterId.Kevin);
-                    yield return Say(CharacterId.Kevin, "Saya kebut tiap ada waktu luang, Pak. Hasil evaluasi dan daftar pustakanya juga sudah saya cek ulang.");
-                    yield return Say(CharacterId.Dosen, "Bagus. Pertahankan ritme ini, tinggal sedikit lagi sampai naskahmu siap disidangkan.");
-                    yield return Say(CharacterId.Kevin, "Baik, Pak! Akan saya tuntaskan secepatnya.");
+                    Scene("belajar_malam");
+                    Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
+                    yield return Narrate("Kevin kembali duduk di depan laptopnya.");
+                    yield return Narrate("Kevin memutuskan untuk melanjutkan pengerjaan skripsinya hingga malam hari.");
+                    yield return Say(CharacterId.Kevin, "Sedikit lagi. Gue harus konsisten.");
+                    Sfx("typing");
+                    yield return Narrate("Kevin mengetik dan merapikan beberapa bagian yang masih tertunda.");
+                    Show("kevin_kos_senyum", StageSlot.Center, CharacterId.Kevin);
                 }
             }
-            // Day 4-6 Revisi Mandiri di Kos (Slot 2)
+            else if (state.day == 5)
+            {
+                if (state.currentSlot == 1)
+                {
+                    Scene("belajar_siang");
+                    Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
+                    Sfx("typing");
+                    yield return Narrate("Kevin membuka laptopnya dan kembali fokus mengerjakan bagian akhir revisi skripsinya.");
+                    yield return Say(CharacterId.Kevin, "Tinggal dikit lagi. Jangan sampai kendor di akhir-akhir.");
+                    yield return Narrate("Kevin memeriksa ulang struktur penulisan, referensi, dan bagian analisisnya dengan teliti.");
+                    Show("kevin_kos_senyum", StageSlot.Center, CharacterId.Kevin);
+                }
+                else
+                {
+                    Scene("belajar_malam");
+                    Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
+                    Sfx("typing");
+                    yield return Narrate("Kevin kembali duduk di depan laptopnya untuk mengejar sisa revisi skripsi yang masih tertunda.");
+                    Show("kevin_kos_kesel", StageSlot.Center, CharacterId.Kevin);
+                    yield return Say(CharacterId.Kevin, "Waktunya tinggal besok. Harus kelar gimana pun caranya.");
+                    Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
+                    yield return Narrate("Kevin mengetik hingga malam dengan penuh konsentrasi.");
+                }
+            }
             else
             {
-                Scene("belajar_malam");
-                Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
-                Sfx("typing");
-                yield return Narrate("Suara ketikan keyboard memenuhi kamar kos yang sunyi. Kevin meninjau ulang hasil pengujian dan merapikan catatan revisi dari dosen pembimbing.");
-                yield return Say(CharacterId.Kevin, "Oke, satu bagian lagi selesai... Jangan kendor, semester 14 harus jadi yang terakhir.");
-                Show("kevin_kos_senyum", StageSlot.Center, CharacterId.Kevin);
-                yield return Narrate("Pelan tapi pasti, draf skripsinya semakin mendekati kata selesai.");
+                if (state.currentSlot == 1)
+                {
+                    Scene("belajar_siang");
+                    Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
+                    Sfx("typing");
+                    yield return Narrate("Kevin membuka laptopnya dan mengebut pengerjaan bagian terakhir skripsinya.");
+                    yield return Say(CharacterId.Kevin, "Bab akhir, daftar pustaka, format... ayo kelar, ayo kelar.");
+                    yield return Narrate("Kevin mencurahkan seluruh fokusnya tanpa jeda, merapikan bagian demi bagian hingga pekerjaannya pada sesi ini tuntas.");
+                    Show("kevin_kos_senyum", StageSlot.Center, CharacterId.Kevin);
+                }
+                else
+                {
+                    Scene("belajar_malam");
+                    Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
+                    Sfx("typing");
+                    yield return Narrate("Kevin duduk kembali di depan meja belajarnya dan mengecek ulang dokumen skripsinya untuk terakhir kali.");
+                    yield return Say(CharacterId.Kevin, "Oke... ini usaha terakhir gue. Tinggal beresin sisanya sampai tuntas.");
+                    yield return Narrate("Hingga malam tiba, Kevin menyelesaikan revisi terakhirnya lalu menyimpan file final skripsinya.");
+                    Show("kevin_kos_senyum", StageSlot.Center, CharacterId.Kevin);
+                }
             }
 
             int gained = state.AddThesis(GameConfig.RewardThesis);
@@ -243,16 +261,44 @@ namespace BojongsoangStory
                     yield return Say(CharacterId.Kevin, "Capek juga, tapi lumayan buat tabungan.");
                 }
             }
-            else if (state.kurirCount % 2 == 1)
+            else if (state.day == 4)
             {
-                yield return Narrate("Antrean jalanan Bojongsoang sempat menguji kesabaran, tapi Kevin sudah hafal setiap jalan tikus menuju kosan pelanggan.");
-                yield return Say(CharacterId.Customer, "Makasih ya Mas, cepat banget sampainya!");
-                yield return Say(CharacterId.Kevin, "Sama-sama, Kak. Hati-hati makanannya masih panas.");
+                if (state.currentSlot == 1)
+                {
+                    yield return Narrate("Siang itu Kevin menghabiskan waktunya mengantarkan beberapa pesanan pelanggan di sekitar Bojongsoang.");
+                    yield return Say(CharacterId.Kevin, "Lumayan, kalau begini terus uang kos sama biaya sidang aman.");
+                }
+                else
+                {
+                    yield return Narrate("Walaupun sudah cukup lelah, Kevin kembali mengantarkan pesanan pelanggan hingga malam hari.");
+                    yield return Say(CharacterId.Kevin, "Yang penting dapet tambahan buat tabungan.");
+                }
+            }
+            else if (state.day == 5)
+            {
+                if (state.currentSlot == 1)
+                {
+                    yield return Narrate("Kevin kembali berkeliling Bojongsoang mengantarkan paket dan pesanan pelanggan di bawah terik matahari siang.");
+                    yield return Say(CharacterId.Kevin, "Capek sih, tapi uang harus aman sebelum hari ketujuh.");
+                }
+                else
+                {
+                    yield return Narrate("Kevin kembali mengambil orderan kurir sore hingga malam demi memastikan uangnya mencukupi.");
+                    yield return Say(CharacterId.Kevin, "Sedikit lagi target uang aman.");
+                }
             }
             else
             {
-                yield return Narrate("Beberapa jam Kevin bolak-balik mengantar pesanan makanan dan paket kecil milik anak kos di sekitar kampus.");
-                yield return Say(CharacterId.Kevin, "Punggung agak pegal, tapi lumayan banget buat nambah tabungan kos dan sidang.");
+                if (state.currentSlot == 1)
+                {
+                    yield return Narrate("Kevin mengambil shift terakhirnya sebagai kurir minggu ini, mengantarkan pesanan dengan cepat di sepanjang jalanan Bojongsoang.");
+                    yield return Say(CharacterId.Kevin, "Semoga tambahan hari ini cukup buat nutup uang kos sama sidang.");
+                }
+                else
+                {
+                    yield return Narrate("Di sore terakhir itu, Kevin kembali menyusuri jalanan Bojongsoang untuk menyelesaikan pengantaran terakhirnya.");
+                    yield return Say(CharacterId.Kevin, "Beres. Setidaknya gue udah berusaha maksimal buat keuangan minggu ini.");
+                }
             }
 
             state.AddMoney(GameConfig.RewardKurir);
@@ -313,22 +359,48 @@ namespace BojongsoangStory
                     yield return Say(CharacterId.Kevin, "Untungnya hari ini nggak terlalu ramai.");
                 }
             }
-            else if (state.baristaCount % 2 == 1)
+            else if (state.day == 4)
             {
-                yield return Narrate("Aroma biji kopi yang baru digiling menyambut Kevin di balik meja bar kafe.");
-                yield return Say(CharacterId.Customer, "Mas, pesan es kopi susu gula aren satu sama matcha latte less sugar ya!");
-                yield return Say(CharacterId.Kevin, "Siap, ditunggu sebentar ya Kak.");
-                yield return Narrate("Tangan Kevin bergerak cekatan menyiapkan pesanan hingga shift berakhir dengan lancar.");
+                if (state.currentSlot == 1)
+                {
+                    yield return Narrate("Kevin bekerja di balik meja barista, melayani pelanggan dan menyiapkan pesanan minuman hingga shift-nya berakhir.");
+                    yield return Say(CharacterId.Kevin, "Satu pesanan lagi. Semoga nggak terlalu ramai hari ini.");
+                }
+                else
+                {
+                    yield return Narrate("Kevin menjalani shift sore hingga malam di kafe, melayani pelanggan sampai jam tutup.");
+                    yield return Say(CharacterId.Kevin, "Akhirnya shift hari ini selesai juga.");
+                }
+            }
+            else if (state.day == 5)
+            {
+                if (state.currentSlot == 1)
+                {
+                    yield return Narrate("Kevin menjalani shift paginya di kafe, meracik minuman dan melayani pelanggan yang datang silih berganti.");
+                    yield return Say(CharacterId.Kevin, "Oke, satu shift beres. Lumayan buat nambah tabungan.");
+                }
+                else
+                {
+                    yield return Narrate("Kevin mengambil shift sore di kafe dan melayani pelanggan hingga jam kerjanya usai.");
+                    yield return Say(CharacterId.Kevin, "Lumayan, tambahan lagi buat jaga-jaga.");
+                }
             }
             else
             {
-                Scene("kafe_ruang");
-                Show("kevin_barista", StageSlot.Center, CharacterId.Kevin);
-                yield return Narrate("Ruang kafe sore ini dipenuhi mahasiswa yang sibuk dengan laptop masing-masing.");
-                Scene("kafe_barista");
-                Show("kevin_barista", StageSlot.Center, CharacterId.Kevin);
-                yield return Say(CharacterId.Kevin, "Kadang kalau lagi ramai begini, gue hampir lupa kalau skripsi sendiri juga lagi nungguin di kos.");
-                yield return Narrate("Shift selesai tepat waktu, dan upah kerja hari ini langsung cair.");
+                if (state.currentSlot == 1)
+                {
+                    yield return Narrate("Kevin menjalani shift terakhirnya di kafe dengan penuh semangat, meracik setiap pesanan hingga waktu kerjanya selesai.");
+                    yield return Say(CharacterId.Kevin, "Akhirnya beres juga shift hari ini. Lumayan banget buat jaga-jaga.");
+                }
+                else
+                {
+                    Scene("kafe_ruang");
+                    Show("kevin_barista", StageSlot.Center, CharacterId.Kevin);
+                    yield return Narrate("Kevin menyelesaikan shift malam terakhirnya di kafe dengan tenang sambil mengingat semua yang telah ia lalui selama enam hari terakhir.");
+                    Scene("kafe_barista");
+                    Show("kevin_barista", StageSlot.Center, CharacterId.Kevin);
+                    yield return Say(CharacterId.Kevin, "Pesanan terakhir selesai. Waktunya pulang.");
+                }
             }
 
             state.AddMoney(GameConfig.RewardBarista);
@@ -345,7 +417,6 @@ namespace BojongsoangStory
         {
             state.warnetCount++;
 
-            // Tahap 1: Chat Jonathan di kamar kos (Outfit: kevin_kos + Phone UI)
             Bgm("daily", 0.8f);
             Scene("kamar_siang");
             Show("kevin_kos", StageSlot.Left, CharacterId.Kevin);
@@ -379,11 +450,28 @@ namespace BojongsoangStory
                 yield return Chat(CharacterId.Jonathan, "Ke warnet, yuk. Gue udah bosen di kos.");
                 yield return Chat(CharacterId.Kevin, "Yaudah, bentar.");
             }
+            else if (state.day == 4)
+            {
+                yield return Narrate("Ponsel Kevin berbunyi. Ada pesan dari Jonathan.");
+                yield return Chat(CharacterId.Jonathan, "Vin, lu sibuk nggak?");
+                yield return Chat(CharacterId.Kevin, "Kenapa?");
+                yield return Chat(CharacterId.Jonathan, "Ke warnet yuk. Udah lama nggak mabar.");
+                yield return Chat(CharacterId.Kevin, "Sekarang?");
+                yield return Chat(CharacterId.Jonathan, "Iya lah. Mumpung masih siang.");
+                yield return Chat(CharacterId.Kevin, "Yaudah, tunggu.");
+            }
+            else if (state.day == 5)
+            {
+                yield return Narrate("Ponsel Kevin berbunyi. Jonathan kembali mengirim pesan.");
+                yield return Chat(CharacterId.Jonathan, "Vin, warnet nggak? Gue lagi butuh duo nih.");
+                yield return Chat(CharacterId.Kevin, "Bentar doang tapi ya.");
+                yield return Chat(CharacterId.Jonathan, "Aman, gas langsung!");
+            }
             else
             {
-                yield return Narrate("Ponsel Kevin bergetar. Pesan masuk dari Jonathan.");
-                yield return Chat(CharacterId.Jonathan, "Vin! Gas warnet yuk, gue butuh temen mabar nih.");
-                yield return Chat(CharacterId.Kevin, "Boleh lah, bentar gue ganti baju dulu.");
+                yield return Narrate("Jonathan mengirim pesan mengajak Kevin main ke warnet.");
+                yield return Chat(CharacterId.Jonathan, "Vin, hari terakhir nih! Mabar dulu bentar yuk biar nggak stres!");
+                yield return Chat(CharacterId.Kevin, "Gila lu, lagi mepet gini... yaudah deh, bentar doang.");
             }
 
             EndChat();
@@ -441,18 +529,51 @@ namespace BojongsoangStory
                 Sfx("typing");
                 yield return Narrate("Setelah beberapa pertandingan, Kevin memutuskan untuk pulang.");
             }
+            else if (state.day == 4)
+            {
+                yield return Narrate("Kevin dan Jonathan bermain game bersama di warnet.");
+                Show("jonathan_serius", StageSlot.Right, CharacterId.Jonathan);
+                yield return Say(CharacterId.Jonathan, "WOI, VIN! BELAKANG LU!");
+                Show("kevin_kesel", StageSlot.Left, CharacterId.Kevin);
+                yield return Say(CharacterId.Kevin, "ANJIR, MANA?!");
+                Show("jonathan_ketawa", StageSlot.Right, CharacterId.Jonathan);
+                yield return Say(CharacterId.Jonathan, "HAHAHAHA! MATI LU!");
+                yield return Say(CharacterId.Kevin, "Bacot banget lu.");
+                Show("jonathan_senyum", StageSlot.Right, CharacterId.Jonathan);
+                yield return Say(CharacterId.Jonathan, "Wkwkwk. Sekali-sekali refreshing, Vin. Jangan skripsi mulu.");
+                Show("kevin", StageSlot.Left, CharacterId.Kevin);
+                yield return Say(CharacterId.Kevin, "Iya, iya. Tapi abis ini gue pulang.");
+                Show("jonathan_ketawa", StageSlot.Right, CharacterId.Jonathan);
+                yield return Say(CharacterId.Jonathan, "Santai aja, semester empat belas.");
+                Show("kevin_kesel", StageSlot.Left, CharacterId.Kevin);
+                yield return Say(CharacterId.Kevin, "Mulai lagi lu.");
+                Sfx("typing");
+                yield return Narrate("Setelah beberapa match, Kevin akhirnya memutuskan untuk pulang.");
+            }
+            else if (state.day == 5)
+            {
+                Show("jonathan", StageSlot.Right, CharacterId.Jonathan);
+                yield return Say(CharacterId.Jonathan, "Muka lu kok agak pucet, Vin? Begadang skripsi?");
+                yield return Say(CharacterId.Kevin, "Semalam pas pulang gue kayak lihat sesuatu di jalanan dekat kos.");
+                Show("jonathan_serius", StageSlot.Right, CharacterId.Jonathan);
+                yield return Say(CharacterId.Jonathan, "Wih, serius lu? Jangan-jangan kuntilanak Bojongsoang tuh!");
+                Show("kevin_kesel", StageSlot.Left, CharacterId.Kevin);
+                yield return Say(CharacterId.Kevin, "Udah, nggak usah dibahas. Main aja.");
+                Show("jonathan_ketawa", StageSlot.Right, CharacterId.Jonathan);
+                yield return Say(CharacterId.Jonathan, "Wkwkwk, oke-oke, gas palo!");
+                Sfx("typing");
+                yield return Narrate("Kevin dan Jonathan bermain beberapa match bersama untuk mengalihkan pikiran sebelum akhirnya Kevin pulang ke kos.");
+            }
             else
             {
-                yield return Say(CharacterId.Jonathan, "Duduk sebelah gue, Vin! Tim musuh tadi sombong banget, bantu gue ratain!");
-                Show("kevin_senyum", StageSlot.Left, CharacterId.Kevin);
-                yield return Say(CharacterId.Kevin, "Santai, Jo. Gue ambil role support aja, lagi males mikir keras.");
-                Show("jonathan_serius", StageSlot.Right, CharacterId.Jonathan);
-                Sfx("typing");
-                yield return Narrate("Beberapa jam berlalu cepat dipenuhi suara klik mouse, kalah-menang, dan obrolan santai tentang masa kuliah.");
                 Show("jonathan_ketawa", StageSlot.Right, CharacterId.Jonathan);
-                yield return Say(CharacterId.Jonathan, "NICE!! Masih jago ternyata lu, Vin! Semangat terus skripsinya ya!");
-                Show("kevin", StageSlot.Left, CharacterId.Kevin);
-                yield return Say(CharacterId.Kevin, "Iya, makasih Jo.");
+                yield return Say(CharacterId.Jonathan, "Nah gitu dong, Vin! Santai bentar nggak bakal bikin dunia kiamat.");
+                Show("kevin_kesel", StageSlot.Left, CharacterId.Kevin);
+                yield return Say(CharacterId.Kevin, "Kalau gue beneran DO, lu yang tanggung jawab ya.");
+                Show("jonathan_senyum", StageSlot.Right, CharacterId.Jonathan);
+                yield return Say(CharacterId.Jonathan, "Wkwkwk, aman! Gas!");
+                Sfx("typing");
+                yield return Narrate("Kevin menghabiskan waktunya bermain bersama Jonathan sebelum akhirnya kembali ke kos.");
             }
 
             state.AddMoney(-GameConfig.CostWarnet);
@@ -580,28 +701,105 @@ namespace BojongsoangStory
                 yield return Say(CharacterId.Radit, "Yah, baru juga seru.");
                 yield return Say(CharacterId.Kevin, "Besok aja kalau mau lagi.");
             }
+            else if (state.day == 4)
+            {
+                Bgm("casual", 1.0f);
+                Scene("lorong_malam");
+                Show("kevin_kos", StageSlot.Left, CharacterId.Kevin);
+                Show("radit_nyengir", StageSlot.Right, CharacterId.Radit);
+                yield return Narrate("Radit menghampiri Kevin di lorong kos.");
+                yield return Say(CharacterId.Radit, "Vin! Keluar lu!");
+                yield return Say(CharacterId.Kevin, "Apaan lagi, Dit?");
+                yield return Say(CharacterId.Radit, "Karaoke yuk. Gue lagi pengen nyanyi.");
+                Show("kevin_kos_kesel", StageSlot.Left, CharacterId.Kevin);
+                yield return Say(CharacterId.Kevin, "Lagi?");
+                Show("radit_ketawa", StageSlot.Right, CharacterId.Radit);
+                yield return Say(CharacterId.Radit, "Yaelah, kapan lagi kita menikmati masa muda?");
+                yield return Say(CharacterId.Kevin, "Masa muda lu berisik banget.");
+                yield return Say(CharacterId.Radit, "WKWKWK. Udah, ikut aja!");
+                Show("kevin_kos", StageSlot.Left, CharacterId.Kevin);
+                yield return Say(CharacterId.Kevin, "Yaudah, bentar.");
+
+                yield return stage.FadeBlack(true, 0.35f);
+                Scene("kos_radit", 0.1f);
+                Show("kevin_kos", StageSlot.Left, CharacterId.Kevin);
+                Show("radit_nyengir", StageSlot.Right, CharacterId.Radit);
+                yield return stage.FadeBlack(false, 0.35f);
+
+                Sfx("karaoke");
+                yield return Narrate("Kevin dan Radit bernyanyi bersama di area kos.");
+                yield return Say(CharacterId.Radit, "WOI, VIN! IKUTAN NYANYI!");
+                Show("kevin_kos_kesel", StageSlot.Left, CharacterId.Kevin);
+                yield return Say(CharacterId.Kevin, "Gue nggak hafal lagunya!");
+                Show("radit_ketawa", StageSlot.Right, CharacterId.Radit);
+                yield return Say(CharacterId.Radit, "NGGAK ADA ALASAN!");
+                yield return Say(CharacterId.Kevin, "Berisik banget lu, Dit!");
+                yield return Narrate("Malam itu Kevin menghabiskan waktunya bersama Radit. Tanpa terasa, waktu sudah semakin larut.");
+                Show("radit", StageSlot.Right, CharacterId.Radit);
+                yield return Say(CharacterId.Radit, "Gila, udah malam aja.");
+                Show("kevin_kos", StageSlot.Left, CharacterId.Kevin);
+                yield return Say(CharacterId.Kevin, "Gue balik kamar dulu. Besok masih ada kerjaan.");
+                Show("radit_nyengir", StageSlot.Right, CharacterId.Radit);
+                yield return Say(CharacterId.Radit, "Oke, bro. Thanks udah nemenin.");
+                yield return Say(CharacterId.Kevin, "Iya.");
+            }
+            else if (state.day == 5)
+            {
+                Bgm("casual", 1.0f);
+                Scene("lorong_malam");
+                Show("kevin_kos", StageSlot.Left, CharacterId.Kevin);
+                Show("radit_nyengir", StageSlot.Right, CharacterId.Radit);
+                yield return Narrate("Radit menyapa Kevin di lorong kos sambil membawa speaker.");
+                yield return Say(CharacterId.Radit, "Vin! Muka lu tegang amat. Karaoke yuk biar rileks!");
+                yield return Say(CharacterId.Kevin, "Besok udah hari terakhir, Dit.");
+                Show("radit_ketawa", StageSlot.Right, CharacterId.Radit);
+                yield return Say(CharacterId.Radit, "Justru sebelum hari terakhir harus santai bentar, Vin! Gratis ini.");
+                Show("kevin_kos_senyum", StageSlot.Left, CharacterId.Kevin);
+                yield return Say(CharacterId.Kevin, "Yaudah deh, bentar aja.");
+
+                yield return stage.FadeBlack(true, 0.35f);
+                Scene("kos_radit", 0.1f);
+                Show("kevin_kos", StageSlot.Left, CharacterId.Kevin);
+                Show("radit_ketawa", StageSlot.Right, CharacterId.Radit);
+                yield return stage.FadeBlack(false, 0.35f);
+
+                Sfx("karaoke");
+                yield return Narrate("Seperti biasa, niat sebentar berubah menjadi larut malam. Kevin dan Radit bernyanyi hingga lupa waktu.");
+                Show("kevin_kos", StageSlot.Left, CharacterId.Kevin);
+                yield return Say(CharacterId.Kevin, "Udah, Dit. Gue balik kamar dulu, besok hari penting.");
+                Show("radit_nyengir", StageSlot.Right, CharacterId.Radit);
+                yield return Say(CharacterId.Radit, "Sip, Vin! Semangat buat besok!");
+            }
             else
             {
                 Bgm("casual", 1.0f);
-                Scene("kos_radit");
+                Scene("lorong_malam");
                 Show("kevin_kos", StageSlot.Left, CharacterId.Kevin);
                 Show("radit_nyengir", StageSlot.Right, CharacterId.Radit);
-                yield return Say(CharacterId.Radit, "Wah, ketagihan konser di kamar kos gue ya, Vin?");
-                yield return Say(CharacterId.Kevin, "Butuh pengalihan pikiran sebentar, Dit. Kepala penat banget hari ini.");
-                Show("radit_ketawa", StageSlot.Right, CharacterId.Radit);
-                yield return Say(CharacterId.Radit, "Siap! Gratis tis, cukup modal suara sama perasaan! Gas terus sampai puas!");
-                Sfx("karaoke");
-                yield return Narrate("Satu lagu berlanjut ke lagu berikutnya, diselingi cerita-cerita konyol Radit tentang kehidupan anak rantau di Bojongsoang.");
+                yield return Narrate("Radit muncul di lorong kos sambil menenteng mikrofon.");
+                yield return Say(CharacterId.Radit, "Vin! Malam terakhir minggu ini, masa nggak karaoke perpisahan dulu?");
                 Show("kevin_kos_senyum", StageSlot.Left, CharacterId.Kevin);
-                yield return Narrate("Tak terasa jam dinding kamar Radit sudah menunjukkan lewat tengah malam.");
-                Show("kevin_kos", StageSlot.Left, CharacterId.Kevin);
-                yield return Say(CharacterId.Kevin, "Waduh, udah larut banget, Dit... Gue balik kamar dulu ya, mata udah berat.");
-                Show("radit_nyengir", StageSlot.Right, CharacterId.Radit);
-                yield return Say(CharacterId.Radit, "Oke, Vin! Ati-ati besok kesiangan lho!");
+                yield return Say(CharacterId.Kevin, "Yaudah deh, sekali ini aja.");
+
+                yield return stage.FadeBlack(true, 0.35f);
+                Scene("kos_radit", 0.1f);
+                Show("kevin_kos_senyum", StageSlot.Left, CharacterId.Kevin);
+                Show("radit_ketawa", StageSlot.Right, CharacterId.Radit);
+                yield return stage.FadeBlack(false, 0.35f);
+
+                Sfx("karaoke");
+                yield return Narrate("Kevin dan Radit bernyanyi bersama melepas penat hingga larut malam. Kevin melupakan sejenak segala beban yang menunggunya esok hari.");
             }
 
-            state.skipNextMorning = true;
-            Toast("Karaoke Seru (Rp0) • Tidur larut — Slot 1 besok terlewat!", VNTheme.AccentAmber);
+            if (state.day < 6)
+            {
+                state.skipNextMorning = true;
+                Toast("Karaoke Seru (Rp0) • Tidur larut — Slot 1 besok terlewat!", VNTheme.AccentAmber);
+            }
+            else
+            {
+                Toast("Karaoke Perpisahan (Rp0) • Slot terakhir selesai!", VNTheme.AccentAmber);
+            }
             yield return Wait(0.9f);
         }
     }

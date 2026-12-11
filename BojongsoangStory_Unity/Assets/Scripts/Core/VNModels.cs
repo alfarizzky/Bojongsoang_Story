@@ -204,9 +204,9 @@ namespace BojongsoangStory
                 case 2: return "Waktu untuk Kita";
                 case 3: return "Tanggung Jawab yang Menumpuk";
                 case 4: return "Malam yang Tidak Biasa";
-                case 5: return "Date Kedua Bersama Alya";
-                case 6: return "Hari Terakhir Aktivitas";
-                case 7: return "Hari Penentuan Masa Depan";
+                case 5: return "Bunga di Penghujung Pekan";
+                case 6: return "Kesempatan Terakhir";
+                case 7: return "Hari Penentuan (Time Skip)";
                 default: return "Kisah di Bojongsoang";
             }
         }

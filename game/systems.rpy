@@ -94,9 +94,9 @@ init python:
             2: "Waktu untuk Kita",
             3: "Tanggung Jawab yang Menumpuk",
             4: "Malam yang Tidak Biasa",
-            5: "Date Kedua Bersama Alya",
-            6: "Hari Terakhir Aktivitas",
-            7: "Hari Penentuan Masa Depan",
+            5: "Bunga di Penghujung Pekan",
+            6: "Kesempatan Terakhir",
+            7: "Hari Penentuan (Time Skip)",
         }
         return subtitles.get(d, "Kisah di Bojongsoang")
 

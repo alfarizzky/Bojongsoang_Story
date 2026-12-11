@@ -63,7 +63,7 @@ define config.has_voice = True
 ## uncomment a line below and use it to set a sample sound to play.
 
 define config.sample_sound = "audio/sfx/ui_click.wav"
-define config.main_menu_music = "audio/bgm/daily_life.wav"
+define config.main_menu_music = "audio/bgm/bgm_mainMenu.mp3"
 
 
 ## Transitions #################################################################

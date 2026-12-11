@@ -17,10 +17,12 @@ namespace BojongsoangStory
         private UnityEngine.UI.Image hudBadgeBg;
         private UnityEngine.UI.Text hudDayText;
         private UnityEngine.UI.Text hudSlotText;
+        private UnityEngine.UI.Image hudMoneyIcon;
         private UnityEngine.UI.Text hudMoneyVal;
         private UnityEngine.UI.Text hudMoneyHint;
         private UnityEngine.UI.Text hudThesisVal;
         private UnityEngine.UI.Image hudThesisFill;
+        private UnityEngine.UI.Image hudLoveIcon;
         private UnityEngine.UI.Text hudLoveVal;
         private UnityEngine.UI.Image hudLoveFill;
         private float shownThesisFill = 0.1f;
@@ -321,7 +323,7 @@ namespace BojongsoangStory
                     dialogueUI.SetDialogueVisible(false);
                     dialogueUI.ClosePhoneImmediate();
                 }
-                if (audioManager != null) audioManager.PlayBgm("daily", 1.2f);
+                if (audioManager != null) audioManager.PlayBgm("main_menu", 1.2f);
             }
             UpdateModalBlock();
         }
@@ -361,21 +363,60 @@ namespace BojongsoangStory
             hudSlotText = VNTheme.CreateText("SlotTxt", hudBadgeBg.transform, "Slot 1 • Pagi–Siang", 16, new Color(1f, 0.95f, 0.80f, 1f), TextAnchor.LowerLeft, false, false);
             VNTheme.StretchFull(hudSlotText.rectTransform, 18f, 8f, 12f, 34f);
 
-            // Money Block
+            // Money Block (dengan icon_uang.png dari gui/icon hud/)
             RectTransform moneyBox = VNTheme.CreateRect("MoneyBlock", bar.transform);
-            moneyBox.sizeDelta = new Vector2(335f, 70f);
+            moneyBox.sizeDelta = new Vector2(360f, 70f);
+            hudMoneyIcon = VNTheme.CreatePanel("MoneyIcon", moneyBox, Color.white, null, false);
+            hudMoneyIcon.preserveAspect = true;
+            hudMoneyIcon.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+            hudMoneyIcon.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            hudMoneyIcon.rectTransform.pivot = new Vector2(0f, 0.5f);
+            hudMoneyIcon.rectTransform.anchoredPosition = new Vector2(0f, 0f);
+            hudMoneyIcon.rectTransform.sizeDelta = new Vector2(72f, 34f);
+            Sprite moneySpr = VNAssetRegistry.LoadHudIcon("uang");
+            if (moneySpr != null) hudMoneyIcon.sprite = moneySpr;
+
             UnityEngine.UI.Text mCap = VNTheme.CreateText("Cap", moneyBox, "UANG", 15, VNTheme.TextMuted, TextAnchor.UpperLeft, true, false);
-            VNTheme.StretchFull(mCap.rectTransform, 0f, 44f, 220f, 2f);
-            hudMoneyHint = VNTheme.CreateText("Hint", moneyBox, "Target: Rp400.000", 15, VNTheme.TextMuted, TextAnchor.UpperRight, true, false);
-            VNTheme.StretchFull(hudMoneyHint.rectTransform, 80f, 44f, 0f, 2f);
-            hudMoneyVal = VNTheme.CreateText("Val", moneyBox, "Rp200.000", 30, VNTheme.AccentAmber, TextAnchor.LowerLeft, true, true);
-            VNTheme.StretchFull(hudMoneyVal.rectTransform, 0f, 2f, 0f, 24f);
+            VNTheme.StretchFull(mCap.rectTransform, 84f, 44f, 180f, 2f);
+            hudMoneyHint = VNTheme.CreateText("Hint", moneyBox, "Target: Rp400k", 15, VNTheme.TextMuted, TextAnchor.UpperRight, true, false);
+            VNTheme.StretchFull(hudMoneyHint.rectTransform, 145f, 44f, 0f, 2f);
+            hudMoneyVal = VNTheme.CreateText("Val", moneyBox, "Rp200.000", 29, VNTheme.AccentAmber, TextAnchor.LowerLeft, true, true);
+            VNTheme.StretchFull(hudMoneyVal.rectTransform, 84f, 2f, 0f, 24f);
 
             // Thesis Progress Block + Smooth Bar
-            CreateHudBarBlock(bar.transform, "PROGRES SKRIPSI", 400f, VNTheme.AccentSky, out hudThesisVal, out hudThesisFill);
+            CreateHudBarBlock(bar.transform, "PROGRES SKRIPSI", 355f, VNTheme.AccentSky, out hudThesisVal, out hudThesisFill);
 
-            // Love Meter Block + Smooth Bar
-            CreateHudBarBlock(bar.transform, "LOVE METER ALYA", 400f, VNTheme.AccentRose, out hudLoveVal, out hudLoveFill);
+            // Love Meter Block (dengan 6 state ikon hati terbaru dari gui/icon hud/)
+            RectTransform loveGroup = VNTheme.CreateRect("LoveGroup", bar.transform);
+            loveGroup.sizeDelta = new Vector2(410f, 70f);
+
+            hudLoveIcon = VNTheme.CreatePanel("LoveHeartIcon", loveGroup, Color.white, null, false);
+            hudLoveIcon.preserveAspect = true;
+            hudLoveIcon.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+            hudLoveIcon.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            hudLoveIcon.rectTransform.pivot = new Vector2(0f, 0.5f);
+            hudLoveIcon.rectTransform.anchoredPosition = new Vector2(0f, 0f);
+            hudLoveIcon.rectTransform.sizeDelta = new Vector2(64f, 64f);
+            Sprite initHeart = VNAssetRegistry.GetLoveHudIcon(GameConfig.StartLove);
+            if (initHeart != null) hudLoveIcon.sprite = initHeart;
+
+            RectTransform loveRight = VNTheme.CreateRect("LoveBarArea", loveGroup);
+            VNTheme.StretchFull(loveRight, 76f, 0f, 0f, 0f);
+            UnityEngine.UI.Text lCap = VNTheme.CreateText("Cap", loveRight, "LOVE METER ALYA", 15, VNTheme.TextMuted, TextAnchor.UpperLeft, true, false);
+            VNTheme.StretchFull(lCap.rectTransform, 0f, 42f, 80f, 4f);
+            hudLoveVal = VNTheme.CreateText("Val", loveRight, "40%", 21, VNTheme.AccentRose, TextAnchor.UpperRight, true, true);
+            VNTheme.StretchFull(hudLoveVal.rectTransform, 140f, 40f, 0f, 2f);
+            UnityEngine.UI.Image lTrack = VNTheme.CreatePanel("Track", loveRight, new Color(0.16f, 0.22f, 0.34f, 0.95f), VNTheme.RoundedPillSprite, false);
+            lTrack.rectTransform.anchorMin = new Vector2(0f, 0f);
+            lTrack.rectTransform.anchorMax = new Vector2(1f, 0f);
+            lTrack.rectTransform.pivot = new Vector2(0.5f, 0f);
+            lTrack.rectTransform.anchoredPosition = new Vector2(0f, 10f);
+            lTrack.rectTransform.sizeDelta = new Vector2(0f, 18f);
+            hudLoveFill = VNTheme.CreatePanel("Fill", lTrack.transform, VNTheme.AccentRose, VNTheme.RoundedPillSprite, false);
+            hudLoveFill.rectTransform.anchorMin = new Vector2(0f, 0f);
+            hudLoveFill.rectTransform.anchorMax = new Vector2(0.4f, 1f);
+            hudLoveFill.rectTransform.offsetMin = Vector2.zero;
+            hudLoveFill.rectTransform.offsetMax = Vector2.zero;
 
             // Target & Info Button
             UnityEngine.UI.Button infoBtn = VNTheme.CreateStyledButton(
@@ -445,6 +486,11 @@ namespace BojongsoangStory
             hudLoveVal.text = $"{liveState.love}%";
             hudLoveVal.color = liveState.love >= GameConfig.TargetLoveGood ? VNTheme.AccentRose : VNTheme.AccentDanger;
             hudLoveFill.color = liveState.love >= GameConfig.TargetLoveProposal ? VNTheme.AccentRoseDeep : VNTheme.AccentRose;
+            if (hudLoveIcon != null)
+            {
+                Sprite heartSpr = VNAssetRegistry.GetLoveHudIcon(liveState.love);
+                if (heartSpr != null) hudLoveIcon.sprite = heartSpr;
+            }
         }
 
         // =====================================================================

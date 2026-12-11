@@ -1,32 +1,26 @@
-## Bojongsoang Story — Day 7 Climax & 6 Final Endings System
-## Strictly aligned with GDD v1.1, Master Notes (Bab 9), and Note Mekanisme Status Final:
-##   1. Good Ending (Uang >= 400k, Skripsi 100%, Love >= 50%)
-##      - Love 100%: Bonus adegan Kevin melamar Alya
-##      - Love 50%:  Merayakan kelulusan bersama Alya tanpa adegan melamar
-##   2. Success Comes at a Cost (Uang >= 400k, Skripsi 100%, Love 0%)
-##   3. A Humble New Beginning (Uang < 400k, Skripsi 100%, Love >= 50%)
-##   4. Lulus, tetapi Kehilangan Banyak Hal (Uang < 400k, Skripsi 100%, Love 0%)
-##   5. Drop Out (Skripsi < 100%, dan minimal salah satu Uang >= 400k atau Love >= 50%)
-##   6. The Worst Outcome (Uang < 400k, Skripsi < 100%, Love 0%)
-## Note: Pada seluruh kondisi Love 0%, perpisahan disampaikan langsung melalui narasi tanpa chat.
+## Bojongsoang Story — Day 7 (Time Skip, Splash Art & 6 Final Endings)
+## Synchronized with script_day7.docx, GDD v1.1, and Master Notes:
+##   1. Good Ending (splash_good_ending; Cabang B Love 100%: splash_melamar)
+##   2. Success Comes at a Cost (splash_success_cost)
+##   3. A Humble New Beginning (splash_humble_beginning)
+##   4. Lulus, tetapi Kehilangan Banyak Hal (splash_lulus_kehilangan)
+##   5. Drop Out (splash_drop_out)
+##   6. The Worst Outcome (splash_the_worst_outcome)
 
 label day_7_climax:
     $ day = 7
     $ current_slot = 1
     $ hud_visible = False
 
-    stop music fadeout 1.0
+    # SCENE 0 — TRANSISI TIME SKIP (SEMUA ENDING)
+    stop music fadeout 1.2
+    scene bg black with fade
     show screen day_banner("DAY 7", get_day_subtitle(7))
-    pause 2.4
+    pause 2.2
     hide screen day_banner with dissolve
 
-    play music bgm_daily fadein 1.2
-    scene bg kamar_siang with dissolve
-    show kevin kos at pos_center with dissolve
-
-    "Hari ketujuh akhirnya tiba. Matahari pagi menembus jendela kamar kos Kevin di Bojongsoang."
-    k "Enam hari penuh perjuangan... Hari ini adalah hari penentuan segalanya: kelulusan semester 14, kondisi keuangan, dan hubunganku dengan Alya."
-    "Kevin menarik napas dalam-dalam, mengganti pakaian dengan kemeja kampus, lalu melangkah keluar menuju kampus."
+    "Beberapa minggu kemudian..."
+    "Batas akhir semester 14 telah berlalu. Segala kerja keras, pengorbanan waktu, dan pilihan yang diambil Kevin selama di Bojongsoang kini membuahkan hasilnya masing-masing."
 
     $ ending_result = evaluate_ending()
 
@@ -47,299 +41,184 @@ label day_7_climax:
 
 
 ## =============================================================================
-## 1A. GOOD ENDING (BONUS MELAMAR ALYA — AFFECTION 100%)
-##     Syarat: Uang >= Rp400.000, Skripsi 100%, Love Meter == 100%
-## =============================================================================
-
-label ending_good_proposal:
-    play music bgm_campus fadein 1.0
-    scene bg kampus with dissolve
-    show dosen at pos_right with dissolve
-    show kevin skripsi fokus at pos_left with dissolve
-
-    d "Kevin Nugraha... Setelah melalui sidang dan verifikasi revisi menyeluruh, dewan penguji memutuskan kamu dinyatakan LULUS dengan hasil memuaskan!"
-    show kevin skripsi at pos_left with dissolve
-    k "Terima kasih banyak, Pak! Terima kasih sudah membimbing saya hingga akhirnya lulus di semester 14 ini."
-    d "Selamat, Kevin. Konsistensimu selama seminggu terakhir akhirnya terbayar lunas."
-
-    play music bgm_romance fadein 1.4
-    scene bg toko_bunga_depan with dissolve
-    show kevin date at pos_center with dissolve
-    "Dengan gelar sarjana di tangan dan tabungan sebesar [format_rupiah(money)] yang sudah aman untuk biaya kos serta administrasi sidang, Kevin mampir ke toko bunga yang pernah ia kunjungi bersama Alya."
-
-    scene bg toko_bunga_dalam with dissolve
-    show kevin date senyum at pos_center with dissolve
-    k "Permisi Kak, saya mau pesan satu buket bunga warna putih dan peach yang paling cantik, ya."
-    "Di saku blazer-nya, sebuah kotak cincin sederhana yang sudah ia siapkan dengan penuh keyakinan terasa hangat."
-
-    scene bg dating with dissolve
-    show kevin date senyum at pos_left with dissolve
-    show alya tawa at pos_right with dissolve
-
-    a "BUB!! Selamat ya atas kelulusannya!! Aku bangga banget sama kamu, akhirnya resmi jadi Sarjana Informatika!"
-    k "Makasih banyak, Al. Aku nggak mungkin bisa sampai titik ini tanpa kamu yang selalu ada di sampingku."
-
-    "Kevin menyerahkan buket bunga putih dan peach ke hadapan Alya."
-    show alya senyum at pos_right with dissolve
-    a "Wah... kamu beneran ingat bunga favoritku?! Cantik banget, Bub..."
-
-    show kevin date at pos_left with dissolve
-    k "Al... selama tujuh hari terakhir ini aku belajar banyak hal. Soal tanggung jawab, soal berjuang, dan soal siapa orang yang paling ingin aku ajak melangkah ke masa depan."
-
-    play music bgm_ending_good fadein 1.5
-    "Kevin membuka kotak cincin kecil di tangannya, lalu menatap mata Alya dengan tulus."
-    show kevin date senyum at pos_left with dissolve
-    k "Alya Kinanti... sekarang aku sudah lulus dan siap membangun masa depan yang lebih baik. Maukah kamu menikah denganku?"
-
-    show alya tawa at pos_right with dissolve
-    "Mata Alya berkaca-kaca haru, disusul senyum paling cerah yang pernah Kevin lihat."
-    a "Iya, Bub... IYA!! Aku mau!!"
-
-    scene bg main_menu with flash_white
-    "Di sudut sederhana Bojongsoang tempat segala perjuangan dimulai, Kevin menutup babak kuliahnya dengan kemenangan sempurna—lulus, mandiri, dan melangkah menuju masa depan bersama Alya."
-
-    call screen ending_summary(
-        "good_proposal",
-        "Good Ending — Wisuda & Lamaran",
-        "Kevin berhasil lulus dari semester 14, kondisi keuangan aman, dan melamar Alya sebagai awal babak baru hidup mereka (Bonus Affection 100%)."
-    )
-    return
-
-
-## =============================================================================
-## 1B. GOOD ENDING (TANPA MELAMAR — AFFECTION 50%)
-##     Syarat: Uang >= Rp400.000, Skripsi 100%, Love Meter >= 50% (< 100%)
+## ENDING 1A — GOOD ENDING (TANPA MELAMAR — AFFECTION 50%)
 ## =============================================================================
 
 label ending_good:
-    play music bgm_campus fadein 1.0
-    scene bg kampus with dissolve
-    show dosen at pos_right with dissolve
-    show kevin skripsi fokus at pos_left with dissolve
-
-    d "Selamat, Kevin. Seluruh revisimu tuntas 100 persen dan presentasi sidangmu berjalan baik. Kamu dinyatakan LULUS!"
-    show kevin skripsi at pos_left with dissolve
-    k "Alhamdulillah... Terima kasih banyak, Pak! Akhirnya perjuangan panjang ini selesai juga."
-
     play music bgm_ending_good fadein 1.4
-    scene bg dating with dissolve
-    show kevin date senyum at pos_left with dissolve
-    show alya tawa at pos_right with dissolve
+    scene splash good_ending with dissolve
 
-    a "Selamat ya, Bub! Kamu beneran berhasil membuktikan kalau kamu bisa lulus dan mandiri!"
-    k "Iya, Al. Tabunganku sekarang juga sudah aman di angka [format_rupiah(money)] untuk kos dan administrasi sidang. Beban di pundakku akhirnya terangkat."
+    "Setelah melewati perjuangan panjang di semester 14, Kevin akhirnya resmi dinyatakan lulus. Sidang skripsinya berjalan lancar, dan dosen pembimbing yang selama ini tegas akhirnya mengangguk puas."
+    "Tabungan hasil kerja kerasnya selama ini ([format_rupiah(money)]) cukup untuk melunasi seluruh kebutuhan kos dan biaya administrasi kelulusan tanpa harus merasa terbebani."
+    "Di luar ruangan, Alya menyambutnya dengan senyum paling hangat yang pernah Kevin lihat. Mereka merayakan kelulusan itu bersama dengan perasaan lega yang sulit dijelaskan dengan kata-kata."
 
-    show alya senyum at pos_right with dissolve
-    a "Meski minggu ini kita sama-sama sibuk, aku senang banget kita masih bisa saling jaga dan merayakan kelulusan ini bareng."
-    show kevin date teasing at pos_left with dissolve
-    k "Ke depannya aku janji bakal punya lebih banyak waktu buat kamu, Al. Terima kasih sudah tetap percaya sama aku."
+    a "Selamat ya, Bub! Akhirnya kamu resmi lulus juga! Aku bangga banget sama kamu."
+    k "Makasih udah selalu nemenin dan sabar sama aku selama ini."
+    a "Sekarang beban kamu udah lepas, Bub. Ayo kita mulai babak baru pelan-pelan bareng ya!"
 
-    scene bg lorong_siang with dissolve
-    show kevin senyum at pos_center with dissolve
-    show radit ketawa at pos_left with dissolve
-    show jonathan senyum at pos_right with dissolve
-    "Sore itu terasa begitu cerah di Bojongsoang. Bersama Radit, Jonathan, dan Alya yang ikut merayakan kelulusannya, Kevin resmi meninggalkan status mahasiswa semester 14 dengan kepala tegak."
+    "Kevin tersenyum tipis. Untuk pertama kalinya setelah sekian lama, masa depan tidak lagi terasa menakutkan. Perjuangannya di Bojongsoang ditutup dengan kemenangan yang utuh."
 
+    play music bgm_chapter_complete fadein 1.0 noloop
     call screen ending_summary(
         "good",
-        "Good Ending",
+        "GOOD ENDING — Akhirnya, Sarjana",
         "Kevin berhasil lulus dari semester 14 dengan keuangan aman dan merayakan kelulusannya bersama Alya."
     )
     return
 
 
 ## =============================================================================
-## 2. SUCCESS COMES AT A COST
-##    Syarat: Uang >= Rp400.000, Skripsi 100%, Love Meter 0% (< 50%)
-##    Catatan GDD: Perpisahan disampaikan langsung melalui narasi tanpa adegan chat.
+## ENDING 1B — GOOD ENDING (TRUE — BONUS ADEGAN MELAMAR ALYA, AFFECTION 100%)
+## =============================================================================
+
+label ending_good_proposal:
+    play music bgm_ending_good fadein 1.4
+    scene splash good_ending with dissolve
+
+    "Setelah melewati perjuangan panjang di semester 14, Kevin akhirnya resmi dinyatakan lulus. Sidang skripsinya berjalan lancar, dan dosen pembimbing yang selama ini tegas akhirnya mengangguk puas."
+    "Tabungan hasil kerja kerasnya selama ini ([format_rupiah(money)]) cukup untuk melunasi seluruh kebutuhan kos dan biaya administrasi kelulusan tanpa harus merasa terbebani."
+    "Di luar ruangan, Alya menyambutnya dengan senyum paling hangat yang pernah Kevin lihat. Mereka merayakan kelulusan itu bersama dengan perasaan lega yang sulit dijelaskan dengan kata-kata."
+
+    a "Selamat ya, Bub! Akhirnya kamu resmi lulus juga! Aku bangga banget sama kamu."
+    k "Makasih udah selalu nemenin dan sabar sama aku selama ini."
+
+    # CABANG B — BONUS ADEGAN MELAMAR ALYA
+    scene splash melamar with flash_white
+    "Setelah tawa mereka mereda, Kevin terdiam sejenak. Raut wajahnya yang biasanya cuek berubah menjadi jauh lebih serius."
+    k "Sekarang skripsi udah selesai, dan aku udah siap mulai hidup baru. Selama ini kamu satu-satunya orang yang selalu ada di samping aku."
+    k "Aku nggak mau cuma jalan bareng sampai sini aja. Kamu mau nggak... nikah sama aku?"
+    a "Bub... kamu serius?! Iya, aku mau! Tentu aja aku mau!"
+
+    "Dengan gelar sarjana di tangan, finansial yang aman, dan Alya yang menerima lamarannya, Kevin menutup kisahnya di Bojongsoang dengan akhir paling indah yang bisa ia impikan."
+
+    play music bgm_chapter_complete fadein 1.0 noloop
+    call screen ending_summary(
+        "good_proposal",
+        "GOOD ENDING (TRUE) — Akhirnya, Sarjana & Awal Selamanya",
+        "Kevin lulus dari semester 14, keuangan aman, dan melamar Alya sebagai awal babak baru hidup mereka (Bonus Affection 100%)."
+    )
+    return
+
+
+## =============================================================================
+## ENDING 2 — SUCCESS COMES AT A COST
 ## =============================================================================
 
 label ending_success_cost:
-    play music bgm_campus fadein 1.0
-    scene bg kampus with dissolve
-    show dosen at pos_right with dissolve
-    show kevin skripsi fokus at pos_left with dissolve
-
-    d "Kevin, seluruh revisimu sudah memenuhi syarat dan sidangmu berhasil. Kamu resmi dinyatakan LULUS."
-    show kevin skripsi at pos_left with dissolve
-    k "Terima kasih banyak, Pak."
-
     play music bgm_ending_bad fadein 1.4
-    scene bg kamar_malam with dissolve
-    show kevin kos at pos_center with dissolve
+    scene splash success_cost with dissolve
 
-    "Malam setelah kelulusan, Kevin kembali ke kamar kosnya. Di atas meja tersimpan map kelulusan yang sudah lama ia impikan, dan saldo rekeningnya sebesar [format_rupiah(money)] lebih dari cukup untuk melunasi kos serta biaya administrasi sidang."
-    "Namun, kamar itu terasa jauh lebih sunyi dari biasanya. Tidak ada perayaan hangat, dan tidak ada lagi sosok Alya di sisinya."
-    "Hubungan Kevin dengan Alya telah berakhir. Terlalu sering menunda dan menolak meluangkan waktu membuat jarak di antara mereka tak lagi bisa dijembatani."
-    show kevin kos kesel at pos_center with dissolve
-    k "Aku berhasil lulus... dan keuanganku aman. Tapi ternyata, tidak semua hal bisa dipertahankan bersamaan."
-    "Kevin menatap gelapnya langit Bojongsoang dari jendela kamar. Kesuksesan itu memang berhasil ia raih, tetapi dengan harga yang sangat mahal."
+    "Kevin berhasil menyelesaikan skripsinya tepat sebelum batas akhir semester 14 dan resmi dinyatakan lulus. Kondisi keuangannya pun aman—seluruh biaya kos dan administrasi kelulusan terbayar lunas dari hasil kerjanya ([format_rupiah(money)])."
+    "Di atas kertas, Kevin berhasil memenangkan segalanya. Namun di tengah keramaian perayaan kelulusan, ia hanya berdiri sendirian."
+    "Hubungannya dengan Alya telah benar-benar berakhir. Setelah terus-menerus diabaikan dan tidak pernah mendapat ruang di tengah kesibukan Kevin, Alya akhirnya memilih pergi dari hidupnya."
+    "Kevin menatap berkas kelulusannya dalam diam. Ia berhasil meraih gelar dan keamanan finansial, tetapi harus membayarnya dengan kehilangan orang yang paling tulus mendukungnya."
 
+    scene bg black with fade
     call screen ending_summary(
         "success_cost",
-        "Success Comes at a Cost",
-        "Kevin berhasil lulus dari semester 14 dan kondisi finansialnya aman, namun hubungannya dengan Alya berakhir."
+        "SUCCESS COMES AT A COST — Berdiri Sendirian di Puncak",
+        "Kevin berhasil lulus dan kondisi finansialnya aman, namun hubungannya dengan Alya berakhir."
     )
     return
 
 
 ## =============================================================================
-## 3. A HUMBLE NEW BEGINNING
-##    Syarat: Uang < Rp400.000, Skripsi 100%, Love Meter >= 50%
+## ENDING 3 — A HUMBLE NEW BEGINNING
 ## =============================================================================
 
 label ending_humble:
-    play music bgm_campus fadein 1.0
-    scene bg kampus with dissolve
-    show dosen at pos_right with dissolve
-    show kevin skripsi fokus at pos_left with dissolve
+    play music bgm_ending_warm fadein 1.4
+    scene splash humble_beginning with dissolve
 
-    d "Selamat, Kevin. Skripsimu sudah tuntas 100 persen dan kamu dinyatakan LULUS di batas akhir semester 14 ini."
-    show kevin skripsi at pos_left with dissolve
-    k "Alhamdulillah... Terima kasih banyak atas bimbingannya selama ini, Pak."
+    "Kevin berhasil menuntaskan skripsinya dan resmi lulus dari semester 14. Beban kuliah yang menghantuinya bertahun-tahun akhirnya berakhir."
+    "Meski begitu, kondisi keuangannya masih jauh dari kata aman. Tabungannya pas-pasan ([format_rupiah(money)]), dan ia harus mulai berjuang dari nol lagi untuk menutup kebutuhan hidup pasca-lulus."
+    "Sempat muncul rasa minder karena belum bisa memberikan perayaan yang layak, tetapi Alya tetap berdiri di sisinya tanpa sedikit pun mengeluh."
 
-    play music bgm_romance fadein 1.4
-    scene bg dating with dissolve
-    show kevin date at pos_left with dissolve
-    show alya senyum at pos_right with dissolve
+    a "Nggak apa-apa kok, Bub. Yang penting kamu udah lulus. Soal sisanya, kita mulai pelan-pelan dari nol bareng-bareng ya."
 
-    "Sore itu Kevin bertemu Alya untuk merayakan kelulusannya secara sederhana. Meski lega akhirnya resmi lulus, pikiran Kevin sempat berat melihat saldo tabungannya yang hanya tersisa [format_rupiah(money)]—belum mencapai target ideal untuk biaya kos dan administrasi."
-    a "Selamat ya, Bub! Kamu berhasil nyelesain skripsi kamu sampai garis finis!"
-    k "Makasih, Al... Jujur, kondisi keuanganku sekarang masih pas-pasan banget. Habis ini aku harus kerja lebih keras lagi buat nutup kebutuhan dari nol."
-    show alya tawa at pos_right with dissolve
-    a "Nggak apa-apa kok, Bub! Yang penting kamu udah lulus dan kita masih sama-sama di sini."
-    show alya senyum at pos_right with dissolve
-    a "Pelan-pelan aja, kita mulai semuanya dari nol bareng-bareng ya."
-    show kevin date senyum at pos_left with dissolve
-    k "Iya, Al. Makasih udah selalu ada buat aku."
-    "Meski dompetnya masih tipis, Kevin melangkah ke babak hidup yang baru dengan hati hangat—karena ia tahu ia tidak berjalan sendirian."
+    "Hidup setelah kuliah memang belum langsung mudah, tetapi selama masih ada Alya di sampingnya, Kevin tahu ia punya alasan kuat untuk terus melangkah."
 
+    scene bg black with fade
     call screen ending_summary(
         "humble",
-        "A Humble New Beginning",
-        "Kevin berhasil lulus dan hubungannya dengan Alya tetap bertahan, namun keuangannya pas-pasan; keduanya memulai hidup baru pelan-pelan dari nol."
+        "A HUMBLE NEW BEGINNING — Mulai dari Nol, Bareng Kamu",
+        "Kevin berhasil lulus dan hubungannya dengan Alya tetap bertahan; keduanya memulai kehidupan baru pelan-pelan dari nol."
     )
     return
 
 
 ## =============================================================================
-## 4. LULUS, TETAPI KEHILANGAN BANYAK HAL
-##    Syarat: Uang < Rp400.000, Skripsi 100%, Love Meter 0% (< 50%)
-##    Catatan GDD: Perpisahan disampaikan langsung melalui narasi tanpa adegan chat.
+## ENDING 4 — LULUS, TETAPI KEHILANGAN BANYAK HAL
 ## =============================================================================
 
 label ending_graduated_loss:
-    play music bgm_campus fadein 1.0
-    scene bg kampus with dissolve
-    show dosen at pos_right with dissolve
-    show kevin skripsi fokus at pos_left with dissolve
+    play music bgm_ending_bad fadein 1.4
+    scene splash lulus_kehilangan with dissolve
 
-    d "Kevin, sidangmu selesai dan kamu dinyatakan LULUS dari semester 14."
-    k "Terima kasih, Pak..."
+    "Kevin berhasil menyelamatkan status kuliahnya di detik-detik terakhir semester 14 dan akhirnya menyandang gelar sarjana."
+    "Namun tidak ada perayaan yang menantinya. Tabungannya menipis ([format_rupiah(money)]) hingga menyisakan kekhawatiran baru soal biaya kos dan hidup bulan depan."
+    "Lebih dari itu, hubungannya dengan Alya juga telah kandas. Karena selalu ditolak dan dikesampingkan, Alya memilih mengakhiri semuanya dan melangkah pergi."
+    "Di kamar kos yang sepi, Kevin hanya menatap gelar yang baru diraihnya. Ia memang lulus, tetapi terlalu banyak hal berharga yang terlepas sepanjang perjalanan."
 
-    play music bgm_ending_bad fadein 1.5
-    scene bg kamar_malam with dissolve
-    show kevin kos at pos_center with dissolve
-
-    "Kevin akhirnya resmi terbebas dari bayang-bayang Drop Out. Namun, kelegaan itu tidak bertahan lama begitu ia kembali ke kamar kosnya."
-    "Tabungannya yang hanya tersisa [format_rupiah(money)] tidak mencukupi target biaya kos dan administrasi sidang, membuatnya harus segera mencari pinjaman atau pekerjaan tambahan."
-    "Lebih pahit lagi, hubungannya dengan Alya juga telah berakhir. Sikapnya yang terus mengabaikan waktu bersama membuat Alya memilih mengakhiri semuanya."
-    show kevin kos kesel at pos_center with dissolve
-    k "Skripsi akhirnya selesai... tapi kenapa rasanya semuanya justru terasa kosong begini?"
-    "Kevin duduk terdiam di kamar kos yang sunyi. Ia memang berhasil lulus, tetapi harus kehilangan banyak hal berharga di sepanjang perjalanannya."
-
+    scene bg black with fade
     call screen ending_summary(
         "graduated_loss",
-        "Lulus, tetapi Kehilangan Banyak Hal",
-        "Kevin berhasil lulus dari semester 14, tetapi kondisi keuangannya menipis dan hubungannya dengan Alya berakhir."
+        "LULUS, TETAPI KEHILANGAN BANYAK HAL — Gelar yang Hampa",
+        "Kevin berhasil lulus dari semester 14, tetapi tabungannya menipis dan hubungannya dengan Alya berakhir."
     )
     return
 
 
 ## =============================================================================
-## 5. DROP OUT
-##    Syarat: Skripsi < 100%, dan minimal salah satu Uang >= Rp400.000 atau Love >= 50%
-##    Catatan GDD: Jika Love 0%, putus disampaikan langsung melalui narasi tanpa chat.
+## ENDING 5 — DROP OUT
 ## =============================================================================
 
 label ending_dropout:
-    play music bgm_drama fadein 1.2
-    scene bg kampus with dissolve
-    show dosen kesel at pos_right with dissolve
-    show kevin skripsi fokus at pos_left with dissolve
-
-    d "Kevin... Progres skripsimu baru [thesis] persen sementara batas akhir pendaftaran sidang semester 14 sudah ditutup hari ini."
-    show dosen teriak at pos_right with dissolve
-    d "Saya sudah berkali-kali mengingatkan kamu untuk tidak menunda-nunda!"
-    show dosen at pos_right with dissolve
-    d "Dengan sangat berat hati, pihak kampus tidak lagi bisa memperpanjang masa studimu. Kamu resmi dinyatakan Drop Out."
-
     play music bgm_ending_bad fadein 1.4
-    "Langkah Kevin terasa gontai saat meninggalkan ruang bimbingan. Perjuangan panjangnya di kampus akhirnya harus terhenti sebelum garis finis."
+    scene splash drop_out with dissolve
 
-    if love >= TARGET_LOVE_GOOD and money >= TARGET_MONEY:
-        scene bg dating with dissolve
-        show kevin at pos_left with dissolve
-        show alya senyum at pos_right with dissolve
-        "Meski pukulan itu sangat berat, Kevin tidak benar-benar jatuh sendirian. Tabungannya sebesar [format_rupiah(money)] masih cukup menjadi pegangan hidup sementara, dan Alya tetap setia mendampinginya."
-        a "Nggak apa-apa, Bub... Ini bukan akhir dari segalanya. Kamu masih punya kemampuan, dan aku masih ada di sini nemenin kamu bangkit lagi."
-        show kevin senyum at pos_left with dissolve
-        k "Makasih banyak, Al... Aku nggak akan nyerah sampai di sini."
+    "Batas akhir semester 14 telah lewat, sementara skripsi Kevin tidak pernah mencapai tahap selesai (terhenti di [thesis] persen). Meski di aspek lain ia masih sempat bertahan, tanpa skripsi yang tuntas tidak ada lagi perpanjangan waktu—status perkuliahannya resmi berakhir dengan keputusan Drop Out."
+    "Tujuh tahun perjuangan di bangku kuliah runtuh begitu saja tanpa membawa pulang gelar sarjana. Rasa sesal dan kecewa menghantam Kevin dengan keras."
 
-    elif love >= TARGET_LOVE_GOOD:
-        scene bg dating with dissolve
-        show kevin at pos_left with dissolve
-        show alya senyum at pos_right with dissolve
-        "Saldo tabungannya yang hanya [format_rupiah(money)] membuatnya cemas memikirkan hari esok setelah resmi Drop Out. Namun, kehadiran Alya yang tetap bertahan di sisinya menjadi satu-satunya pegangan yang menguatkan Kevin."
-        a "Jangan nyalahin diri sendiri terus ya, Bub. Pelan-pelan kita cari jalan keluar bareng-bareng. Aku percaya kamu masih bisa bangkit."
-        k "Makasih, Al... Untung masih ada kamu."
-
+    if love >= TARGET_LOVE_GOOD:
+        "Meski kecewa berat pada dirinya sendiri, Kevin tidak sepenuhnya sendirian. Alya tetap memilih bertahan di sisinya, menyemangatinya bahwa hidup tidak berhenti di ijazah dan mereka masih bisa mencari jalan baru bersama."
     else:
-        scene bg kamar_malam with dissolve
-        show kevin kos at pos_center with dissolve
-        "Kevin kembali ke kamar kosnya dengan langkah berat. Selain resmi Drop Out dari kampus, hubungannya dengan Alya juga telah berakhir karena jarak dan waktu yang tak pernah ia sisihkan."
-        "Satu-satunya pegangan yang masih tersisa hanyalah tabungan sebesar [format_rupiah(money)] dari kerja kerasnya selama ini—cukup untuk menyambung hidup sementara sambil memikirkan langkah baru di luar bangku kuliah."
-        k "Semuanya memang nggak berjalan sesuai rencana... Setidaknya masih ada tabungan ini buat mulai dari awal lagi."
+        "Hubungannya dengan Alya memang telah berakhir karena terus diabaikan, tetapi setidaknya tabungan sebesar [format_rupiah(money)] yang ia kumpulkan masih memberi Kevin pegangan untuk melanjutkan kerja penuh waktu dan menata ulang hidupnya dari luar kampus."
 
+    scene bg black with fade
     call screen ending_summary(
         "dropout",
-        "Drop Out",
-        "Kevin gagal menyelesaikan skripsi di batas akhir semester 14 sehingga resmi Drop Out, namun masih memiliki pegangan dari tabungan atau dukungan Alya."
+        "DROP OUT — Batas Waktu Habis",
+        "Kevin gagal menuntaskan skripsi di batas akhir semester 14 sehingga resmi Drop Out, namun masih memiliki pegangan dari tabungan atau dukungan Alya."
     )
     return
 
 
 ## =============================================================================
-## 6. THE WORST OUTCOME
-##    Syarat: Uang < Rp400.000, Skripsi < 100%, Love Meter 0% (< 50%)
-##    Catatan GDD: Perpisahan disampaikan langsung melalui narasi tanpa adegan chat.
+## ENDING 6 — THE WORST OUTCOME
 ## =============================================================================
 
 label ending_worst:
-    play music bgm_drama fadein 1.2
-    scene bg kampus with dissolve
-    show dosen kesel at pos_right with dissolve
-    show kevin skripsi fokus at pos_left with dissolve
+    play music bgm_ending_bad fadein 1.4
+    scene splash the_worst_outcome with dissolve
 
-    d "Kevin, batas akhir semester 14 telah lewat dan progres skripsimu masih terhenti di angka [thesis] persen."
-    show dosen teriak at pos_right with dissolve
-    d "Tidak ada lagi toleransi perpanjangan waktu. Mulai hari ini, status kemahasiswaanmu resmi dinyatakan Drop Out!"
+    "Semester 14 akhirnya berakhir. Namun, Kevin tidak berhasil menyelesaikan skripsinya (terhenti di [thesis] persen). Setelah melewati batas waktu yang diberikan, ia dinyatakan Drop Out."
+    "Kondisi keuangannya juga semakin memburuk. Uang yang dimilikinya ([format_rupiah(money)]) tidak cukup untuk memenuhi kebutuhan kos dan biaya hidup ke depannya."
+    "Sementara itu, hubungannya dengan Alya telah benar-benar berakhir. Setelah berkali-kali merasa diabaikan dan dikesampingkan, Alya memilih pergi meninggalkan Kevin."
+    "Malam itu, Kevin kembali berada di kamar kosnya. Laptopnya masih menyala, menampilkan dokumen skripsi yang belum selesai. Tidak ada pesan baru di ponselnya."
+    "Tidak ada lagi yang bisa ia ajak bicara. Tidak ada lagi seseorang yang menunggunya pulang."
 
-    play music bgm_ending_bad fadein 1.5
-    scene bg kamar_malam with dissolve
-    show kevin kos kesel at pos_center with dissolve
+    stop music fadeout 1.2
+    scene bg black with fade
+    pause 0.7
 
-    "Malam di Hari ke-7 terasa begitu dingin dan menekan. Di kamar kos yang gelap, Kevin duduk terdiam menatap kenyataan pahit yang datang bersamaan."
-    "Ia resmi Drop Out dari kampus setelah bertahun-tahun bertahan hingga semester 14."
-    "Saldo tabungannya yang hanya tersisa [format_rupiah(money)] bahkan tidak mencukupi untuk menutup biaya kos dan kebutuhan hidup bulan depan."
-    "Dan di tengah semua keterpurukan itu, hubungannya dengan Alya juga telah berakhir. Tak ada lagi tempat bersandar di saat ia paling membutuhkannya."
-    show kevin kos at pos_center with dissolve
-    k "Skripsi gagal... uang nggak cukup... dan Alya pun sudah pergi. Andai dari awal aku bisa mengatur hidupku dengan lebih baik..."
-    "Lampu kamar kos meredup. Di sudut Bojongsoang yang sunyi, Kevin harus menghadapi konsekuensi terberat dari setiap pilihan yang ia ambil."
+    scene splash the_worst_outcome with dissolve
+    "Kamar kos itu terbenam dalam sunyi yang dingin. Semua perjuangan, harapan, dan kesempatan yang pernah ia miliki di Bojongsoang berakhir tanpa sisa di kamar kecil itu."
 
+    scene bg black with fade
     call screen ending_summary(
         "worst",
-        "The Worst Outcome",
-        "Kevin resmi Drop Out, kondisi finansial tidak mencukupi untuk kebutuhan kos, dan hubungannya dengan Alya berakhir."
+        "THE WORST OUTCOME — Akhir dari Segalanya",
+        "Kevin resmi Drop Out, kondisi keuangannya tidak mencukupi kebutuhan kos, dan hubungannya dengan Alya berakhir."
     )
     return

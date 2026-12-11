@@ -165,7 +165,7 @@ namespace BojongsoangStory
                 yield return Chat(CharacterId.Kevin, "Iya.");
 
                 state.AddLove(GameConfig.RewardDateLove);
-                Toast($"Ajakan Date 1 Diterima! • +30% Love Meter (Slot 2 untuk Date)", VNTheme.AccentRose);
+                Toast("Ajakan Date 1 Diterima! • +30% Love Meter (Slot 2 untuk Date)", VNTheme.AccentRose);
                 yield return Wait(0.8f);
             }
             else
@@ -265,7 +265,7 @@ namespace BojongsoangStory
         }
 
         // =====================================================================
-        // DAY 3 — PAGI (CHAT DOSEN & ALYA) DAN PENUTUP MALAM
+        // DAY 3 — PAGI & PENUTUP MALAM
         // =====================================================================
 
         private IEnumerator EventDay3Morning()
@@ -323,7 +323,7 @@ namespace BojongsoangStory
         }
 
         // =====================================================================
-        // DAY 4 — PAGI & SPECIAL HORROR EVENT (KUNTILANAK)
+        // DAY 4 — SCENE 2 (CHAT ALYA PAGI) & SCENE 5-7 (SPECIAL HORROR EVENT)
         // =====================================================================
 
         private IEnumerator EventDay4Morning()
@@ -333,64 +333,85 @@ namespace BojongsoangStory
             Show("kevin_kos", StageSlot.Left, CharacterId.Kevin);
             Sfx("notif");
 
-            yield return Narrate("Ponsel Kevin berbunyi di pagi Hari ke-4.");
-            yield return Chat(CharacterId.Alya, "Pagi, Bub! Udah masuk pertengahan minggu nih, semangat terus ya!");
-            yield return Chat(CharacterId.Kevin, "Pagi. Iya, ini lagi cek jadwal hari ini.");
-            yield return Chat(CharacterId.Alya, "Jangan lupa makan siang nanti, Bub!");
+            yield return Narrate("Ponsel Kevin berbunyi. Ada pesan masuk dari Alya.");
+            yield return Chat(CharacterId.Alya, "Pagi, Bub! Udah bangun belum?");
+            yield return Chat(CharacterId.Kevin, "Udah.");
+            yield return Chat(CharacterId.Alya, "Tumben jawabnya singkat banget wkwk.");
+            yield return Chat(CharacterId.Kevin, "Emang kenapa?");
+            yield return Chat(CharacterId.Alya, "Nggak kenapa-kenapa. Cuma mau ngingetin jangan lupa sarapan.");
+            yield return Chat(CharacterId.Alya, "Terus jangan terlalu dipaksain juga ya, Bub. Pelan-pelan aja, yang penting kelar.");
+            yield return Chat(CharacterId.Kevin, "Iya, iya. Kamu juga jangan lupa makan.");
+            yield return Chat(CharacterId.Alya, "Siap, Bub! Semangat buat hari ini yaa.");
             Show("kevin_kos_senyum", StageSlot.Left, CharacterId.Kevin);
-            yield return Chat(CharacterId.Kevin, "Siap, makasih.");
+            yield return Chat(CharacterId.Kevin, "Makasih.");
             EndChat();
-
-            Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
-            yield return Say(CharacterId.Kevin, $"Progres skripsi sekarang {state.thesis} persen, tabungan {GameState.FormatRupiah(state.money)}. Ayo atur langkah dengan cermat hari ini.");
+            yield return Narrate("Setelah membaca pesan dari Alya, Kevin meletakkan ponselnya dan bersiap menjalani hari keempatnya.");
         }
 
         private IEnumerator EventDay4Horror()
         {
             state.day4HorrorDone = true;
-            StopBgm(1.2f);
-            yield return stage.FadeBlack(true, 0.5f);
+            StopBgm(1.0f);
+            yield return stage.FadeBlack(true, 0.4f);
             Scene("black", 0.1f);
-            yield return stage.FadeBlack(false, 0.25f);
+            yield return stage.FadeBlack(false, 0.2f);
 
-            // Transisi khusus sesuai GDD v1.1 & Master Notes jika Slot 2 di kos
+            // Transisi otomatis sesuai Script Day 4 Scene 5
             if (state.lastSlot2Activity == "skripsi" || state.lastSlot2Activity == "karaoke")
             {
                 Scene("kamar_malam");
                 Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
-                yield return Narrate("Setelah menyelesaikan aktivitas di kos, perut Kevin terasa lapar. Ia pun memakai hoodie dan keluar sebentar membeli makan ke warung dekat gang.");
+                yield return Narrate("Karena perutnya mulai lapar setelah aktivitas malam itu, Kevin keluar sebentar berjalan kaki membeli makan di warung dekat gang. Usai membeli makan, ia berjalan pulang menyusuri jalanan sepi menuju kos.");
                 yield return stage.FadeBlack(true, 0.35f);
+            }
+            else
+            {
+                yield return Narrate("Setelah menyelesaikan pekerjaannya malam itu, Kevin berjalan kaki menyusuri jalanan sepi Bojongsoang untuk pulang menuju kos.");
             }
 
             stage.SetHorrorAtmosphere(true);
-            Bgm("horror", 1.5f);
-            Scene("jalan_malam_horror", 0.2f);
+            Bgm("night", 1.2f);
+            Scene("jalan_malam_horror", 0.25f);
             Show("kevin", StageSlot.Center, CharacterId.Kevin);
-            yield return stage.FadeBlack(false, 0.45f);
+            yield return stage.FadeBlack(false, 0.4f);
 
-            yield return Narrate("Jam sudah menunjukkan larut malam saat Kevin berjalan kaki pulang menuju kos.");
-            yield return Narrate("Suasana jalanan kecil di sudut Bojongsoang malam ini terasa sangat sepi. Semua warung sudah tutup, hanya angin malam dan lampu jalan yang redup menemani langkahnya.");
+            yield return Narrate("Malam sudah semakin larut. Jalanan sekitar Bojongsoang yang biasanya ramai kini terasa lengang dan gelap. Lampu jalan hanya menyala redup di beberapa titik.");
+            yield return Narrate("Kevin berjalan sendirian sambil sesekali melihat layar ponselnya.");
+            yield return Say(CharacterId.Kevin, "Sepi banget malam ini... besok masih harus lanjut revisi lagi.");
+
+            Sfx("laugh", 0.65f);
+            yield return Narrate("Tiba-tiba terdengar suara tawa perempuan yang lirih dari arah belakang.");
+            Show("kevin_kesel", StageSlot.Center, CharacterId.Kevin);
+            yield return Say(CharacterId.Kevin, "...");
+            yield return Narrate("Langkah Kevin terhenti seketika.");
+            yield return Say(CharacterId.Kevin, "Siapa itu?");
+            yield return Narrate("Kevin menoleh ke belakang. Jalanan kosong. Tidak ada satu pun orang yang lewat.");
+            Show("kevin", StageSlot.Center, CharacterId.Kevin);
+            yield return Say(CharacterId.Kevin, "Perasaan gue aja kali. Udah malem, capek.");
 
             Sfx("footstep");
-            yield return Say(CharacterId.Kevin, "Tumben banget jalanan sepi begini...");
-
-            yield return Narrate("Angin dingin tiba-tiba berembus dari belakang.");
-            Sfx("laugh");
-            yield return Say(CharacterId.Ghost, "Hihihihi... Hihihihihi...");
-
+            yield return Narrate("Kevin mempercepat langkahnya. Namun baru beberapa langkah, suara angin terasa makin dingin.");
+            Sfx("laugh", 1.0f);
+            yield return Narrate("Suara tawa itu terdengar lagi—kali ini lebih jelas dan lebih dekat dari sebelumnya.");
             Show("kevin_kesel", StageSlot.Center, CharacterId.Kevin);
-            Sfx("heartbeat");
-            yield return Narrate("Kevin mendengar suara tawa perempuan samar dari arah belakang. Ia langsung menoleh, tetapi jalanan di belakangnya kosong tak berpenghuni.");
-            yield return Say(CharacterId.Kevin, "S-siapa tuh?! ...Nggak ada siapa-siapa?");
+            yield return Say(CharacterId.Kevin, "Hah?!");
 
-            yield return Narrate("Dengan perasaan tidak enak, Kevin mempercepat langkahnya ke depan.");
+            Bgm("horror", 1.0f);
             Show("kuntilanak", StageSlot.Right, CharacterId.Ghost, SpriteFxMode.GhostFar);
-            yield return Narrate("Dari kejauhan di bawah lampu jalan yang berkedip, Kevin melihat sesosok perempuan berambut panjang dan berpakaian putih berdiri diam menghadap ke arahnya.");
-            yield return Say(CharacterId.Kevin, "Eh... itu siapa malam-malam berdiri di tengah jalan?!");
+            yield return Narrate("Kevin perlahan menoleh ke depan dan menyipitkan matanya ke arah bawah lampu jalan yang berkedip redup.");
+            yield return Narrate("Di kejauhan, tepat di bawah tiang lampu jalan, terlihat sosok perempuan berdiri diam menghadap ke arahnya. Rambutnya panjang terurai menutupi sebagian wajahnya, mengenakan pakaian putih panjang yang tampak lusuh.");
+            yield return Narrate("Sosok itu sama sekali tidak bergerak.");
+            yield return Say(CharacterId.Kevin, "...");
+            yield return Say(CharacterId.Kevin, "Mbak...?");
+            Sfx("heartbeat");
+            yield return Narrate("Tidak ada jawaban. Hanya suara angin malam dan detak jantung Kevin yang mulai berpacu kencang.");
+            yield return Say(CharacterId.Kevin, "Oke... nggak lucu. Mending gue langsung lewat.");
+            yield return Narrate("Kevin menunduk dan berusaha terus berjalan, mencoba meyakinkan dirinya bahwa itu hanya orang biasa.");
 
-            yield return Narrate("Kevin menyipitkan mata, mencoba memastikan apa yang dilihatnya...");
+            Sfx("footstep");
+            yield return Narrate("Beberapa detik kemudian, Kevin memberanikan diri mengangkat kepala dan melihat sekali lagi.");
             Sfx("stinger");
-            stage.TriggerShake(22f, 0.45f);
+            stage.TriggerShake(24f, 0.45f);
             yield return stage.FlashColor(new Color(0.55f, 0.05f, 0.05f, 0.72f), 0.08f, 0.06f, 0.28f);
 
             Hide(StageSlot.Center);
@@ -398,54 +419,71 @@ namespace BojongsoangStory
             Show("kuntilanak", StageSlot.Center, CharacterId.Ghost, SpriteFxMode.GhostFloat);
             Show("kevin_kesel", StageSlot.Left, CharacterId.Kevin);
 
-            yield return Narrate("Ketika Kevin berkedip, sosok itu mendadak sudah berada jauh lebih dekat—melayang beberapa sentimeter di atas aspal!");
-            yield return Say(CharacterId.Ghost, "Mau... pulang ke mana, Mas...?");
-
-            Sfx("heartbeat");
-            yield return Say(CharacterId.Kevin, "ASTAGHFIRULLAH!! KUNTILANAK!!");
-
-            int panicChoice = 0;
-            var panicOpts = new List<ChoiceOption>
-            {
-                new ChoiceOption("Langsung berlari sekuat tenaga menuju kos!", "Jangan menoleh ke belakang!", VNTheme.AccentDanger, true),
-                new ChoiceOption("Baca doa dan langsung lari menuju gang kos!", "Tetap fokus sampai depan pintu kos!", VNTheme.AccentAmber, true)
-            };
-            yield return dialogue.ShowChoices("Kevin panik setengah mati!", panicOpts, idx => panicChoice = idx);
+            yield return Narrate("Sosok kuntilanak itu kini sudah berdiri jauh lebih dekat tepat di hadapannya—tanpa pernah terdengar melangkah sedikit pun.");
+            yield return Say(CharacterId.Kevin, "ANJING!!");
 
             Sfx("footstep");
-            if (panicChoice == 0)
-            {
-                yield return Say(CharacterId.Kevin, "PERMISI MAAF NUMPANG LEWAT!!");
-                yield return Narrate("Kevin langsung memutar badan dan berlari sekencang mungkin tanpa berani menoleh lagi!");
-            }
-            else
-            {
-                yield return Say(CharacterId.Kevin, "Bismillah... Bismillah... Ya Allah lindungi hamba...");
-                yield return Narrate("Dengan suara gemetar, Kevin langsung berlari kencang menuju gang kosan!");
-            }
+            yield return Narrate("Kevin langsung berbalik dan berlari sekuat tenaga menuju arah kosnya.");
+            yield return Narrate("Kevin tidak lagi memikirkan apa pun selain mencapai gerbang kos secepat mungkin.");
+            yield return Say(CharacterId.Kevin, "Sial! Sial! Sial! Jangan noleh, jangan noleh!");
+            yield return Narrate("Kevin terus berlari menembus jalanan gelap tanpa berani menoleh ke belakang.");
 
-            Sfx("laugh", 0.75f);
-            Scene("lorong_malam");
+            // SCENE 6 — DEPAN KOS (MALAM)
+            yield return stage.FadeBlack(true, 0.35f);
+            Scene("lorong_malam", 0.1f);
             Show("kevin_kesel", StageSlot.Center, CharacterId.Kevin);
-            Sfx("footstep");
-            yield return Narrate("Dengan napas terengah-engah, Kevin akhirnya sampai di depan kos. Ia sempat menoleh ke belakang—jalanan sudah kembali sepi dan sosok putih itu menghilang entah ke mana.");
+            yield return stage.FadeBlack(false, 0.35f);
+            Sfx("heartbeat");
 
+            yield return Narrate("Kevin akhirnya sampai di depan kosnya. Ia berhenti sejenak dengan napas terengah-engah.");
+            yield return Say(CharacterId.Kevin, "Hah... hah...");
+            yield return Say(CharacterId.Kevin, "Apa-apaan tadi...");
+            yield return Narrate("Dengan ragu, Kevin perlahan menoleh ke arah jalanan gelap yang baru saja ia lewati.");
+            yield return Narrate("Jalanan tampak benar-benar kosong. Tidak ada siapa pun di sana. Sosok berpakaian putih itu telah menghilang begitu saja.");
+            yield return Say(CharacterId.Kevin, "Gue... nggak mungkin salah lihat, kan?");
+            yield return Narrate("Tanpa berpikir panjang, Kevin langsung bergegas masuk ke dalam kos.");
+
+            // SCENE 7 — PENUTUP DAY 4 (KAMAR KOS LARUT MALAM)
+            yield return stage.FadeBlack(true, 0.35f);
             Sfx("door");
             stage.SetHorrorAtmosphere(false);
-            Scene("kamar_malam");
-            Show("kevin_kos_kaget", StageSlot.Center, CharacterId.Kevin);
+            Scene("kamar_malam", 0.1f);
+            Show("kevin_kos_kaget", StageSlot.Left, CharacterId.Kevin);
             StopBgm(1.0f);
-            Bgm("night", 1.4f);
+            Bgm("night", 1.2f);
+            yield return stage.FadeBlack(false, 0.35f);
 
-            yield return Narrate("KLIK! Kevin segera masuk ke kamar, mengunci pintu rapat-rapat, dan bersandar sambil mengatur napasnya.");
-            yield return Say(CharacterId.Kevin, "Hah... hah... Gila... Bojongsoang malam-malam emang nggak bisa diremehkan...");
+            yield return Narrate("Kevin masuk ke kamar, langsung mengunci pintu, dan duduk di tepi kasur sambil mengatur napas.");
+            yield return Narrate("Jantungnya masih berdetak cepat. Ia mencoba menenangkan dirinya sendiri.");
+            Show("kevin_kos", StageSlot.Left, CharacterId.Kevin);
+            yield return Say(CharacterId.Kevin, "Capek banget kayaknya gue.");
+            yield return Say(CharacterId.Kevin, "Mungkin cuma halusinasi gara-gara kurang tidur.");
+
+            Sfx("notif");
+            yield return Narrate("Ponsel Kevin berbunyi. Ada pesan masuk dari Alya.");
+            yield return Chat(CharacterId.Alya, "Bub, udah pulang?");
+            yield return Chat(CharacterId.Alya, "Jangan tidur terlalu malam ya.");
+            yield return Chat(CharacterId.Kevin, "Udah.");
+            yield return Chat(CharacterId.Alya, "Okeee. Istirahat yang cukup ya, Bub.");
+            yield return Chat(CharacterId.Alya, "Good night!");
+            Show("kevin_kos_senyum", StageSlot.Left, CharacterId.Kevin);
+            yield return Chat(CharacterId.Kevin, "Good night.");
+            EndChat();
+
             Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
-            yield return Say(CharacterId.Kevin, "Untung gue selamat sampai kamar... Mending langsung tidur dan jangan keluar larut malam lagi.");
-            yield return Wait(0.5f);
+            yield return Narrate("Kevin meletakkan ponselnya di atas meja. Ia berusaha memejamkan mata, tetapi bayangan sosok di jalanan tadi masih terus terlintas di kepalanya.");
+
+            yield return stage.FadeBlack(true, 0.5f);
+            Scene("black", 0.1f);
+            yield return stage.FadeBlack(false, 0.2f);
+            Sfx("laugh", 0.55f);
+            yield return Wait(0.35f);
+            Sfx("stinger", 0.75f);
+            yield return Narrate("Malam keempat berakhir dengan cara yang tak pernah ia duga. Namun, Kevin tahu besok ia tetap harus bangkit dan melanjutkan perjuangannya.");
         }
 
         // =====================================================================
-        // DAY 5 — AJAKAN DATE 2, DATE 2 (SLOT 2), DAN PENUTUP MALAM
+        // DAY 5 — AJAKAN DATE 2, DATE 2 TOKO BUNGA (OUTFIT KERJA & BUNGA), MALAM
         // =====================================================================
 
         private IEnumerator EventDay5Invite()
@@ -453,19 +491,15 @@ namespace BojongsoangStory
             Bgm("daily", 1.0f);
             Scene("kamar_siang");
             Show("kevin_kos", StageSlot.Left, CharacterId.Kevin);
-
-            yield return Say(CharacterId.Kevin, "Kejadian semalam masih bikin merinding kalau diingat... Tapi hari terus berjalan, tinggal dua hari lagi menuju Hari ke-7.");
-
             Sfx("notif");
+
             yield return Narrate("Ponsel Kevin berbunyi. Ada pesan masuk dari Alya.");
-            if (state.date1Accepted)
-            {
-                yield return Chat(CharacterId.Alya, "Pagi, Bub! Sore ini temenin aku ke toko bunga baru di dekat Bojongsoang yuk, habis itu kita nongkrong bareng! Aku pengen ngobrol sesuatu sama kamu.");
-            }
-            else
-            {
-                yield return Chat(CharacterId.Alya, "Pagi, Bub... kemarin kan kamu lagi sibuk banget. Sore ini bisa nggak luangin waktu sebentar buat aku? Kita jalan ke toko bunga terus makan bareng yuk... aku beneran pengen ketemu.");
-            }
+            yield return Chat(CharacterId.Alya, "Pagi, Bub! Semalam tidurnya nyenyak nggak?");
+            yield return Chat(CharacterId.Kevin, "Lumayan.");
+            yield return Chat(CharacterId.Alya, "Syukurlah. Oh iya, Bub, hari ini aku ada kerjaan sampai sore.");
+            yield return Chat(CharacterId.Alya, "Nanti habis aku pulang kerja, temenin aku jalan ke toko bunga yuk?");
+            yield return Chat(CharacterId.Kevin, "Ke toko bunga? Buat apa?");
+            yield return Chat(CharacterId.Alya, "Lagi pengen lihat-lihat bunga aja, sekalian refreshing berdua. Kamu mau nggak, Bub?");
 
             bool canPay = state.CanAfford(GameConfig.CostDate);
             if (!canPay)
@@ -498,9 +532,11 @@ namespace BojongsoangStory
                 state.date2Accepted = true;
                 state.dateScheduledToday = true;
                 Show("kevin_kos_senyum", StageSlot.Left, CharacterId.Kevin);
-                yield return Chat(CharacterId.Kevin, "Boleh, Al. Sore ini ketemu di depan toko bunga ya.");
+                yield return Chat(CharacterId.Kevin, "Boleh. Nanti sore kabarin aja kalau udah beres kerja.");
                 Sfx("notif");
-                yield return Chat(CharacterId.Alya, "Yeyyy!! Makasih ya, Bub! Sampai ketemu nanti sore!");
+                yield return Chat(CharacterId.Alya, "Yeyyy! Makasih ya, Bub!");
+                yield return Chat(CharacterId.Alya, "Nanti aku langsung nyusul dari tempat kerja, jadi maaf ya kalau masih pakai baju kerja hehehe.");
+                yield return Chat(CharacterId.Kevin, "Iya, santai aja.");
 
                 state.AddLove(GameConfig.RewardDateLove);
                 Toast("Ajakan Date 2 Diterima! • +30% Love Meter (Slot 2 untuk Date)", VNTheme.AccentRose);
@@ -512,17 +548,11 @@ namespace BojongsoangStory
                 state.dateScheduledToday = false;
                 Bgm("drama", 0.8f);
                 Show("kevin_kos", StageSlot.Left, CharacterId.Kevin);
-                yield return Chat(CharacterId.Kevin, "Maaf banget, Al. Sore ini aku masih belum bisa ketemu, harus beresin target dulu.");
+                yield return Chat(CharacterId.Kevin, "Maaf ya, hari ini aku masih harus ngejar urusan lain. Waktunya udah mepet banget.");
                 Sfx("notif");
-                if (!state.date1Accepted)
-                {
-                    yield return Chat(CharacterId.Alya, "Dua kali berturut-turut ya, Bub... Aku ngerti kamu sibuk, tapi rasanya aku udah nggak jadi prioritas kamu. Ya udah, terserah kamu aja.");
-                }
-                else
-                {
-                    yield return Chat(CharacterId.Alya, "Oh... ya udah deh, Bub. Maaf ya kalau aku ganggu waktu kamu. Semangat terus.");
-                }
-                yield return Narrate("Layar ponsel meredup. Kevin menatap pesan terakhir itu dengan perasaan campur aduk.");
+                yield return Chat(CharacterId.Alya, "Oh... gitu ya.");
+                yield return Chat(CharacterId.Alya, "Yaudah deh, nggak apa-apa. Semangat ya.");
+                yield return Chat(CharacterId.Kevin, "Iya, maaf ya.");
 
                 state.AddLove(GameConfig.PenaltyDateLove);
                 Toast("Ajakan Date 2 Ditolak • -20% Love Meter (Slot 2 tetap bebas)", VNTheme.AccentDanger);
@@ -534,87 +564,153 @@ namespace BojongsoangStory
 
         private IEnumerator EventDay5Date2()
         {
-            Bgm("romance", 1.2f);
-            Scene("toko_bunga_depan");
-            Show("kevin_date", StageSlot.Left, CharacterId.Kevin);
-            Show("alya_tawa", StageSlot.Right, CharacterId.Alya);
+            yield return stage.FadeBlack(true, 0.35f);
+            Bgm("dating2", 1.2f);
+            Scene("toko_bunga_depan", 0.1f);
+            Show("kevin_bunga", StageSlot.Left, CharacterId.Kevin);
+            Show("alya_kerja_senyum", StageSlot.Right, CharacterId.Alya);
+            yield return stage.FadeBlack(false, 0.35f);
 
-            yield return Say(CharacterId.Alya, "Bub!! Lihat deh depannya lucu banget kan? Ayo masuk ke dalam!");
-            Show("kevin_date_senyum", StageSlot.Left, CharacterId.Kevin);
-            yield return Say(CharacterId.Kevin, "Iya, tempatnya rapi banget. Ayo masuk.");
+            yield return Narrate("Sore itu Kevin menunggu di depan sebuah toko bunga yang hangat dan harum di sekitar Bojongsoang. Tak lama kemudian, Alya datang tergesa-gesa masih mengenakan pakaian kerjanya.");
+            yield return Say(CharacterId.Alya, "Haloo, Bub! Maaf ya aku agak telat, tadi baru banget selesai kerja langsung ke sini.");
+            Show("kevin_bunga_senyum", StageSlot.Left, CharacterId.Kevin);
+            yield return Say(CharacterId.Kevin, "Nggak apa-apa. Kamu kelihatan capek banget.");
+            Show("alya_kerja", StageSlot.Right, CharacterId.Alya);
+            yield return Say(CharacterId.Alya, "Hehe, lumayan sih. Tapi begitu lihat kamu sama bunga-bunga di sini langsung seger lagi kok!");
 
             Scene("toko_bunga_dalam");
-            Show("kevin_date", StageSlot.Left, CharacterId.Kevin);
-            Show("alya_senyum", StageSlot.Right, CharacterId.Alya);
+            Show("kevin_bunga", StageSlot.Left, CharacterId.Kevin);
+            Show("alya_kerja_senyum", StageSlot.Right, CharacterId.Alya);
+            yield return Narrate("Mereka berdua masuk dan berjalan perlahan menyusuri deretan bunga warna-warni yang tersusun rapi di dalam toko.");
+            yield return Say(CharacterId.Alya, "Lucu-lucu banget nggak sih bunganya, Bub? Kalau lagi capek, lihat bunga tuh rasanya tenang aja.");
+            Show("kevin_bunga_senyum", StageSlot.Left, CharacterId.Kevin);
+            yield return Say(CharacterId.Kevin, "Iya, lumayan adem di sini.");
 
-            yield return Narrate("Aroma segar bunga mawar, baby's breath, dan matahari menyambut mereka begitu pintu kaca toko bunga terbuka.");
-            yield return Say(CharacterId.Alya, "Aku suka banget warna bunga-bunga di sini, terutama yang putih sama peach... rasanya damai banget lihatnya.");
-            Show("kevin_date_teasing", StageSlot.Left, CharacterId.Kevin);
-            yield return Say(CharacterId.Kevin, "Catat nih, berarti kamu paling suka buket bunga warna putih dan peach ya.");
+            Show("alya_kerja", StageSlot.Right, CharacterId.Alya);
+            yield return Say(CharacterId.Alya, "Eh iya, dari tadi aku perhatiin kamu agak melamun. Kenapa, Bub? Skripsi lagi bikin pusing?");
+            Show("kevin_bunga", StageSlot.Left, CharacterId.Kevin);
+            yield return Say(CharacterId.Kevin, "Bukan cuma skripsi sih... semalam pas pulang malam, gue—eh, aku kayak lihat sosok aneh di jalanan dekat kos.");
+            Show("alya_kerja_shock", StageSlot.Right, CharacterId.Alya);
+            yield return Say(CharacterId.Alya, "Hah?! Seriusan, Bub?! Kamu nggak kenapa-kenapa, kan?");
+            yield return Say(CharacterId.Kevin, "Aman kok. Langsung lari balik ke kos. Mungkin juga cuma efek capek.");
+            Show("alya_kerja", StageSlot.Right, CharacterId.Alya);
+            yield return Say(CharacterId.Alya, "Tetep aja serem! Lain kali jangan pulang terlalu malam sendirian ya, Bub. Kalau ada apa-apa kabarin aku.");
 
-            Show("alya_tawa", StageSlot.Right, CharacterId.Alya);
-            yield return Say(CharacterId.Alya, "Ih, kok dicatat segala sih, Bub? Emang mau ngasih aku bunga kapan?");
-            Show("kevin_date_senyum", StageSlot.Left, CharacterId.Kevin);
-            yield return Say(CharacterId.Kevin, "Nanti, pas aku udah beresin semua perjuanganku di sini. Tungguin aku ya, Al.");
+            Show("kevin_bunga_nyengir", StageSlot.Left, CharacterId.Kevin);
+            yield return Say(CharacterId.Kevin, "Iya, bawel. Nih, kamu mau bunga yang mana? Biar aku beliin.");
+            Show("alya_kerja_shock", StageSlot.Right, CharacterId.Alya);
+            yield return Say(CharacterId.Alya, "Eh, beneran? Nggak usah yang mahal-mahal, Bub, yang kecil ini aja udah cantik banget.");
 
-            Scene("dating");
-            Show("kevin_date_senyum", StageSlot.Left, CharacterId.Kevin);
-            Show("alya_senyum", StageSlot.Right, CharacterId.Alya);
-            yield return Narrate("Mereka menutup sore dengan secangkir teh hangat dan obrolan panjang tentang mimpi setelah lulus kuliah.");
-            yield return Say(CharacterId.Alya, "Aku selalu percaya sama kamu, Bub. Apa pun yang terjadi di Hari ke-7 nanti, aku bangga sama usaha kamu.");
+            ShowProp("bunga_alya");
+            Sfx("cash");
+            yield return Narrate("Kevin membayar seikat bunga sederhana untuk Alya. Alya menerimanya sambil tersenyum lebar.");
+            Show("alya_kerja_senyum", StageSlot.Right, CharacterId.Alya);
+            yield return Say(CharacterId.Alya, "Makasih banyak ya, Bub. Aku suka banget. Makasih juga udah selalu nyempetin waktu buat aku walau kamu lagi sibuk banget.");
+            HideProp();
+
+            Show("kevin_bunga_senyum", StageSlot.Left, CharacterId.Kevin);
+            yield return Say(CharacterId.Kevin, "Iya, sama-sama. Maaf juga kalau selama ini aku sering cuek.");
+            yield return Say(CharacterId.Alya, "Nggak apa-apa, Bub. Aku tahu kamu lagi berjuang keras. Aku bakal terus dukung kamu sampai selesai.");
+            yield return Narrate("Sore itu terasa jauh lebih hangat dari biasanya. Di tengah tekanan semester akhir dan kejadian mencekam semalam, kehadiran Alya membuat Kevin merasa tidak sendirian.");
 
             state.AddMoney(-GameConfig.CostDate);
-            Sfx("cash");
             Toast($"Date 2 Selesai! • Biaya -Rp30.000  (Love Meter: {state.love}%)", VNTheme.AccentRose);
             yield return Wait(0.9f);
         }
 
         private IEnumerator EventDay5Night()
         {
+            yield return stage.FadeBlack(true, 0.35f);
             Bgm("night", 1.2f);
-            Scene("kamar_malam");
+            Scene("kamar_malam", 0.1f);
             Show("kevin_kos", StageSlot.Left, CharacterId.Kevin);
+            yield return stage.FadeBlack(false, 0.35f);
+
+            yield return Narrate("Malam hari, Kevin kembali ke kamar kosnya dan merebahkan diri di kasur.");
 
             if (state.date2Accepted)
             {
                 Sfx("notif");
-                yield return Chat(CharacterId.Alya, "Makasih buat sore ini ya, Bub! Aku seneng banget bisa jalan bareng kamu ke toko bunga tadi.");
+                yield return Chat(CharacterId.Alya, "Bub, makasih banget ya buat hari ini. Bunganya udah aku taruh di meja kamar.");
                 Show("kevin_kos_senyum", StageSlot.Left, CharacterId.Kevin);
-                yield return Chat(CharacterId.Kevin, "Sama-sama, Al. Besok hari terakhir sebelum penentuan, aku bakal maksimalin semuanya.");
-                yield return Chat(CharacterId.Alya, "Semangat, Bub! Good night!");
+                yield return Chat(CharacterId.Kevin, "Iya, sama-sama. Istirahat ya, kamu tadi habis kerja.");
+                yield return Chat(CharacterId.Alya, "Siap, Bub! Semangat buat besok, bentar lagi semuanya beres. Good night, Bub!");
+                yield return Chat(CharacterId.Kevin, "Good night.");
+                EndChat();
+            }
+            else if (state.love >= GameConfig.TargetLoveGood)
+            {
+                Sfx("notif");
+                yield return Chat(CharacterId.Alya, "Jangan lupa istirahat ya, Bub. Semoga besok semua urusan kamu lancar.");
+                yield return Chat(CharacterId.Kevin, "Iya, makasih. Maaf soal hari ini.");
+                yield return Chat(CharacterId.Alya, "Iya, nggak apa-apa. Good night, Bub.");
                 yield return Chat(CharacterId.Kevin, "Good night.");
                 EndChat();
             }
             else
             {
                 Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
-                yield return Narrate("Kamar kos terasa lebih sunyi dari biasanya malam ini. Tidak ada pesan baru di layar ponsel Kevin.");
-                yield return Say(CharacterId.Kevin, "Tinggal besok hari terakhir aktivitas. Aku harus benar-benar memaksimalkan waktu yang tersisa.");
+                yield return Narrate("Kevin sempat melirik layar ponselnya yang tetap sunyi. Tidak ada pesan masuk dari Alya malam itu. Tanpa perlu ada kata-kata lagi, Kevin bisa merasakan jarak di antara mereka semakin melebar.");
             }
+
+            Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
+            yield return Narrate("Kevin menatap kalender dan laptop di atas mejanya. Besok adalah hari keenam—kesempatan terakhirnya sebelum batas waktu semester 14 benar-benar tiba.");
+            yield return Say(CharacterId.Kevin, "Tinggal besok... nggak boleh ada yang meleset lagi.");
+            yield return Narrate("Kevin memejamkan matanya, menutup hari kelima dengan penuh tekad.");
         }
 
         // =====================================================================
-        // DAY 6 — HARI TERAKHIR AKTIVITAS
+        // DAY 6 — PESAN TERAKHIR DOSEN, CHAT ALYA KONDISIONAL, & JEMBATAN TIME SKIP
         // =====================================================================
 
         private IEnumerator EventDay6Morning()
         {
             Bgm("daily", 1.0f);
+            Scene("belajar_siang");
+            Show("kevin_kos", StageSlot.Left, CharacterId.Kevin);
+            Sfx("notif");
+
+            yield return Narrate("Ponsel Kevin berbunyi. Ada pesan penting dari dosen pembimbing.");
+            yield return Chat(CharacterId.Dosen, "Kevin, saya ingatkan sekali lagi. Besok adalah batas akhir pengumpulan final skripsi untuk mahasiswa semester 14.");
+            yield return Chat(CharacterId.Dosen, "Tidak ada perpanjangan waktu lagi. Pastikan seluruh revisi kamu sudah selesai 100% hari ini.");
+            yield return Chat(CharacterId.Kevin, "Baik, Pak. Akan saya pastikan semuanya selesai hari ini.");
+            EndChat();
+            yield return Narrate("Kevin menatap layar ponselnya cukup lama. Pesan itu menjadi penegas bahwa pilihan aktivitasnya hari ini akan menentukan masa depannya.");
+
+            // SCENE 3 — CHAT ALYA (KONDISIONAL)
             Scene("kamar_siang");
-            Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
-            yield return Say(CharacterId.Kevin, "Hari ke-6—hari terakhir untuk menyiapkan segalanya sebelum besok menghadapi Hari ke-7!");
-            yield return Say(CharacterId.Kevin, $"Status saat ini: Uang {GameState.FormatRupiah(state.money)} (target Rp400.000), Skripsi {state.thesis}% (target 100%), dan Love Meter {state.love}%.");
-            yield return Say(CharacterId.Kevin, "Tidak boleh ada langkah yang sia-sia hari ini.");
+            if (state.love >= GameConfig.TargetLoveGood)
+            {
+                Show("kevin_kos", StageSlot.Left, CharacterId.Kevin);
+                Sfx("notif");
+                yield return Narrate("Tak lama kemudian, masuk pesan penyemangat dari Alya.");
+                yield return Chat(CharacterId.Alya, "Pagi, Bub! Hari ini hari terakhir kamu ngejar semuanya, kan?");
+                yield return Chat(CharacterId.Kevin, "Iya, doain aja biar lancar.");
+                yield return Chat(CharacterId.Alya, "Pasti aku doain terus kok, Bub! Jangan lupa makan, semangat buat hari terakhir ini ya!");
+                Show("kevin_kos_senyum", StageSlot.Left, CharacterId.Kevin);
+                yield return Chat(CharacterId.Kevin, "Makasih banyak ya.");
+                EndChat();
+                yield return Narrate("Kevin menghela napas lega. Dukungan sederhana dari Alya membuatnya sedikit lebih tenang menghadapi hari penentuan ini.");
+            }
+            else
+            {
+                Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
+                yield return Narrate("Kevin sempat menunggu sejenak, tetapi layar ponselnya tetap hening. Tidak ada pesan masuk dari Alya pagi itu. Ia akhirnya meletakkan ponselnya dan memilih fokus pada apa yang masih tersisa hari ini.");
+            }
         }
 
         private IEnumerator EventDay6Night()
         {
+            yield return stage.FadeBlack(true, 0.35f);
             Bgm("night", 1.2f);
-            Scene("kamar_malam");
+            Scene("kamar_malam", 0.1f);
             Show("kevin_kos", StageSlot.Center, CharacterId.Kevin);
-            yield return Narrate("Hari ke-6 resmi berakhir. Kevin menatap layar laptop dan catatan keuangannya dengan napas panjang.");
-            yield return Say(CharacterId.Kevin, "Semuanya sudah gue usahakan selama enam hari ini. Besok... Hari ke-7 akan menentukan akhir perjalanan semester 14 gue.");
-            yield return Narrate("Kevin mematikan lampu kamar dan mencoba beristirahat menjelang hari penentuan.");
+            yield return stage.FadeBlack(false, 0.35f);
+
+            yield return Narrate("Malam keenam akhirnya tiba. Kevin duduk diam di tepi kasur, menatap laptop di atas meja belajarnya, dompetnya, dan ponsel di genggamannya.");
+            yield return Say(CharacterId.Kevin, "Enam hari akhirnya lewat juga.");
+            yield return Say(CharacterId.Kevin, "Semua yang udah gue pilih selama seminggu ini... hasilnya bakal kebuka sebentar lagi.");
+            yield return Narrate("Kevin menarik napas panjang, mematikan lampu kamar, dan memejamkan matanya. Esok hari adalah titik balik dari seluruh perjuangannya di Bojongsoang.");
         }
     }
 }

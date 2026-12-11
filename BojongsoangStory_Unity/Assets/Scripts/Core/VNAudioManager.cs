@@ -20,21 +20,25 @@ namespace BojongsoangStory
 
         private static readonly Dictionary<string, string> BgmPaths = new Dictionary<string, string>
         {
-            { "daily",       "Audio/BGM/daily_life" },
-            { "campus",      "Audio/BGM/campus_working" },
-            { "casual",      "Audio/BGM/casual_friendship" },
-            { "romance",     "Audio/BGM/romance_date" },
-            { "night",       "Audio/BGM/night_melancholic" },
-            { "horror",      "Audio/BGM/horror_suspense" },
-            { "drama",       "Audio/BGM/drama_emotional" },
-            { "ending_good", "Audio/BGM/ending_hopeful" },
-            { "ending_bad",  "Audio/BGM/ending_sad" }
+            { "main_menu",        "Audio/BGM/bgm_mainMenu" },
+            { "daily",            "Audio/BGM/bgm_morning" },
+            { "campus",           "Audio/BGM/campus_working" },
+            { "casual",           "Audio/BGM/casual_friendship" },
+            { "romance",          "Audio/BGM/bgm_dating1" },
+            { "dating2",          "Audio/BGM/bgm_dating2" },
+            { "chapter_complete", "Audio/BGM/bgm_chapterComplete" },
+            { "night",            "Audio/BGM/night_melancholic" },
+            { "horror",           "Audio/BGM/horror_suspense" },
+            { "drama",            "Audio/BGM/drama_emotional" },
+            { "ending_good",      "Audio/BGM/ending_hopeful" },
+            { "ending_warm",      "Audio/BGM/romance_date" },
+            { "ending_bad",       "Audio/BGM/ending_sad" }
         };
 
         private static readonly Dictionary<string, string> SfxPaths = new Dictionary<string, string>
         {
             { "click",     "Audio/SFX/ui_click" },
-            { "notif",     "Audio/SFX/phone_notif" },
+            { "notif",     "Audio/SFX/sfx_notif" },
             { "typing",    "Audio/SFX/keyboard_typing" },
             { "footstep",  "Audio/SFX/footsteps" },
             { "door",      "Audio/SFX/door_open" },

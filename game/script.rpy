@@ -1,5 +1,5 @@
 ## Bojongsoang Story — Main Story Flow (Prologue & Day 1–7 Loop)
-## Synchronized with GDD v1.1, Master Notes, Script Day 1-3, and character outfits/expressions.
+## Synchronized with GDD v1.1, Master Notes, Script Day 1-7, and character outfits/expressions.
 
 label start:
     # Reset seluruh state awal permainan sesuai GDD v1.1 & Note Mekanisme Status
@@ -109,7 +109,6 @@ label day_loop:
                 "Kevin bangun seperti biasanya dan bersiap menjalani aktivitas hari ini."
                 k "Oke, hari ini harus lebih produktif."
 
-            # Scene 2 Day 2: Chat Alya (Ajakan Date Pertama) tetap muncul di pagi/siang
             call event_day2_invite
 
         elif day == 3:
@@ -133,40 +132,80 @@ label day_loop:
                 k "Hmm... udah pagi aja."
                 "Kevin bangun seperti biasa dan menyalakan lampu kamar. Hari ini masih ada banyak hal yang harus dia selesaikan, terutama skripsinya."
 
-            # Scene 2 & 3 Day 3: Pesan Dosen Pembimbing & Chat Alya
             call event_day3_morning
 
         elif day == 4:
             play music bgm_daily fadein 1.0
+            scene bg kamar_malam with dissolve
+            show kevin kos at pos_center with dissolve
+            "Hari keempat dimulai. Kevin perlahan membuka matanya di kamar kos yang lampunya belum menyala."
             scene bg kamar_siang with dissolve
+            "Kevin kembali dihadapkan pada rutinitas yang sama: skripsi yang belum selesai, pekerjaan paruh waktu, dan target uang kos serta biaya sidang yang harus ia kejar."
+
             if skipped_today:
                 show kevin kos kaget at pos_center with dissolve
-                k "Waduh... kesiangan lagi gara-gara karaoke semalam!"
-                "Karena bangun terlalu siang, Slot 1 Hari ke-4 otomatis terlewat."
+                k "Hah?! Jam berapa ini?!"
+                "Kevin melihat jam di ponselnya dan langsung menyadari bahwa dirinya bangun kesiangan."
+                show kevin kos kesel at pos_center with dissolve
+                k "Aduh, gara-gara karaoke semalam..."
+                "Karena tidur terlalu larut bersama Radit, Kevin kehilangan kesempatan untuk melakukan aktivitas pertamanya hari ini."
                 $ show_toast("Bangun Kesiangan! • Slot 1 Day 4 Otomatis Dilewati", "#f87171")
                 pause 0.8
+            else:
+                show kevin kos at pos_center with dissolve
+                "Kevin menyalakan lampu kamar dan bangun seperti biasa."
+                k "Hmm... masih pagi."
+                k "Kayaknya hari ini harus lebih produktif."
+
             call event_day4_morning
 
         elif day == 5:
             play music bgm_daily fadein 1.0
+            scene bg kamar_malam with dissolve
+            show kevin kos at pos_center with dissolve
+            "Pagi hari kelima tiba. Kevin terbangun di kamar kos dengan lampu yang belum menyala, masih sedikit teringat kejadian aneh di jalanan semalam."
             scene bg kamar_siang with dissolve
+
             if skipped_today:
                 show kevin kos kaget at pos_center with dissolve
-                k "Aduh... jam berapa ini?! Kesiangan gara-gara karaoke semalam..."
-                "Karena bangun terlalu siang, Slot 1 Hari ke-5 otomatis terlewat."
+                k "Aduh... jam berapa ini?!"
+                "Kevin melihat layar ponselnya dan menyadari bahwa ia kembali bangun kesiangan."
+                show kevin kos kesel at pos_center with dissolve
+                k "Udah semalam ketemu yang aneh-aneh, sekarang kesiangan lagi gara-gara karaoke..."
+                "Karena tidur terlalu larut bersama Radit, Kevin kehilangan kesempatan untuk melakukan aktivitas pertamanya hari ini."
                 $ show_toast("Bangun Kesiangan! • Slot 1 Day 5 Otomatis Dilewati", "#f87171")
                 pause 0.8
+            else:
+                show kevin kos at pos_center with dissolve
+                "Kevin menyalakan lampu kamar dan duduk sejenak di tepi kasur."
+                k "Semalam itu... beneran apa cuma halusinasi sih?"
+                k "Udahlah, nggak usah dipikirin. Dua hari lagi batas akhir."
+                "Kevin menghela napas dan bersiap menjalani aktivitas hari kelimanya."
+
             call event_day5_invite
 
         elif day == 6:
             play music bgm_daily fadein 1.0
+            scene bg kamar_malam with dissolve
+            show kevin kos at pos_center with dissolve
+            "Hari keenam tiba. Ini adalah hari terakhir Kevin untuk menyelesaikan segala tanggung jawabnya sebelum batas waktu semester 14 benar-benar ditutup."
             scene bg kamar_siang with dissolve
+
             if skipped_today:
                 show kevin kos kaget at pos_center with dissolve
-                k "Gawat... hari terakhir malah kesiangan gara-gara karaoke semalam!"
-                "Karena bangun terlambat, Slot 1 Hari ke-6 terpaksa terlewat."
+                k "HAH?! GUE KESIANGAN DI HARI TERAKHIR?!"
+                "Kevin panik melihat jam di ponselnya."
+                show kevin kos kesel at pos_center with dissolve
+                k "Gila, gara-gara karaoke semalam... waktu gue tinggal satu slot lagi!"
+                "Karena bangun terlalu siang, Kevin kehilangan kesempatan terakhirnya pada slot pagi."
                 $ show_toast("Bangun Kesiangan! • Slot 1 Day 6 Otomatis Dilewati", "#f87171")
                 pause 0.8
+            else:
+                show kevin kos at pos_center with dissolve
+                "Kevin menyalakan lampu kamar dan langsung bangkit dari kasurnya."
+                k "Hari terakhir... nggak kerasa udah hari keenam aja."
+                k "Hari ini harus dimaksimalin. Nggak ada lagi kata besok."
+
             call event_day6_morning
 
         # ---------------------------------------------------------------------
@@ -176,7 +215,10 @@ label day_loop:
             $ current_slot = 1
             scene bg kamar_siang with dissolve
             show kevin kos at pos_center with dissolve
-            "Kevin memutuskan aktivitas pertamanya hari ini."
+            if day == 6:
+                "Kevin harus memanfaatkan kesempatan terakhirnya dengan sebaik mungkin."
+            else:
+                "Kevin memutuskan aktivitas pertamanya hari ini."
             call screen activity_selector(day, 1)
             $ chosen_slot1 = _return
             call run_activity(chosen_slot1)
@@ -197,7 +239,12 @@ label day_loop:
         else:
             scene bg kamar_siang with dissolve
             show kevin kos at pos_center with dissolve
-            "Hari mulai beranjak sore. Setelah menyelesaikan aktivitas sebelumnya, Kevin harus menentukan kegiatan berikutnya."
+            if day == 6:
+                "Langit sore mulai berubah jingga. Ini adalah slot aktivitas terakhir Kevin di sepanjang permainan sebelum hasil akhirnya ditentukan."
+            elif day == 4:
+                "Matahari mulai terbenam. Kevin masih memiliki satu slot aktivitas untuk sore hingga malam hari."
+            else:
+                "Hari mulai beranjak sore. Setelah menyelesaikan aktivitas sebelumnya, Kevin harus menentukan kegiatan berikutnya."
             call screen activity_selector(day, 2)
             $ chosen_slot2 = _return
             call run_activity(chosen_slot2)
@@ -225,5 +272,5 @@ label day_loop:
         scene bg black with fade
         $ day += 1
 
-    # Setelah Day 6 selesai -> Menuju Hari ke-7 (Evaluasi & 6 Ending Final)
+    # Setelah Day 6 selesai -> Menuju Hari ke-7 (Time Skip & 6 Ending Splash Art)
     jump day_7_climax

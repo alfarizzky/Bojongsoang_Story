@@ -208,36 +208,40 @@ screen status_hud():
                             size 17
                             color "#fef3c7"
 
-                # Money Indicator
-                vbox:
+                # Money Indicator (dengan icon_uang.png dari gui/icon hud/)
+                hbox:
                     yalign 0.5
-                    spacing 4
-                    xsize 300
-                    hbox:
-                        spacing 10
-                        text "UANG":
-                            size 17
-                            bold True
-                            color "#94a3b8"
-                        if money >= TARGET_MONEY:
-                            text "(Target Tercapai!)":
+                    spacing 14
+                    xsize 340
+                    add Transform("gui/icon hud/icon_uang.png", xsize=72, ysize=32, fit="contain") yalign 0.5
+                    vbox:
+                        yalign 0.5
+                        spacing 3
+                        hbox:
+                            spacing 8
+                            text "UANG":
                                 size 16
                                 bold True
-                                color "#4ade80"
-                        else:
-                            text "(Target: Rp400.000)":
-                                size 16
                                 color "#94a3b8"
-                    text "[format_rupiah(money)]":
-                        size 28
-                        bold True
-                        color ("#4ade80" if money >= TARGET_MONEY else "#fbbf24")
+                            if money >= TARGET_MONEY:
+                                text "(Target Tercapai!)":
+                                    size 15
+                                    bold True
+                                    color "#4ade80"
+                            else:
+                                text "(Target: Rp400k)":
+                                    size 15
+                                    color "#94a3b8"
+                        text "[format_rupiah(money)]":
+                            size 27
+                            bold True
+                            color ("#4ade80" if money >= TARGET_MONEY else "#fbbf24")
 
                 # Thesis Progress Indicator + Bar
                 vbox:
                     yalign 0.5
                     spacing 6
-                    xsize 370
+                    xsize 345
                     hbox:
                         xfill True
                         text "PROGRES SKRIPSI":
@@ -252,34 +256,39 @@ screen status_hud():
                     bar:
                         value thesis
                         range 100
-                        xsize 370
+                        xsize 345
                         ysize 16
                         left_bar Solid("#22c55e" if thesis >= 100 else "#0ea5e9")
                         right_bar Solid("#334155")
 
-                # Love Meter Alya + Bar
-                vbox:
+                # Love Meter Alya (dengan 6 state ikon hati terbaru dari gui/icon hud/)
+                hbox:
                     yalign 0.5
-                    spacing 6
-                    xsize 370
-                    hbox:
-                        xfill True
-                        text "LOVE METER ALYA":
-                            size 17
-                            bold True
-                            color "#94a3b8"
-                        text "[love]%":
-                            size 20
-                            bold True
-                            color ("#fb7185" if love >= 50 else "#f87171")
-                            xalign 1.0
-                    bar:
-                        value love
-                        range 100
-                        xsize 370
-                        ysize 16
-                        left_bar Solid("#f43f5e" if love >= 100 else "#fb7185")
-                        right_bar Solid("#334155")
+                    spacing 14
+                    xsize 390
+                    add Transform(get_love_icon_path(love), xsize=64, ysize=64, fit="contain") yalign 0.5
+                    vbox:
+                        yalign 0.5
+                        spacing 6
+                        xsize 310
+                        hbox:
+                            xfill True
+                            text "LOVE METER ALYA":
+                                size 16
+                                bold True
+                                color "#94a3b8"
+                            text "[love]%":
+                                size 20
+                                bold True
+                                color ("#fb7185" if love >= 50 else "#f87171")
+                                xalign 1.0
+                        bar:
+                            value love
+                            range 100
+                            xsize 310
+                            ysize 16
+                            left_bar Solid("#f43f5e" if love >= 100 else "#fb7185")
+                            right_bar Solid("#334155")
 
                 # Target Guide Button
                 textbutton "Target & Info":

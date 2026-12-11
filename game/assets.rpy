@@ -1,5 +1,45 @@
-## Bojongsoang Story — Assets, Characters, Transforms & Audio Definitions
-## Synchronized with GDD v1.1, Master Notes, Script Day 1-3, and sprite assets.
+## Bojongsoang Story — Assets, Characters, Transforms, HUD Icons, Splash Arts & Audio Definitions
+## Synchronized with GDD v1.1, Master Notes, Script Day 1-7, HUD Icons, and all Character Sprites.
+
+## =============================================================================
+## SPLASH ART DYNAMIC LOADER (Auto-detects artist splash arts in images/splash/)
+## =============================================================================
+
+init python:
+    def _splash_displayable(splash_name, fallback_bg_path):
+        """
+        Loads images/splash/<splash_name>.(png|jpg|jpeg) automatically when added by the artist.
+        Falls back gracefully to fallback_bg_path if the splash art file has not been added yet.
+        """
+        for ext in (".png", ".jpg", ".jpeg", ".webp"):
+            candidate = "images/splash/" + splash_name + ext
+            if renpy.loadable(candidate):
+                return Transform(candidate, size=(1920, 1080), fit="cover")
+        return Transform(fallback_bg_path, size=(1920, 1080), fit="cover")
+
+    def get_love_icon_path(love_val):
+        """
+        Maps Love Meter (0..100%) to the 6 bespoke HUD heart icons in gui/icon hud/:
+          0%        -> Love empty.png
+          1% - 29%  -> Love 1 cancel date.png  (20%)
+          30% - 44% -> Love start.png          (40%)
+          45% - 59% -> Love half.png           (50%)
+          60% - 89% -> Love 1 date.png         (70%)
+          90% - 100%-> Love full.png           (100%)
+        """
+        if love_val <= 0:
+            return "gui/icon hud/Love empty.png"
+        elif love_val < 30:
+            return "gui/icon hud/Love 1 cancel date.png"
+        elif love_val < 45:
+            return "gui/icon hud/Love start.png"
+        elif love_val < 60:
+            return "gui/icon hud/Love half.png"
+        elif love_val < 90:
+            return "gui/icon hud/Love 1 date.png"
+        else:
+            return "gui/icon hud/Love full.png"
+
 
 ## =============================================================================
 ## BACKGROUNDS (Normalized to 1920x1080)
@@ -26,9 +66,21 @@ image bg toko_bunga_depan = Transform("images/bg/toko_bunga_depan.png", size=(19
 image bg toko_bunga_dalam = Transform("images/bg/toko_bunga_dalam.png", size=(1920, 1080), fit="cover")
 image bg jalan_malam_horror = Transform("images/bg/Jalan Horror.png", size=(1920, 1080), fit="cover")
 
+## =============================================================================
+## DAY 7 ENDING SPLASH ARTS (Script Day 7 — auto-loads images/splash/<name>.png)
+## =============================================================================
+
+image splash good_ending = _splash_displayable("splash_good_ending", "images/bg/tempat_dating.png")
+image splash melamar = _splash_displayable("splash_melamar", "images/bg/main_menu.png")
+image splash success_cost = _splash_displayable("splash_success_cost", "images/bg/kampus_bimbingan.png")
+image splash humble_beginning = _splash_displayable("splash_humble_beginning", "images/bg/toko_bunga_depan.png")
+image splash lulus_kehilangan = _splash_displayable("splash_lulus_kehilangan", "images/bg/kamar_mc_malam.png")
+image splash drop_out = _splash_displayable("splash_drop_out", "images/bg/lorong_kos_malam.png")
+image splash the_worst_outcome = _splash_displayable("splash_the_worst_outcome", "images/bg/kamar_mc_malam.png")
+
 
 ## =============================================================================
-## CHARACTER SPRITES (Synchronized Outfits & Expressions)
+## CHARACTER SPRITES & PROPS (Synchronized Outfits & Expressions)
 ## =============================================================================
 
 # --- KEVIN: Outfit 1 (Casual Hoodie — Outdoor, Warnet, Jalan Malam) ---
@@ -49,21 +101,36 @@ image kevin skripsi = Transform("images/sprites/Kevin skripsi.png", ysize=900, f
 image kevin skripsi biasa = Transform("images/sprites/Kevin skripsi.png", ysize=900, fit="contain")
 image kevin skripsi fokus = Transform("images/sprites/Kevin skripsi fokus.png", ysize=900, fit="contain")
 
-# --- KEVIN: Outfit 4 (Date — Blazer Abu & Kaos Hitam) ---
+# --- KEVIN: Outfit 4 (Date 1 — Blazer Abu & Kaos Hitam) ---
 image kevin date = Transform("images/sprites/Kevin date.png", ysize=900, fit="contain")
 image kevin date biasa = Transform("images/sprites/Kevin date.png", ysize=900, fit="contain")
 image kevin date senyum = Transform("images/sprites/Kevin date senyum.png", ysize=900, fit="contain")
 image kevin date teasing = Transform("images/sprites/Kevin date teasing.png", ysize=900, fit="contain")
 
-# --- KEVIN: Outfit 5 & 6 (Pekerjaan Paruh Waktu — Barista & Kurir) ---
+# --- KEVIN: Outfit 5 (Date 2 Toko Bunga — Cardigan Abu & Syal Hitam) ---
+image kevin bunga = Transform("images/sprites/Kevin date bunga.png", ysize=900, fit="contain")
+image kevin bunga biasa = Transform("images/sprites/Kevin date bunga.png", ysize=900, fit="contain")
+image kevin bunga senyum = Transform("images/sprites/Kevin date bunga senyum.png", ysize=900, fit="contain")
+image kevin bunga nyengir = Transform("images/sprites/Kevin date bunga nyengir.png", ysize=900, fit="contain")
+
+# --- KEVIN: Outfit 6 & 7 (Pekerjaan Paruh Waktu — Barista & Kurir) ---
 image kevin barista = Transform("images/sprites/Kevin Barista.png", ysize=900, fit="contain")
 image kevin kurir = Transform("images/sprites/Kevin kurir.png", ysize=900, fit="contain")
 
-# --- ALYA (Date & Kelulusan — scaled to ysize=940 to compensate 20% top padding) ---
+# --- ALYA: Outfit Date 1 (Coat Abu & Syal Biru) ---
 image alya = Transform("images/sprites/Alya date 2.png", ysize=940, fit="contain")
 image alya biasa = Transform("images/sprites/Alya date 2.png", ysize=940, fit="contain")
 image alya senyum = Transform("images/sprites/Alya date 2 senyum.png", ysize=940, fit="contain")
 image alya tawa = Transform("images/sprites/Alya date 2 tawa.png", ysize=940, fit="contain")
+
+# --- ALYA: Outfit Kerja / Date 2 Toko Bunga (Turtleneck Hitam & Lanyard ID) ---
+image alya kerja = Transform("images/sprites/Alya date bunga biasa.png", ysize=940, fit="contain")
+image alya kerja biasa = Transform("images/sprites/Alya date bunga biasa.png", ysize=940, fit="contain")
+image alya kerja senyum = Transform("images/sprites/Alya date bunga senyum.png", ysize=940, fit="contain")
+image alya kerja shock = Transform("images/sprites/Alya date bunga shock.png", ysize=940, fit="contain")
+
+# --- PROP: Buket Bunga untuk Alya (Day 5 Date 2) ---
+image prop bunga_alya = Transform("images/sprites/bunga untuk alya.png", ysize=560, fit="contain")
 
 # --- DOSEN PEMBIMBING (Cropped bottom transparent margin so torso sits flush) ---
 image dosen = Transform(Crop((0, 0, 1100, 1252), "images/sprites/Dospem.png"), ysize=920, fit="contain")
@@ -106,6 +173,16 @@ transform pos_right:
     xalign 0.76
     yalign 1.0
     yoffset 30
+
+transform pos_prop_center:
+    xalign 0.5
+    yalign 0.44
+    alpha 0.0
+    zoom 0.85
+    parallel:
+        easein 0.35 alpha 1.0
+    parallel:
+        easeout_back 0.42 zoom 1.0
 
 transform ghost_far:
     xalign 0.52
@@ -161,21 +238,25 @@ define cust = Character("Pelanggan", color="#cbd5e1", what_color="#f8fafc")
 
 
 ## =============================================================================
-## AUDIO DEFINITIONS (BGM & SFX)
+## AUDIO DEFINITIONS (BGM & SFX — includes newest composer tracks!)
 ## =============================================================================
 
-define audio.bgm_daily = "audio/bgm/daily_life.wav"
+define audio.bgm_main_menu = "audio/bgm/bgm_mainMenu.mp3"
+define audio.bgm_daily = "audio/bgm/bgm_morning.mp3"
 define audio.bgm_campus = "audio/bgm/campus_working.wav"
 define audio.bgm_casual = "audio/bgm/casual_friendship.wav"
-define audio.bgm_romance = "audio/bgm/romance_date.wav"
+define audio.bgm_romance = "audio/bgm/bgm_dating1.mp3"
+define audio.bgm_dating2 = "audio/bgm/bgm_dating2.mp3"
+define audio.bgm_chapter_complete = "audio/bgm/bgm_chapterComplete.ogg"
 define audio.bgm_night = "audio/bgm/night_melancholic.wav"
 define audio.bgm_horror = "audio/bgm/horror_suspense.wav"
 define audio.bgm_drama = "audio/bgm/drama_emotional.wav"
 define audio.bgm_ending_good = "audio/bgm/ending_hopeful.wav"
+define audio.bgm_ending_warm = "audio/bgm/romance_date.wav"
 define audio.bgm_ending_bad = "audio/bgm/ending_sad.wav"
 
 define audio.sfx_click = "audio/sfx/ui_click.wav"
-define audio.sfx_notif = "audio/sfx/phone_notif.wav"
+define audio.sfx_notif = "audio/sfx/sfx_notif.mp3"
 define audio.sfx_typing = "audio/sfx/keyboard_typing.wav"
 define audio.sfx_footstep = "audio/sfx/footsteps.wav"
 define audio.sfx_door = "audio/sfx/door_open.wav"
