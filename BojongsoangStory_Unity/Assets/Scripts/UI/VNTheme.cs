@@ -4,46 +4,57 @@ using UnityEngine;
 namespace BojongsoangStory
 {
     /// <summary>
-    /// Visual Direction: Warm Twilight Bojongsoang Anime Visual Novel.
-    /// Deep midnight-indigo frosted glass panels with warm amber-gold & sakura-rose accents,
-    /// crisp 9-sliced rounded corners, layered shadows, and 4.5:1+ readable typography.
+    /// Visual Direction: "Petal & Ink — Bojongsoang Indie Anime Notebook"
+    /// Built strictly from the custom 5-color palette:
+    ///   - Ink Black    (#001514) : crisp outlines, hard offset drop shadows, high-contrast body text
+    ///   - Dry Sage     (#BBC7A4) : calm notebook headers, money/academic warmth, sage badges
+    ///   - Petal Frost  (#FFE1EA) : tactile anime paper dialogue box, cards, pills, and modals
+    ///   - Violet       (#FFA0FD) : soft romantic hover glow & sakura highlights
+    ///   - Indigo Bloom (#642CA9) : signature brand accent, headings, nameplates, active controls
     /// </summary>
     public static class VNTheme
     {
-        // Surface Palette (3-shade midnight glass family)
-        public static readonly Color SurfaceDeep      = new Color(0.035f, 0.055f, 0.115f, 0.94f); // #090E1D
-        public static readonly Color SurfaceGlass     = new Color(0.055f, 0.085f, 0.165f, 0.90f); // #0E162A
-        public static readonly Color SurfaceCard      = new Color(0.095f, 0.140f, 0.245f, 0.92f); // #18243F
-        public static readonly Color SurfaceCardHover = new Color(0.145f, 0.205f, 0.340f, 0.96f); // #253457
-        public static readonly Color SurfaceDisabled  = new Color(0.065f, 0.085f, 0.140f, 0.65f);
-        public static readonly Color BackdropDim      = new Color(0.015f, 0.025f, 0.065f, 0.72f);
+        // =====================================================================
+        // CUSTOM 5-COLOR SIGNATURE PALETTE
+        // =====================================================================
+        public static readonly Color InkBlack        = new Color(0.000f, 0.082f, 0.078f, 1.00f); // #001514
+        public static readonly Color DrySage         = new Color(0.733f, 0.780f, 0.643f, 1.00f); // #BBC7A4
+        public static readonly Color PetalFrost      = new Color(1.000f, 0.882f, 0.918f, 1.00f); // #FFE1EA
+        public static readonly Color Violet          = new Color(1.000f, 0.627f, 0.992f, 1.00f); // #FFA0FD
+        public static readonly Color IndigoBloom     = new Color(0.392f, 0.173f, 0.663f, 1.00f); // #642CA9
 
-        // Accents & Semantic Tokens
-        public static readonly Color AccentAmber      = new Color(0.961f, 0.620f, 0.043f, 1.00f); // #F59E0B
-        public static readonly Color AccentAmberDeep  = new Color(0.851f, 0.467f, 0.024f, 1.00f); // #D97706
-        public static readonly Color AccentGoldSoft   = new Color(0.992f, 0.827f, 0.302f, 1.00f); // #FCD34D
-        public static readonly Color AccentRose       = new Color(0.984f, 0.443f, 0.522f, 1.00f); // #FB7185
-        public static readonly Color AccentRoseDeep   = new Color(0.882f, 0.114f, 0.282f, 1.00f); // #E11D48
-        public static readonly Color AccentSky        = new Color(0.220f, 0.741f, 0.973f, 1.00f); // #38BDF8
-        public static readonly Color AccentEmerald    = new Color(0.290f, 0.871f, 0.502f, 1.00f); // #4ADE80
-        public static readonly Color AccentViolet     = new Color(0.655f, 0.545f, 0.980f, 1.00f); // #A78BFA
-        public static readonly Color AccentOrange     = new Color(0.984f, 0.573f, 0.235f, 1.00f); // #FB923C
-        public static readonly Color AccentDanger     = new Color(0.973f, 0.443f, 0.443f, 1.00f); // #F87171
+        // Harmonized Surfaces & States (derived directly from the 5-color palette)
+        public static readonly Color PetalPaper      = new Color(1.000f, 0.945f, 0.962f, 0.96f); // Lighter Petal Frost for crisp modals
+        public static readonly Color PetalDialogue   = new Color(1.000f, 0.898f, 0.929f, 0.95f); // #FFE1EA @ 95%
+        public static readonly Color PetalHover      = new Color(1.000f, 0.780f, 0.955f, 0.98f); // Soft Petal -> Violet hover blend
+        public static readonly Color SageCard        = new Color(0.840f, 0.875f, 0.775f, 0.96f); // Soft Dry Sage memo surface
+        public static readonly Color SageDeep        = new Color(0.365f, 0.455f, 0.305f, 1.00f); // High-contrast Sage text/icon
+        public static readonly Color IndigoDeep      = new Color(0.282f, 0.114f, 0.494f, 1.00f); // Deeper Indigo for hover/press
+        public static readonly Color InkSoft         = new Color(0.000f, 0.082f, 0.078f, 0.88f); // Dark ink overlay
+        public static readonly Color InkShadow       = new Color(0.000f, 0.082f, 0.078f, 0.78f); // Tactile hard drop-shadow
+        public static readonly Color BackdropDim     = new Color(0.000f, 0.055f, 0.055f, 0.68f);
+        public static readonly Color SurfaceDisabled = new Color(0.850f, 0.820f, 0.835f, 0.72f);
 
-        // Borders & Dividers
-        public static readonly Color BorderSubtle     = new Color(0.45f, 0.55f, 0.75f, 0.24f);
-        public static readonly Color BorderGlow       = new Color(0.98f, 0.75f, 0.24f, 0.55f);
+        // Text Hierarchy (designed for >10:1 contrast on Petal Frost!)
+        public static readonly Color TextOnLight     = InkBlack;                                  // #001514
+        public static readonly Color TextMutedLight  = new Color(0.26f, 0.31f, 0.32f, 1.00f);     // Slate-ink secondary
+        public static readonly Color TextDisabled    = new Color(0.48f, 0.47f, 0.50f, 1.00f);
+        public static readonly Color TextOnDark      = PetalFrost;                                // #FFE1EA on Ink/Indigo
+        public static readonly Color TextWhite       = new Color(0.99f, 0.98f, 0.99f, 1.00f);
 
-        // Text Hierarchy
-        public static readonly Color TextPrimary      = new Color(0.973f, 0.980f, 0.988f, 1.00f); // #F8FAFC
-        public static readonly Color TextSecondary    = new Color(0.796f, 0.835f, 0.882f, 1.00f); // #CBD5E1
-        public static readonly Color TextMuted        = new Color(0.580f, 0.639f, 0.722f, 1.00f); // #94A3B8
-        public static readonly Color TextDisabled     = new Color(0.392f, 0.455f, 0.545f, 1.00f); // #64748B
+        // Semantic Helpers (mapped cleanly into the palette)
+        public static readonly Color AccentAmber     = IndigoBloom;                               // Primary accent
+        public static readonly Color AccentGoldSoft  = DrySage;                                   // Warm secondary accent
+        public static readonly Color AccentRose      = new Color(0.82f, 0.18f, 0.48f, 1.00f);     // Romantic berry-rose
+        public static readonly Color AccentSky       = IndigoBloom;                               // Thesis progress
+        public static readonly Color AccentEmerald   = SageDeep;                                  // Money / Done
+        public static readonly Color AccentViolet    = IndigoDeep;                                // Warnet
+        public static readonly Color AccentDanger    = new Color(0.76f, 0.14f, 0.22f, 1.00f);     // Warning / Penalty
 
         // Chat Bubbles
-        public static readonly Color ChatBubbleIn     = new Color(0.145f, 0.200f, 0.325f, 0.96f);
-        public static readonly Color ChatBubbleOut    = new Color(0.165f, 0.340f, 0.580f, 0.96f);
-        public static readonly Color ChatPhoneBg      = new Color(0.045f, 0.070f, 0.135f, 0.95f);
+        public static readonly Color ChatBubbleIn    = PetalFrost;
+        public static readonly Color ChatBubbleOut   = DrySage;
+        public static readonly Color ChatPhoneBg     = new Color(0.000f, 0.082f, 0.078f, 0.95f);
 
         // Cached Fonts & Procedural Sprites
         private static Font regularFont;
@@ -51,7 +62,9 @@ namespace BojongsoangStory
 
         private static Sprite roundedCardSprite;
         private static Sprite roundedPillSprite;
-        private static Sprite borderedGlassSprite;
+        private static Sprite outlinedCardSprite;
+        private static Sprite outlinedPillSprite;
+        private static Sprite notebookIconSprite;
         private static Sprite softCircleSprite;
         private static Sprite bottomGradientSprite;
         private static Sprite vignetteSprite;
@@ -61,9 +74,7 @@ namespace BojongsoangStory
             get
             {
                 if (regularFont == null)
-                {
-                    regularFont = LoadDynamicFont(new[] { "Segoe UI", "Calibri", "Verdana", "Arial" }, 32);
-                }
+                    regularFont = LoadDynamicFont(new[] { "Trebuchet MS", "Segoe UI", "Calibri", "Arial" }, 32);
                 return regularFont;
             }
         }
@@ -73,9 +84,7 @@ namespace BojongsoangStory
             get
             {
                 if (boldFont == null)
-                {
-                    boldFont = LoadDynamicFont(new[] { "Segoe UI Semibold", "Segoe UI Bold", "Segoe UI", "Arial Bold", "Arial" }, 32);
-                }
+                    boldFont = LoadDynamicFont(new[] { "Trebuchet MS Bold", "Segoe UI Semibold", "Trebuchet MS", "Arial Bold" }, 32);
                 return boldFont;
             }
         }
@@ -99,7 +108,7 @@ namespace BojongsoangStory
             get
             {
                 if (roundedCardSprite == null)
-                    roundedCardSprite = CreateRoundedRectSprite(96, 96, 20, 0, Color.white, Color.clear);
+                    roundedCardSprite = CreateRoundedRectSprite(96, 96, 22, 0, Color.white, Color.clear);
                 return roundedCardSprite;
             }
         }
@@ -109,18 +118,41 @@ namespace BojongsoangStory
             get
             {
                 if (roundedPillSprite == null)
-                    roundedPillSprite = CreateRoundedRectSprite(96, 96, 28, 0, Color.white, Color.clear);
+                    roundedPillSprite = CreateRoundedRectSprite(96, 96, 30, 0, Color.white, Color.clear);
                 return roundedPillSprite;
             }
         }
 
-        public static Sprite BorderedGlassSprite
+        /// <summary>Tactile indie VN card with crisp Ink Black outline (matches Play Button.png aesthetic).</summary>
+        public static Sprite OutlinedCardSprite
         {
             get
             {
-                if (borderedGlassSprite == null)
-                    borderedGlassSprite = CreateRoundedRectSprite(96, 96, 22, 2, Color.white, new Color(1f, 1f, 1f, 0.28f));
-                return borderedGlassSprite;
+                if (outlinedCardSprite == null)
+                    outlinedCardSprite = CreateRoundedRectSprite(96, 96, 22, 3, Color.white, InkBlack);
+                return outlinedCardSprite;
+            }
+        }
+
+        /// <summary>Tactile indie VN pill with crisp Ink Black outline.</summary>
+        public static Sprite OutlinedPillSprite
+        {
+            get
+            {
+                if (outlinedPillSprite == null)
+                    outlinedPillSprite = CreateRoundedRectSprite(96, 96, 32, 3, Color.white, InkBlack);
+                return outlinedPillSprite;
+            }
+        }
+
+        /// <summary>Crisp handmade Notebook/Paper icon for the single clean HUD button.</summary>
+        public static Sprite NotebookIconSprite
+        {
+            get
+            {
+                if (notebookIconSprite == null)
+                    notebookIconSprite = CreateNotebookIcon(128);
+                return notebookIconSprite;
             }
         }
 
@@ -139,7 +171,7 @@ namespace BojongsoangStory
             get
             {
                 if (bottomGradientSprite == null)
-                    bottomGradientSprite = CreateVerticalGradient(8, 128, new Color(0.02f, 0.04f, 0.09f, 0.88f), new Color(0.02f, 0.04f, 0.09f, 0f));
+                    bottomGradientSprite = CreateVerticalGradient(8, 128, new Color(0.0f, 0.082f, 0.078f, 0.55f), new Color(0.0f, 0.082f, 0.078f, 0f));
                 return bottomGradientSprite;
             }
         }
@@ -180,8 +212,7 @@ namespace BojongsoangStory
                     {
                         float alpha = Mathf.Clamp01(edge + 0.5f);
                         bool isBorder = borderWidth > 0 && edge < borderWidth;
-                        Color c = isBorder ? Color.Lerp(fill, border, border.a) : fill;
-                        if (isBorder) c.a = Mathf.Max(fill.a, border.a);
+                        Color c = isBorder ? border : fill;
                         c.a *= alpha;
                         pixels[y * w + x] = c;
                     }
@@ -191,8 +222,58 @@ namespace BojongsoangStory
             tex.SetPixels(pixels);
             tex.Apply();
 
-            float b = radius + 2;
+            float b = radius + borderWidth + 2;
             return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(b, b, b, b));
+        }
+
+        private static Sprite CreateNotebookIcon(int size)
+        {
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
+
+            Color[] px = new Color[size * size];
+            for (int i = 0; i < px.Length; i++) px[i] = Color.clear;
+
+            // Paper sheet bounds (x: 24..104, y: 14..114, bottom-up coordinates)
+            int x0 = 24, x1 = 104, y0 = 14, y1 = 114;
+            int fold = 22;
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    bool inside = x >= x0 && x <= x1 && y >= y0 && y <= y1;
+                    // Cut top-right folded corner
+                    if (inside && (x - (x1 - fold)) + (y - (y1 - fold)) > fold)
+                        inside = false;
+
+                    if (!inside) continue;
+
+                    bool isBorder = (x - x0 < 5) || (x1 - x < 5) || (y - y0 < 5) || (y1 - y < 5) ||
+                                    ((x - (x1 - fold)) + (y - (y1 - fold)) >= fold - 5);
+
+                    bool isFoldTriangle = x >= x1 - fold && y >= y1 - fold;
+                    bool isHeader = y >= y1 - 22 && y <= y1 - 5 && x >= x0 + 5 && x <= x1 - fold - 2;
+
+                    // 3 neat notebook checklist lines + indigo bullet squares
+                    bool isBullet = (x >= 36 && x <= 44) &&
+                                    ((y >= 70 && y <= 78) || (y >= 50 && y <= 58) || (y >= 30 && y <= 38));
+                    bool isLine = (x >= 50 && x <= 90) &&
+                                  ((y >= 72 && y <= 76) || (y >= 52 && y <= 56) || (y >= 32 && y <= 36));
+
+                    if (isBorder) px[y * size + x] = InkBlack;
+                    else if (isFoldTriangle) px[y * size + x] = DrySage;
+                    else if (isHeader) px[y * size + x] = IndigoBloom;
+                    else if (isBullet) px[y * size + x] = IndigoBloom;
+                    else if (isLine) px[y * size + x] = InkBlack;
+                    else px[y * size + x] = Color.white;
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
         }
 
         private static Sprite CreateSoftGlowCircle(int size)
@@ -229,10 +310,7 @@ namespace BojongsoangStory
             {
                 float t = (float)y / (h - 1);
                 Color c = Color.Lerp(bottomColor, topColor, t);
-                for (int x = 0; x < w; x++)
-                {
-                    pixels[y * w + x] = c;
-                }
+                for (int x = 0; x < w; x++) pixels[y * w + x] = c;
             }
 
             tex.SetPixels(pixels);
@@ -254,8 +332,8 @@ namespace BojongsoangStory
                 {
                     float nx = (x / (float)(w - 1)) * 2f - 1f;
                     float d = Mathf.Sqrt(nx * nx + ny * ny);
-                    float a = Mathf.SmoothStep(0.55f, 1.35f, d) * 0.78f;
-                    pixels[y * w + x] = new Color(0.02f, 0.01f, 0.04f, a);
+                    float a = Mathf.SmoothStep(0.60f, 1.38f, d) * 0.72f;
+                    pixels[y * w + x] = new Color(0.0f, 0.055f, 0.055f, a);
                 }
             }
 
@@ -265,7 +343,7 @@ namespace BojongsoangStory
         }
 
         // =====================================================================
-        // UI BUILDER HELPERS (Fully-qualified UnityEngine.UI types)
+        // UI BUILDER HELPERS (Tactile Indie Anime Style)
         // =====================================================================
 
         public static RectTransform CreateRect(string name, Transform parent)
@@ -298,6 +376,13 @@ namespace BojongsoangStory
             return img;
         }
 
+        public static void AddHardShadow(GameObject go, float offsetX = 5f, float offsetY = -6f)
+        {
+            UnityEngine.UI.Shadow sh = go.AddComponent<UnityEngine.UI.Shadow>();
+            sh.effectColor = InkShadow;
+            sh.effectDistance = new Vector2(offsetX, offsetY);
+        }
+
         public static UnityEngine.UI.Text CreateText(
             string name,
             Transform parent,
@@ -306,7 +391,7 @@ namespace BojongsoangStory
             Color color,
             TextAnchor align = TextAnchor.MiddleLeft,
             bool bold = false,
-            bool addShadow = true)
+            bool addShadow = false)
         {
             RectTransform rt = CreateRect(name, parent);
             UnityEngine.UI.Text txt = rt.gameObject.AddComponent<UnityEngine.UI.Text>();
@@ -325,7 +410,7 @@ namespace BojongsoangStory
             if (addShadow)
             {
                 UnityEngine.UI.Shadow sh = rt.gameObject.AddComponent<UnityEngine.UI.Shadow>();
-                sh.effectColor = new Color(0f, 0f, 0f, 0.55f);
+                sh.effectColor = new Color(0f, 0.08f, 0.08f, 0.45f);
                 sh.effectDistance = new Vector2(0f, -1.5f);
             }
             return txt;
@@ -342,22 +427,55 @@ namespace BojongsoangStory
             Action onClick,
             Sprite shape = null,
             TextAnchor textAlign = TextAnchor.MiddleCenter,
-            bool bold = true)
+            bool bold = true,
+            bool hardShadow = true)
         {
-            UnityEngine.UI.Image bg = CreatePanel(name, parent, normalBg, shape ?? RoundedCardSprite, true);
+            UnityEngine.UI.Image bg = CreatePanel(name, parent, normalBg, shape ?? OutlinedCardSprite, true);
+            if (hardShadow) AddHardShadow(bg.gameObject, 4f, -5f);
+
             UnityEngine.UI.Button btn = bg.gameObject.AddComponent<UnityEngine.UI.Button>();
             btn.targetGraphic = bg;
             btn.transition = UnityEngine.UI.Selectable.Transition.None;
 
-            // Smooth hover/press color & subtle scale helper component
             VNButtonVisual fx = bg.gameObject.AddComponent<VNButtonVisual>();
             fx.Setup(bg, normalBg, hoverBg);
 
             if (!string.IsNullOrEmpty(label))
             {
-                UnityEngine.UI.Text txt = CreateText("Label", bg.transform, label, fontSize, textColor, textAlign, bold, true);
+                UnityEngine.UI.Text txt = CreateText("Label", bg.transform, label, fontSize, textColor, textAlign, bold, false);
                 StretchFull(txt.rectTransform, 22f, 6f, 22f, 6f);
             }
+
+            if (onClick != null)
+            {
+                btn.onClick.AddListener(() => onClick());
+            }
+
+            return btn;
+        }
+
+        public static UnityEngine.UI.Button CreateImageSpriteButton(
+            string name,
+            Transform parent,
+            Sprite sprite,
+            Vector2 size,
+            Action onClick)
+        {
+            RectTransform rt = CreateRect(name, parent);
+            rt.sizeDelta = size;
+
+            UnityEngine.UI.Image img = rt.gameObject.AddComponent<UnityEngine.UI.Image>();
+            img.sprite = sprite;
+            img.preserveAspect = true;
+            img.color = Color.white;
+            img.raycastTarget = true;
+
+            UnityEngine.UI.Button btn = rt.gameObject.AddComponent<UnityEngine.UI.Button>();
+            btn.targetGraphic = img;
+            btn.transition = UnityEngine.UI.Selectable.Transition.None;
+
+            VNButtonVisual fx = rt.gameObject.AddComponent<VNButtonVisual>();
+            fx.Setup(img, Color.white, new Color(1.0f, 0.90f, 1.0f, 1.0f), 1.045f);
 
             if (onClick != null)
             {
@@ -378,14 +496,16 @@ namespace BojongsoangStory
         private UnityEngine.UI.Button button;
         private Color normalColor;
         private Color hoverColor;
+        private float hoverScale = 1.022f;
         private Vector3 baseScale = Vector3.one;
         private bool hovered;
 
-        public void Setup(UnityEngine.UI.Image img, Color normal, Color hover)
+        public void Setup(UnityEngine.UI.Image img, Color normal, Color hover, float scale = 1.022f)
         {
             targetImage = img;
             normalColor = normal;
             hoverColor = hover;
+            hoverScale = scale;
             button = GetComponent<UnityEngine.UI.Button>();
             baseScale = transform.localScale;
         }
@@ -394,34 +514,27 @@ namespace BojongsoangStory
         {
             bool interactable = button == null || button.interactable;
             Color desiredColor = !interactable ? VNTheme.SurfaceDisabled : (hovered ? hoverColor : normalColor);
-            Vector3 desiredScale = (!interactable || !hovered) ? baseScale : baseScale * 1.018f;
+            Vector3 desiredScale = (!interactable || !hovered) ? baseScale : baseScale * hoverScale;
 
             if (targetImage != null)
             {
-                targetImage.color = Color.Lerp(targetImage.color, desiredColor, Time.unscaledDeltaTime * 14f);
+                targetImage.color = Color.Lerp(targetImage.color, desiredColor, Time.unscaledDeltaTime * 15f);
             }
             transform.localScale = Vector3.Lerp(transform.localScale, desiredScale, Time.unscaledDeltaTime * 16f);
         }
 
-        public void OnPointerEnter(UnityEngine.EventSystems.PointerEventData eventData)
-        {
-            hovered = true;
-        }
-
-        public void OnPointerExit(UnityEngine.EventSystems.PointerEventData eventData)
-        {
-            hovered = false;
-        }
+        public void OnPointerEnter(UnityEngine.EventSystems.PointerEventData eventData) { hovered = true; }
+        public void OnPointerExit(UnityEngine.EventSystems.PointerEventData eventData) { hovered = false; }
 
         public void OnPointerDown(UnityEngine.EventSystems.PointerEventData eventData)
         {
             if (button == null || button.interactable)
-                transform.localScale = baseScale * 0.985f;
+                transform.localScale = baseScale * 0.975f;
         }
 
         public void OnPointerUp(UnityEngine.EventSystems.PointerEventData eventData)
         {
-            transform.localScale = hovered ? baseScale * 1.018f : baseScale;
+            transform.localScale = hovered ? baseScale * hoverScale : baseScale;
         }
     }
 }

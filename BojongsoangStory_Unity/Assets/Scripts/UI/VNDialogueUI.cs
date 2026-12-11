@@ -16,11 +16,8 @@ namespace BojongsoangStory
         private UnityEngine.UI.Text dialogueText;
         private UnityEngine.UI.Text continueArrow;
 
-        // Quick Toolbar Buttons
         private UnityEngine.UI.Text autoBtnLabel;
         private UnityEngine.UI.Text skipBtnLabel;
-
-        // Fullscreen Click Catcher behind DialogueBox
         private UnityEngine.UI.Button advanceCatcher;
 
         // Choice Overlay
@@ -28,7 +25,7 @@ namespace BojongsoangStory
         private UnityEngine.UI.Text choicePromptText;
         private RectTransform choiceListContainer;
 
-        // Smartphone Chat Overlay (Aesthetic WhatsApp/LINE VN Phone)
+        // Smartphone Chat Overlay (Styled with Ink Black / Indigo Bloom / Petal Frost / Dry Sage)
         private CanvasGroup phoneGroup;
         private RectTransform phoneFrame;
         private UnityEngine.UI.Text phoneContactName;
@@ -39,7 +36,6 @@ namespace BojongsoangStory
         private bool phoneOpen;
         private CharacterId activeChatContact;
 
-        // Playback State
         private bool isTyping;
         private bool advanceRequested;
         private bool uiHiddenByPlayer;
@@ -55,7 +51,6 @@ namespace BojongsoangStory
         public IReadOnlyList<DialogueLogEntry> Backlog => backlog;
         public bool IsTyping => isTyping;
 
-        // Callbacks wired by Bootstrap / ScreensUI
         public Action OnOpenLog;
         public Action OnOpenSave;
         public Action OnOpenLoad;
@@ -75,15 +70,8 @@ namespace BojongsoangStory
             ClosePhoneImmediate();
         }
 
-        public void SetModalBlocking(bool blocked)
-        {
-            modalBlocking = blocked;
-        }
-
-        public void ClearBacklog()
-        {
-            backlog.Clear();
-        }
+        public void SetModalBlocking(bool blocked) { modalBlocking = blocked; }
+        public void ClearBacklog() { backlog.Clear(); }
 
         public void ResetModes()
         {
@@ -109,65 +97,62 @@ namespace BojongsoangStory
             VNTheme.StretchFull(root);
             dialogueGroup = root.gameObject.AddComponent<CanvasGroup>();
 
-            // Soft drop shadow behind dialogue box
-            UnityEngine.UI.Image shadow = VNTheme.CreatePanel("DialogueShadow", root, new Color(0f, 0f, 0f, 0.45f), VNTheme.RoundedCardSprite, false);
-            shadow.rectTransform.anchorMin = new Vector2(0.5f, 0f);
-            shadow.rectTransform.anchorMax = new Vector2(0.5f, 0f);
-            shadow.rectTransform.pivot = new Vector2(0.5f, 0f);
-            shadow.rectTransform.anchoredPosition = new Vector2(0f, 22f);
-            shadow.rectTransform.sizeDelta = new Vector2(1692f, 266f);
-
-            // Main frosted glass dialogue panel
-            UnityEngine.UI.Image boxImg = VNTheme.CreatePanel("DialogueBox", root, VNTheme.SurfaceGlass, VNTheme.BorderedGlassSprite, true);
+            // Tactile Petal Frost Paper Dialogue Box with crisp Ink Black outline & hard offset shadow
+            UnityEngine.UI.Image boxImg = VNTheme.CreatePanel("DialogueBox", root, VNTheme.PetalDialogue, VNTheme.OutlinedCardSprite, true);
             dialogueBox = boxImg.rectTransform;
             dialogueBox.anchorMin = new Vector2(0.5f, 0f);
             dialogueBox.anchorMax = new Vector2(0.5f, 0f);
             dialogueBox.pivot = new Vector2(0.5f, 0f);
-            dialogueBox.anchoredPosition = new Vector2(0f, 30f);
-            dialogueBox.sizeDelta = new Vector2(1680f, 258f);
+            dialogueBox.anchoredPosition = new Vector2(0f, 28f);
+            dialogueBox.sizeDelta = new Vector2(1660f, 252f);
+            VNTheme.AddHardShadow(boxImg.gameObject, 7f, -8f);
 
             UnityEngine.UI.Button boxClick = boxImg.gameObject.AddComponent<UnityEngine.UI.Button>();
             boxClick.transition = UnityEngine.UI.Selectable.Transition.None;
             boxClick.onClick.AddListener(HandleAdvanceInput);
 
-            // Warm luminous top accent line
-            topAccentBar = VNTheme.CreatePanel("TopAccentBar", dialogueBox, VNTheme.AccentAmber, null, false);
+            // Delicate top ribbon bar in Indigo Bloom / Character Accent
+            topAccentBar = VNTheme.CreatePanel("TopRibbon", dialogueBox, VNTheme.IndigoBloom, null, false);
             topAccentBar.rectTransform.anchorMin = new Vector2(0f, 1f);
             topAccentBar.rectTransform.anchorMax = new Vector2(1f, 1f);
             topAccentBar.rectTransform.pivot = new Vector2(0.5f, 1f);
-            topAccentBar.rectTransform.anchoredPosition = new Vector2(0f, 0f);
-            topAccentBar.rectTransform.sizeDelta = new Vector2(-44f, 3f);
+            topAccentBar.rectTransform.anchoredPosition = new Vector2(0f, -5f);
+            topAccentBar.rectTransform.sizeDelta = new Vector2(-46f, 5f);
 
-            // Floating Pill Nameplate perched above top-left of dialogue box
-            nameplateBg = VNTheme.CreatePanel("Nameplate", dialogueBox, VNTheme.SurfaceDeep, VNTheme.RoundedPillSprite, false);
+            // Subtle Dry Sage decorative corner bookmark strip at bottom-left
+            UnityEngine.UI.Image sageStrip = VNTheme.CreatePanel("SageTrim", dialogueBox, VNTheme.DrySage, null, false);
+            sageStrip.rectTransform.anchorMin = new Vector2(0f, 0f);
+            sageStrip.rectTransform.anchorMax = new Vector2(0f, 0f);
+            sageStrip.rectTransform.pivot = new Vector2(0f, 0f);
+            sageStrip.rectTransform.anchoredPosition = new Vector2(24f, 16f);
+            sageStrip.rectTransform.sizeDelta = new Vector2(10f, 34f);
+
+            // Floating Tactile Indigo Bloom Pill Nameplate (slightly jaunty indie VN look)
+            nameplateBg = VNTheme.CreatePanel("Nameplate", dialogueBox, VNTheme.IndigoBloom, VNTheme.OutlinedPillSprite, false);
             nameplateBg.rectTransform.anchorMin = new Vector2(0f, 1f);
             nameplateBg.rectTransform.anchorMax = new Vector2(0f, 1f);
             nameplateBg.rectTransform.pivot = new Vector2(0f, 0.5f);
             nameplateBg.rectTransform.anchoredPosition = new Vector2(44f, 4f);
             nameplateBg.rectTransform.sizeDelta = new Vector2(360f, 58f);
+            VNTheme.AddHardShadow(nameplateBg.gameObject, 4f, -5f);
 
-            UnityEngine.UI.Outline npOutline = nameplateBg.gameObject.AddComponent<UnityEngine.UI.Outline>();
-            npOutline.effectColor = VNTheme.BorderGlow;
-            npOutline.effectDistance = new Vector2(1.5f, -1.5f);
-
-            // Accent status dot inside nameplate
-            nameplateDot = VNTheme.CreatePanel("SpeakerDot", nameplateBg.transform, VNTheme.AccentAmber, VNTheme.SoftCircleSprite, false);
+            nameplateDot = VNTheme.CreatePanel("SpeakerDot", nameplateBg.transform, VNTheme.Violet, VNTheme.SoftCircleSprite, false);
             nameplateDot.type = UnityEngine.UI.Image.Type.Simple;
             nameplateDot.rectTransform.anchorMin = new Vector2(0f, 0.5f);
             nameplateDot.rectTransform.anchorMax = new Vector2(0f, 0.5f);
             nameplateDot.rectTransform.anchoredPosition = new Vector2(28f, 0f);
             nameplateDot.rectTransform.sizeDelta = new Vector2(16f, 16f);
 
-            nameplateText = VNTheme.CreateText("NameText", nameplateBg.transform, "Kevin", 28, VNTheme.TextPrimary, TextAnchor.MiddleLeft, true, true);
+            nameplateText = VNTheme.CreateText("NameText", nameplateBg.transform, "Kevin", 27, VNTheme.PetalFrost, TextAnchor.MiddleLeft, true, false);
             VNTheme.StretchFull(nameplateText.rectTransform, 48f, 4f, 20f, 4f);
 
-            // Dialogue body text (4.5:1+ contrast, generous padding)
-            dialogueText = VNTheme.CreateText("DialogueText", dialogueBox, "", 31, VNTheme.TextPrimary, TextAnchor.UpperLeft, false, true);
+            // Dialogue body text — Crisp Ink Black on Petal Frost (>12:1 contrast!)
+            dialogueText = VNTheme.CreateText("DialogueText", dialogueBox, "", 31, VNTheme.InkBlack, TextAnchor.UpperLeft, false, false);
             dialogueText.lineSpacing = 1.24f;
-            VNTheme.StretchFull(dialogueText.rectTransform, 54f, 64f, 70f, 44f);
+            VNTheme.StretchFull(dialogueText.rectTransform, 52f, 64f, 70f, 42f);
 
-            // Bouncing continue triangle indicator
-            continueArrow = VNTheme.CreateText("ContinueArrow", dialogueBox, "▼", 24, VNTheme.AccentAmber, TextAnchor.MiddleCenter, true, true);
+            // Bouncing continue indicator in Indigo Bloom
+            continueArrow = VNTheme.CreateText("ContinueArrow", dialogueBox, "▼", 24, VNTheme.IndigoBloom, TextAnchor.MiddleCenter, true, false);
             continueArrow.rectTransform.anchorMin = new Vector2(1f, 0f);
             continueArrow.rectTransform.anchorMax = new Vector2(1f, 0f);
             continueArrow.rectTransform.pivot = new Vector2(1f, 0f);
@@ -175,16 +160,16 @@ namespace BojongsoangStory
             continueArrow.rectTransform.sizeDelta = new Vector2(36f, 36f);
             continueArrow.gameObject.SetActive(false);
 
-            // Classic Japanese VN Quick Toolbar along bottom-right
+            // Compact Japanese VN Quick Toolbar
             RectTransform bar = VNTheme.CreateRect("QuickToolbar", dialogueBox);
             bar.anchorMin = new Vector2(1f, 0f);
             bar.anchorMax = new Vector2(1f, 0f);
             bar.pivot = new Vector2(1f, 0f);
-            bar.anchoredPosition = new Vector2(-36f, 14f);
-            bar.sizeDelta = new Vector2(680f, 38f);
+            bar.anchoredPosition = new Vector2(-34f, 14f);
+            bar.sizeDelta = new Vector2(670f, 38f);
 
             UnityEngine.UI.HorizontalLayoutGroup hlg = bar.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
-            hlg.spacing = 10f;
+            hlg.spacing = 8f;
             hlg.childAlignment = TextAnchor.MiddleRight;
             hlg.childControlWidth = true;
             hlg.childControlHeight = true;
@@ -199,13 +184,13 @@ namespace BojongsoangStory
             CreateQuickButton(bar, "MENU", () => { PlayClick(); OnOpenSettings?.Invoke(); });
             CreateQuickButton(bar, "HIDE", ToggleHideUI);
 
-            // Keyboard shortcut hint bottom-left
-            UnityEngine.UI.Text hint = VNTheme.CreateText("HintText", dialogueBox, "Klik / Spasi: Lanjut   •   Klik Kanan: Sembunyikan UI", 16, VNTheme.TextMuted, TextAnchor.MiddleLeft, false, false);
+            // Shortcut hint bottom-left
+            UnityEngine.UI.Text hint = VNTheme.CreateText("HintText", dialogueBox, "Klik / Spasi: Lanjut   •   Klik Kanan: Sembunyikan UI", 16, VNTheme.TextMutedLight, TextAnchor.MiddleLeft, false, false);
             hint.rectTransform.anchorMin = new Vector2(0f, 0f);
             hint.rectTransform.anchorMax = new Vector2(0f, 0f);
             hint.rectTransform.pivot = new Vector2(0f, 0f);
-            hint.rectTransform.anchoredPosition = new Vector2(54f, 18f);
-            hint.rectTransform.sizeDelta = new Vector2(640f, 28f);
+            hint.rectTransform.anchoredPosition = new Vector2(46f, 18f);
+            hint.rectTransform.sizeDelta = new Vector2(600f, 28f);
         }
 
         private UnityEngine.UI.Text CreateQuickButton(Transform parent, string label, Action onClick)
@@ -214,14 +199,15 @@ namespace BojongsoangStory
                 "Btn_" + label,
                 parent,
                 label,
-                16,
-                new Color(0.11f, 0.16f, 0.27f, 0.85f),
-                new Color(0.22f, 0.30f, 0.46f, 0.96f),
-                VNTheme.TextSecondary,
+                15,
+                VNTheme.InkBlack,
+                VNTheme.IndigoBloom,
+                VNTheme.PetalFrost,
                 onClick,
                 VNTheme.RoundedPillSprite,
                 TextAnchor.MiddleCenter,
-                true
+                true,
+                false
             );
             return btn.GetComponentInChildren<UnityEngine.UI.Text>();
         }
@@ -234,43 +220,39 @@ namespace BojongsoangStory
             phoneGroup.alpha = 0f;
             phoneGroup.blocksRaycasts = false;
 
-            // Sleek Smartphone Bezel anchored to right side above dialogue box
-            UnityEngine.UI.Image phoneImg = VNTheme.CreatePanel("PhoneFrame", phoneRoot, VNTheme.ChatPhoneBg, VNTheme.BorderedGlassSprite, false);
+            UnityEngine.UI.Image phoneImg = VNTheme.CreatePanel("PhoneFrame", phoneRoot, VNTheme.ChatPhoneBg, VNTheme.OutlinedCardSprite, false);
             phoneFrame = phoneImg.rectTransform;
             phoneFrame.anchorMin = new Vector2(1f, 0.5f);
             phoneFrame.anchorMax = new Vector2(1f, 0.5f);
             phoneFrame.pivot = new Vector2(1f, 0.5f);
-            phoneFrame.anchoredPosition = new Vector2(-58f, 108f);
-            phoneFrame.sizeDelta = new Vector2(490f, 600f);
+            phoneFrame.anchoredPosition = new Vector2(-56f, 102f);
+            phoneFrame.sizeDelta = new Vector2(486f, 590f);
+            VNTheme.AddHardShadow(phoneFrame.gameObject, 8f, -10f);
 
-            UnityEngine.UI.Shadow phoneShadow = phoneFrame.gameObject.AddComponent<UnityEngine.UI.Shadow>();
-            phoneShadow.effectColor = new Color(0f, 0f, 0f, 0.55f);
-            phoneShadow.effectDistance = new Vector2(0f, -8f);
-
-            // Top Contact Header
-            UnityEngine.UI.Image header = VNTheme.CreatePanel("PhoneHeader", phoneFrame, new Color(0.09f, 0.13f, 0.24f, 0.98f), VNTheme.RoundedCardSprite, false);
+            // Indigo Bloom Contact Header
+            UnityEngine.UI.Image header = VNTheme.CreatePanel("PhoneHeader", phoneFrame, VNTheme.IndigoBloom, VNTheme.RoundedCardSprite, false);
             header.rectTransform.anchorMin = new Vector2(0f, 1f);
             header.rectTransform.anchorMax = new Vector2(1f, 1f);
             header.rectTransform.pivot = new Vector2(0.5f, 1f);
             header.rectTransform.anchoredPosition = new Vector2(0f, -10f);
             header.rectTransform.sizeDelta = new Vector2(-20f, 76f);
 
-            phoneAvatarCircle = VNTheme.CreatePanel("AvatarCircle", header.transform, VNTheme.AccentRose, VNTheme.RoundedPillSprite, false);
+            phoneAvatarCircle = VNTheme.CreatePanel("AvatarCircle", header.transform, VNTheme.PetalFrost, VNTheme.RoundedPillSprite, false);
             phoneAvatarCircle.rectTransform.anchorMin = new Vector2(0f, 0.5f);
             phoneAvatarCircle.rectTransform.anchorMax = new Vector2(0f, 0.5f);
             phoneAvatarCircle.rectTransform.anchoredPosition = new Vector2(42f, 0f);
             phoneAvatarCircle.rectTransform.sizeDelta = new Vector2(48f, 48f);
 
-            phoneAvatarLetter = VNTheme.CreateText("AvatarLetter", phoneAvatarCircle.transform, "A", 24, Color.white, TextAnchor.MiddleCenter, true, false);
+            phoneAvatarLetter = VNTheme.CreateText("AvatarLetter", phoneAvatarCircle.transform, "A", 24, VNTheme.IndigoBloom, TextAnchor.MiddleCenter, true, false);
             VNTheme.StretchFull(phoneAvatarLetter.rectTransform);
 
-            phoneContactName = VNTheme.CreateText("ContactName", header.transform, "Alya Kinanti", 23, VNTheme.TextPrimary, TextAnchor.MiddleLeft, true, false);
+            phoneContactName = VNTheme.CreateText("ContactName", header.transform, "Alya Kinanti", 23, VNTheme.PetalFrost, TextAnchor.MiddleLeft, true, false);
             phoneContactName.rectTransform.anchorMin = new Vector2(0f, 0.5f);
             phoneContactName.rectTransform.anchorMax = new Vector2(1f, 1f);
             phoneContactName.rectTransform.offsetMin = new Vector2(82f, -4f);
             phoneContactName.rectTransform.offsetMax = new Vector2(-16f, -6f);
 
-            UnityEngine.UI.Text onlineSub = VNTheme.CreateText("OnlineSub", header.transform, "● Online  •  Bojongsoang Chat", 15, VNTheme.AccentEmerald, TextAnchor.MiddleLeft, false, false);
+            UnityEngine.UI.Text onlineSub = VNTheme.CreateText("OnlineSub", header.transform, "● Online  •  Bojongsoang Chat", 15, VNTheme.DrySage, TextAnchor.MiddleLeft, false, false);
             onlineSub.rectTransform.anchorMin = new Vector2(0f, 0f);
             onlineSub.rectTransform.anchorMax = new Vector2(1f, 0.5f);
             onlineSub.rectTransform.offsetMin = new Vector2(82f, 6f);
@@ -298,7 +280,7 @@ namespace BojongsoangStory
             phoneMessageContent.anchorMax = new Vector2(1f, 1f);
             phoneMessageContent.pivot = new Vector2(0.5f, 1f);
             phoneMessageContent.anchoredPosition = Vector2.zero;
-            phoneMessageContent.sizeDelta = new Vector2(0f, 0f);
+            phoneMessageContent.sizeDelta = Vector2.zero;
 
             UnityEngine.UI.VerticalLayoutGroup vlg = phoneMessageContent.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
             vlg.spacing = 12f;
@@ -317,7 +299,7 @@ namespace BojongsoangStory
 
         private void BuildChoiceOverlay(Transform parent)
         {
-            UnityEngine.UI.Image bg = VNTheme.CreatePanel("ChoiceOverlay", parent, new Color(0.015f, 0.025f, 0.06f, 0.62f), null, true);
+            UnityEngine.UI.Image bg = VNTheme.CreatePanel("ChoiceOverlay", parent, VNTheme.BackdropDim, null, true);
             choiceOverlay = bg.rectTransform;
             VNTheme.StretchFull(choiceOverlay);
 
@@ -325,7 +307,7 @@ namespace BojongsoangStory
             panel.anchorMin = new Vector2(0.5f, 0.56f);
             panel.anchorMax = new Vector2(0.5f, 0.56f);
             panel.pivot = new Vector2(0.5f, 0.5f);
-            panel.sizeDelta = new Vector2(1080f, 440f);
+            panel.sizeDelta = new Vector2(1040f, 440f);
 
             UnityEngine.UI.VerticalLayoutGroup vlg = panel.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
             vlg.spacing = 18f;
@@ -335,14 +317,14 @@ namespace BojongsoangStory
             vlg.childForceExpandWidth = true;
             vlg.childForceExpandHeight = false;
 
-            // Prompt Pill
-            UnityEngine.UI.Image promptCard = VNTheme.CreatePanel("PromptCard", panel, VNTheme.SurfaceDeep, VNTheme.RoundedPillSprite, false);
-            promptCard.rectTransform.sizeDelta = new Vector2(1080f, 64f);
-            choicePromptText = VNTheme.CreateText("PromptText", promptCard.transform, "", 25, VNTheme.AccentGoldSoft, TextAnchor.MiddleCenter, true, true);
+            // Prompt Pill in Ink Black + Dry Sage text
+            UnityEngine.UI.Image promptCard = VNTheme.CreatePanel("PromptCard", panel, VNTheme.InkBlack, VNTheme.OutlinedPillSprite, false);
+            promptCard.rectTransform.sizeDelta = new Vector2(1040f, 64f);
+            choicePromptText = VNTheme.CreateText("PromptText", promptCard.transform, "", 24, VNTheme.PetalFrost, TextAnchor.MiddleCenter, true, false);
             VNTheme.StretchFull(choicePromptText.rectTransform, 28f, 6f, 28f, 6f);
 
             choiceListContainer = VNTheme.CreateRect("ChoiceList", panel);
-            choiceListContainer.sizeDelta = new Vector2(1080f, 340f);
+            choiceListContainer.sizeDelta = new Vector2(1040f, 340f);
             UnityEngine.UI.VerticalLayoutGroup listVlg = choiceListContainer.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
             listVlg.spacing = 16f;
             listVlg.childAlignment = TextAnchor.UpperCenter;
@@ -365,25 +347,16 @@ namespace BojongsoangStory
 
             if (modalBlocking || dialogueGroup == null || dialogueGroup.alpha < 0.05f) return;
 
-            bool spaceOrEnter = IsConfirmKeyPressed();
-            bool rightClick = IsRightMousePressed();
-
-            if (rightClick)
+            if (IsRightMousePressed())
             {
                 ToggleHideUI();
                 return;
             }
 
-            if (spaceOrEnter)
+            if (IsConfirmKeyPressed())
             {
-                if (uiHiddenByPlayer)
-                {
-                    ToggleHideUI();
-                }
-                else if (!choiceOverlay.gameObject.activeSelf)
-                {
-                    HandleAdvanceInput();
-                }
+                if (uiHiddenByPlayer) ToggleHideUI();
+                else if (!choiceOverlay.gameObject.activeSelf) HandleAdvanceInput();
             }
         }
 
@@ -459,9 +432,9 @@ namespace BojongsoangStory
         private void RefreshModeLabels()
         {
             if (autoBtnLabel != null)
-                autoBtnLabel.color = autoMode ? VNTheme.AccentAmber : VNTheme.TextSecondary;
+                autoBtnLabel.color = autoMode ? VNTheme.Violet : VNTheme.PetalFrost;
             if (skipBtnLabel != null)
-                skipBtnLabel.color = skipMode ? VNTheme.AccentRose : VNTheme.TextSecondary;
+                skipBtnLabel.color = skipMode ? VNTheme.DrySage : VNTheme.PetalFrost;
         }
 
         private void PlayClick()
@@ -494,10 +467,8 @@ namespace BojongsoangStory
             activeChatContact = contact;
             phoneOpen = true;
 
-            Color c = VNAssetRegistry.GetCharacterColor(contact);
             string title = VNAssetRegistry.GetChatContactTitle(contact);
             phoneContactName.text = title;
-            phoneAvatarCircle.color = c;
             phoneAvatarLetter.text = string.IsNullOrEmpty(title) ? "?" : title.Substring(0, 1).ToUpperInvariant();
 
             if (phoneGroup != null && !uiHiddenByPlayer)
@@ -540,7 +511,7 @@ namespace BojongsoangStory
             bVlg.childForceExpandHeight = false;
 
             UnityEngine.UI.LayoutElement bubbleLe = bubble.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
-            bubbleLe.preferredWidth = 365f;
+            bubbleLe.preferredWidth = 360f;
 
             if (!isOutgoing)
             {
@@ -548,7 +519,7 @@ namespace BojongsoangStory
                 senderLabel.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
             }
 
-            UnityEngine.UI.Text msgTxt = VNTheme.CreateText("Message", bubble.transform, message, 20, VNTheme.TextPrimary, TextAnchor.UpperLeft, false, false);
+            UnityEngine.UI.Text msgTxt = VNTheme.CreateText("Message", bubble.transform, message, 20, VNTheme.InkBlack, TextAnchor.UpperLeft, false, false);
             msgTxt.lineSpacing = 1.15f;
             msgTxt.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
 
@@ -586,11 +557,10 @@ namespace BojongsoangStory
             string displayName = VNAssetRegistry.GetDisplayName(speaker, isChat);
             Color speakerColor = VNAssetRegistry.GetCharacterColor(speaker);
 
-            // Log entry for Backlog screen
             backlog.Add(new DialogueLogEntry
             {
                 speaker = string.IsNullOrEmpty(displayName) ? "Narasi" : displayName,
-                speakerColor = string.IsNullOrEmpty(displayName) ? VNTheme.TextMuted : speakerColor,
+                speakerColor = string.IsNullOrEmpty(displayName) ? VNTheme.TextMutedLight : speakerColor,
                 text = text,
                 isChat = isChat
             });
@@ -606,28 +576,28 @@ namespace BojongsoangStory
             nameplateBg.gameObject.SetActive(hasSpeaker);
             if (hasSpeaker)
             {
+                nameplateBg.color = speakerColor;
                 nameplateText.text = displayName;
-                nameplateText.color = speakerColor;
-                nameplateDot.color = speakerColor;
+                nameplateText.color = VNTheme.PetalFrost;
+                nameplateDot.color = VNTheme.Violet;
                 topAccentBar.color = speakerColor;
 
-                float width = Mathf.Clamp(displayName.Length * 16f + 100f, 220f, 480f);
+                float width = Mathf.Clamp(displayName.Length * 16f + 104f, 220f, 480f);
                 nameplateBg.rectTransform.sizeDelta = new Vector2(width, 56f);
             }
             else
             {
-                topAccentBar.color = VNTheme.AccentAmber;
+                topAccentBar.color = VNTheme.DrySage;
             }
 
             dialogueText.fontStyle = hasSpeaker ? FontStyle.Normal : FontStyle.Italic;
-            dialogueText.color = hasSpeaker ? VNTheme.TextPrimary : new Color(0.90f, 0.93f, 0.98f, 1f);
+            dialogueText.color = hasSpeaker ? VNTheme.InkBlack : new Color(0.14f, 0.20f, 0.22f, 1f);
             dialogueText.text = "";
             continueArrow.gameObject.SetActive(false);
 
             advanceRequested = false;
             isTyping = true;
 
-            // Typewriter reveal
             float cps = Mathf.Clamp(settings != null ? settings.charsPerSecond : 48f, 18f, 120f);
             if (skipMode)
             {
@@ -660,7 +630,6 @@ namespace BojongsoangStory
             isTyping = false;
             continueArrow.gameObject.SetActive(true);
 
-            // Wait for user advance (or auto/skip timers)
             if (skipMode)
             {
                 yield return new WaitForSecondsRealtime(0.11f);
@@ -710,40 +679,32 @@ namespace BojongsoangStory
                     choiceListContainer,
                     "",
                     26,
-                    opt.interactable ? VNTheme.SurfaceCard : VNTheme.SurfaceDisabled,
-                    opt.interactable ? VNTheme.SurfaceCardHover : VNTheme.SurfaceDisabled,
-                    VNTheme.TextPrimary,
+                    opt.interactable ? VNTheme.PetalFrost : VNTheme.SurfaceDisabled,
+                    opt.interactable ? VNTheme.PetalHover : VNTheme.SurfaceDisabled,
+                    VNTheme.InkBlack,
                     () =>
                     {
                         PlayClick();
                         picked = index;
                     },
-                    VNTheme.BorderedGlassSprite
+                    VNTheme.OutlinedPillSprite
                 );
                 btn.interactable = opt.interactable;
 
                 RectTransform btnRt = btn.GetComponent<RectTransform>();
-                btnRt.sizeDelta = new Vector2(1040f, string.IsNullOrEmpty(opt.detail) ? 76f : 96f);
-
-                // Left colored accent stripe
-                UnityEngine.UI.Image stripe = VNTheme.CreatePanel("Stripe", btnRt, opt.interactable ? opt.accentColor : VNTheme.TextDisabled, null, false);
-                stripe.rectTransform.anchorMin = new Vector2(0f, 0f);
-                stripe.rectTransform.anchorMax = new Vector2(0f, 1f);
-                stripe.rectTransform.pivot = new Vector2(0f, 0.5f);
-                stripe.rectTransform.anchoredPosition = new Vector2(0f, 0f);
-                stripe.rectTransform.sizeDelta = new Vector2(10f, -16f);
+                btnRt.sizeDelta = new Vector2(1000f, string.IsNullOrEmpty(opt.detail) ? 80f : 98f);
 
                 UnityEngine.UI.Text titleTxt = VNTheme.CreateText(
                     "Title",
                     btnRt,
                     opt.label,
                     26,
-                    opt.interactable ? VNTheme.TextPrimary : VNTheme.TextDisabled,
-                    string.IsNullOrEmpty(opt.detail) ? TextAnchor.MiddleLeft : TextAnchor.UpperLeft,
+                    opt.interactable ? VNTheme.IndigoBloom : VNTheme.TextDisabled,
+                    string.IsNullOrEmpty(opt.detail) ? TextAnchor.MiddleCenter : TextAnchor.UpperCenter,
                     true,
-                    true
+                    false
                 );
-                VNTheme.StretchFull(titleTxt.rectTransform, 32f, 10f, 24f, 14f);
+                VNTheme.StretchFull(titleTxt.rectTransform, 36f, 12f, 36f, 14f);
 
                 if (!string.IsNullOrEmpty(opt.detail))
                 {
@@ -752,12 +713,12 @@ namespace BojongsoangStory
                         btnRt,
                         opt.detail,
                         19,
-                        opt.interactable ? VNTheme.TextSecondary : VNTheme.TextDisabled,
-                        TextAnchor.LowerLeft,
+                        opt.interactable ? VNTheme.TextMutedLight : VNTheme.TextDisabled,
+                        TextAnchor.LowerCenter,
                         false,
                         false
                     );
-                    VNTheme.StretchFull(detailTxt.rectTransform, 32f, 12f, 24f, 10f);
+                    VNTheme.StretchFull(detailTxt.rectTransform, 36f, 14f, 36f, 10f);
                 }
             }
 

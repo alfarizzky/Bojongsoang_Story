@@ -40,6 +40,20 @@ init python:
         else:
             return "gui/icon hud/Love full.png"
 
+    def get_love_status_label(love_val):
+        if love_val >= 100:
+            return "Penuh Cinta (Bonus Melamar!)"
+        elif love_val >= 70:
+            return "Sangat Hangat"
+        elif love_val >= 50:
+            return "Cukup Dekat"
+        elif love_val >= 30:
+            return "Perlu Perhatian"
+        elif love_val > 0:
+            return "Mulai Renggang"
+        else:
+            return "Terputus"
+
 
 ## =============================================================================
 ## BACKGROUNDS (Normalized to 1920x1080)
@@ -151,8 +165,8 @@ image radit biasa = Transform("images/sprites/Radit.png", ysize=900, fit="contai
 image radit nyengir = Transform("images/sprites/Radit nyengir.png", ysize=900, fit="contain")
 image radit ketawa = Transform("images/sprites/Radit ketawa.png", ysize=900, fit="contain")
 
-# --- KUNTILANAK (Special Event Horror Day 4) ---
-image kuntilanak = Transform("images/sprites/kuntilanak.png", ysize=930, fit="contain")
+# --- KUNTILANAK (Updated Manga Ink Sprite — Special Event Horror Day 4) ---
+image kuntilanak = Transform("images/sprites/char_kuntilanak.png", ysize=950, fit="contain")
 
 
 ## =============================================================================
@@ -222,19 +236,19 @@ define flash_white = Fade(0.1, 0.05, 0.3, color="#ffffff")
 ## CHARACTERS
 ## =============================================================================
 
-define k = Character("Kevin", color="#60a5fa", what_color="#f8fafc")
-define k_chat = Character("Kevin (Chat)", color="#60a5fa", what_color="#e0f2fe")
-define a = Character("Alya", color="#fb7185", what_color="#fff1f2")
-define a_chat = Character("Alya (Chat)", color="#fb7185", what_color="#ffe4e6")
-define j = Character("Jonathan", color="#a78bfa", what_color="#f5f3ff")
-define j_chat = Character("Jonathan (Chat)", color="#a78bfa", what_color="#ede9fe")
-define r = Character("Radit", color="#34d399", what_color="#ecfdf5")
-define r_chat = Character("Radit (Chat)", color="#34d399", what_color="#d1fae5")
-define d = Character("Dosen Pembimbing", color="#fbbf24", what_color="#fefce8")
-define d_chat = Character("Dosen Pembimbing (Chat)", color="#fbbf24", what_color="#fef9c3")
-define h = Character("???", color="#ef4444", what_color="#fee2e2")
-define hp = Character("Notifikasi HP", color="#38bdf8", what_color="#e0f2fe")
-define cust = Character("Pelanggan", color="#cbd5e1", what_color="#f8fafc")
+define k = Character("Kevin", color="#642ca9", what_color="#001514")
+define k_chat = Character("Kevin (Chat)", color="#642ca9", what_color="#001514")
+define a = Character("Alya", color="#c72b72", what_color="#001514")
+define a_chat = Character("Alya (Chat)", color="#c72b72", what_color="#001514")
+define j = Character("Jonathan", color="#483d9e", what_color="#001514")
+define j_chat = Character("Jonathan (Chat)", color="#483d9e", what_color="#001514")
+define r = Character("Radit", color="#3d734d", what_color="#001514")
+define r_chat = Character("Radit (Chat)", color="#3d734d", what_color="#001514")
+define d = Character("Dosen Pembimbing", color="#8c5414", what_color="#001514")
+define d_chat = Character("Dosen Pembimbing (Chat)", color="#8c5414", what_color="#001514")
+define h = Character("???", color="#ae1424", what_color="#001514")
+define hp = Character("Notifikasi HP", color="#642ca9", what_color="#001514")
+define cust = Character("Pelanggan", color="#47595b", what_color="#001514")
 
 
 ## =============================================================================

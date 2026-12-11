@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Video;
 
 namespace BojongsoangStory
 {
@@ -12,21 +13,20 @@ namespace BojongsoangStory
         private GameState liveState;
         private VNDialogueUI dialogueUI;
 
-        // Top HUD
+        // Clean Single-Button Notebook HUD (Top-Right)
         private GameObject hudRoot;
-        private UnityEngine.UI.Image hudBadgeBg;
-        private UnityEngine.UI.Text hudDayText;
-        private UnityEngine.UI.Text hudSlotText;
-        private UnityEngine.UI.Image hudMoneyIcon;
-        private UnityEngine.UI.Text hudMoneyVal;
-        private UnityEngine.UI.Text hudMoneyHint;
-        private UnityEngine.UI.Text hudThesisVal;
-        private UnityEngine.UI.Image hudThesisFill;
-        private UnityEngine.UI.Image hudLoveIcon;
-        private UnityEngine.UI.Text hudLoveVal;
-        private UnityEngine.UI.Image hudLoveFill;
-        private float shownThesisFill = 0.1f;
-        private float shownLoveFill = 0.4f;
+        private UnityEngine.UI.Text hudMiniDayTag;
+
+        // Buku Catatan / Objective Modal (Live Status + Targets — Love Meter = Heart Icon Only!)
+        private GameObject notesModalRoot;
+        private UnityEngine.UI.Text notesDaySlotBadge;
+        private UnityEngine.UI.Text notesMoneyVal;
+        private UnityEngine.UI.Text notesMoneyTarget;
+        private UnityEngine.UI.Text notesThesisVal;
+        private UnityEngine.UI.Image notesThesisFill;
+        private UnityEngine.UI.Image notesLoveHeartIcon;
+        private UnityEngine.UI.Text notesLoveVal;
+        private UnityEngine.UI.Text notesLoveStatus;
 
         // Toast
         private CanvasGroup toastGroup;
@@ -35,16 +35,20 @@ namespace BojongsoangStory
         private UnityEngine.UI.Text toastText;
         private Coroutine toastRoutine;
 
-        // Day Banner
+        // Day Transition Calendar Card Banner
         private CanvasGroup bannerGroup;
         private UnityEngine.UI.Text bannerTitle;
         private UnityEngine.UI.Text bannerSub;
 
-        // Main Menu
+        // Main Menu (Custom Assets + Video Loop + Floating Silhouette)
         private GameObject mainMenuRoot;
-        private UnityEngine.UI.Image mainMenuBg;
+        private RectTransform menuCharaRect;
+        private VideoPlayer menuVideoPlayer;
+        private RenderTexture menuVideoTexture;
+        private UnityEngine.UI.RawImage menuVideoRaw;
+        private float menuFloatPhase;
 
-        // Activity Selector
+        // Activity Selector (Polaroid Location Cards)
         private GameObject activityRoot;
         private UnityEngine.UI.Text activityHeader;
         private RectTransform activityGrid;
@@ -58,13 +62,11 @@ namespace BojongsoangStory
         private UnityEngine.UI.Text endMoneySub;
         private UnityEngine.UI.Text endThesisVal;
         private UnityEngine.UI.Text endThesisSub;
+        private UnityEngine.UI.Image endLoveIcon;
         private UnityEngine.UI.Text endLoveVal;
         private UnityEngine.UI.Text endLoveSub;
 
-        // Modals
-        private GameObject targetModalRoot;
-        private UnityEngine.UI.Text targetLiveBody;
-
+        // Other Modals
         private GameObject backlogModalRoot;
         private RectTransform backlogContent;
         private UnityEngine.UI.ScrollRect backlogScroll;
@@ -75,10 +77,6 @@ namespace BojongsoangStory
         private bool isSaveMode;
 
         private GameObject settingsModalRoot;
-        private UnityEngine.UI.Slider bgmSlider;
-        private UnityEngine.UI.Slider sfxSlider;
-        private UnityEngine.UI.Slider speedSlider;
-        private UnityEngine.UI.Slider autoSlider;
         private UnityEngine.UI.Text bgmPctTxt;
         private UnityEngine.UI.Text sfxPctTxt;
         private UnityEngine.UI.Text speedValTxt;
@@ -87,7 +85,6 @@ namespace BojongsoangStory
 
         private GameObject aboutModalRoot;
 
-        // Callbacks to Bootstrap / StoryRunner
         public Action OnStartNewGame;
         public Action<GameState> OnLoadGameState;
         public Action OnReturnToMainMenu;
@@ -106,14 +103,14 @@ namespace BojongsoangStory
             liveState = state;
             dialogueUI = dialogue;
 
-            BuildStatusHud(parentCanvas);
+            BuildCleanNotebookHud(parentCanvas);
             BuildToast(parentCanvas);
             BuildActivitySelector(parentCanvas);
             BuildDayBanner(parentCanvas);
             BuildEndingSummary(parentCanvas);
             BuildMainMenu(parentCanvas);
 
-            BuildTargetModal(parentCanvas);
+            BuildNotesObjectiveModal(parentCanvas);
             BuildBacklogModal(parentCanvas);
             BuildSaveLoadModal(parentCanvas);
             BuildSettingsModal(parentCanvas);
@@ -131,20 +128,23 @@ namespace BojongsoangStory
 
         private void Update()
         {
-            if (liveState != null && hudRoot != null && hudRoot.activeSelf)
+            // Gentle floating animation on Main Menu character silhouette
+            if (mainMenuRoot != null && mainMenuRoot.activeSelf && menuCharaRect != null)
             {
-                float dt = Time.unscaledDeltaTime * 7f;
-                shownThesisFill = Mathf.Lerp(shownThesisFill, Mathf.Clamp01(liveState.thesis / 100f), dt);
-                shownLoveFill = Mathf.Lerp(shownLoveFill, Mathf.Clamp01(liveState.love / 100f), dt);
+                menuFloatPhase += Time.unscaledDeltaTime * 1.45f;
+                float yOff = Mathf.Sin(menuFloatPhase) * 16f;
+                float rot = Mathf.Sin(menuFloatPhase * 0.65f) * 2.2f;
+                menuCharaRect.anchoredPosition = new Vector2(440f, -10f + yOff);
+                menuCharaRect.localRotation = Quaternion.Euler(0f, 0f, rot);
+            }
+        }
 
-                if (hudThesisFill != null)
-                {
-                    hudThesisFill.rectTransform.anchorMax = new Vector2(shownThesisFill, 1f);
-                }
-                if (hudLoveFill != null)
-                {
-                    hudLoveFill.rectTransform.anchorMax = new Vector2(shownLoveFill, 1f);
-                }
+        private void OnDestroy()
+        {
+            if (menuVideoTexture != null)
+            {
+                menuVideoTexture.Release();
+                Destroy(menuVideoTexture);
             }
         }
 
@@ -156,7 +156,7 @@ namespace BojongsoangStory
         private void UpdateModalBlock()
         {
             bool anyModal =
-                (targetModalRoot != null && targetModalRoot.activeSelf) ||
+                (notesModalRoot != null && notesModalRoot.activeSelf) ||
                 (backlogModalRoot != null && backlogModalRoot.activeSelf) ||
                 (saveLoadModalRoot != null && saveLoadModalRoot.activeSelf) ||
                 (settingsModalRoot != null && settingsModalRoot.activeSelf) ||
@@ -169,7 +169,7 @@ namespace BojongsoangStory
         }
 
         // =====================================================================
-        // 1. MAIN MENU (Full-bleed art + glass right panel)
+        // 1. MAIN MENU (Custom Assets: Video Loop + Title + Silhouette + 4 Pill Buttons)
         // =====================================================================
 
         private void BuildMainMenu(Transform parent)
@@ -178,61 +178,120 @@ namespace BojongsoangStory
             VNTheme.StretchFull(root);
             mainMenuRoot = root.gameObject;
 
-            mainMenuBg = VNTheme.CreatePanel("MenuBackdrop", root, Color.white, null, true);
-            VNTheme.StretchFull(mainMenuBg.rectTransform);
-            mainMenuBg.preserveAspect = false;
+            // Static backdrop underlay (instant frame 0 before video starts)
+            UnityEngine.UI.Image fallbackBg = VNTheme.CreatePanel("MenuFallbackBG", root, Color.white, null, true);
+            VNTheme.StretchFull(fallbackBg.rectTransform);
             Sprite menuSpr = VNAssetRegistry.LoadBackground("main_menu");
             if (menuSpr != null)
             {
-                mainMenuBg.sprite = menuSpr;
-                UnityEngine.UI.AspectRatioFitter arf = mainMenuBg.gameObject.AddComponent<UnityEngine.UI.AspectRatioFitter>();
+                fallbackBg.sprite = menuSpr;
+                UnityEngine.UI.AspectRatioFitter arf = fallbackBg.gameObject.AddComponent<UnityEngine.UI.AspectRatioFitter>();
                 arf.aspectMode = UnityEngine.UI.AspectRatioFitter.AspectMode.EnvelopeParent;
                 arf.aspectRatio = menuSpr.rect.width / Mathf.Max(1f, menuSpr.rect.height);
             }
 
-            // Subtle dark ambient vignette
-            UnityEngine.UI.Image vig = VNTheme.CreatePanel("MenuVignette", root, new Color(1f, 1f, 1f, 0.55f), VNTheme.VignetteSprite, false);
-            vig.type = UnityEngine.UI.Image.Type.Simple;
-            VNTheme.StretchFull(vig.rectTransform);
+            // Looping Video Background (Resources/Video/animasi_main_menu.mp4)
+            VideoClip menuClip = Resources.Load<VideoClip>("Video/animasi_main_menu");
+            if (menuClip != null)
+            {
+                RectTransform vidRt = VNTheme.CreateRect("MenuVideoLayer", root);
+                VNTheme.StretchFull(vidRt);
+                menuVideoRaw = vidRt.gameObject.AddComponent<UnityEngine.UI.RawImage>();
+                menuVideoRaw.raycastTarget = false;
+                menuVideoRaw.color = new Color(1f, 1f, 1f, 0f);
 
-            // Asymmetric frosted glass right sidebar
-            UnityEngine.UI.Image panel = VNTheme.CreatePanel("MenuSidebar", root, new Color(0.035f, 0.055f, 0.12f, 0.88f), null, true);
-            panel.rectTransform.anchorMin = new Vector2(1f, 0f);
-            panel.rectTransform.anchorMax = new Vector2(1f, 1f);
-            panel.rectTransform.pivot = new Vector2(1f, 0.5f);
-            panel.rectTransform.anchoredPosition = Vector2.zero;
-            panel.rectTransform.sizeDelta = new Vector2(680f, 0f);
+                menuVideoTexture = new RenderTexture(1920, 1080, 0, RenderTextureFormat.ARGB32);
+                menuVideoRaw.texture = menuVideoTexture;
 
-            // Left gold hairline border on sidebar
-            UnityEngine.UI.Image border = VNTheme.CreatePanel("SidebarAccent", panel.transform, VNTheme.BorderGlow, null, false);
-            border.rectTransform.anchorMin = new Vector2(0f, 0f);
-            border.rectTransform.anchorMax = new Vector2(0f, 1f);
-            border.rectTransform.sizeDelta = new Vector2(3f, 0f);
+                menuVideoPlayer = vidRt.gameObject.AddComponent<VideoPlayer>();
+                menuVideoPlayer.playOnAwake = false;
+                menuVideoPlayer.isLooping = true;
+                menuVideoPlayer.clip = menuClip;
+                menuVideoPlayer.renderMode = VideoRenderMode.RenderTexture;
+                menuVideoPlayer.targetTexture = menuVideoTexture;
+                menuVideoPlayer.audioOutputMode = VideoAudioOutputMode.None;
+                menuVideoPlayer.aspectRatio = VideoAspectRatio.FitOutside;
+                menuVideoPlayer.prepareCompleted += vp =>
+                {
+                    if (menuVideoRaw != null) menuVideoRaw.color = Color.white;
+                    vp.Play();
+                };
+            }
 
-            RectTransform col = VNTheme.CreateRect("MenuColumn", panel.transform);
-            VNTheme.StretchFull(col, 64f, 64f, 64f, 64f);
+            // Soft Ink Black atmospheric gradient (no heavy boxy sidebar!)
+            UnityEngine.UI.Image softTint = VNTheme.CreatePanel("MenuSoftScrim", root, new Color(0.0f, 0.082f, 0.078f, 0.36f), null, false);
+            VNTheme.StretchFull(softTint.rectTransform);
 
-            UnityEngine.UI.VerticalLayoutGroup vlg = col.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
-            vlg.spacing = 14f;
-            vlg.childAlignment = TextAnchor.MiddleLeft;
-            vlg.childControlWidth = true;
-            vlg.childControlHeight = false;
-            vlg.childForceExpandWidth = true;
-            vlg.childForceExpandHeight = false;
+            // Floating Character Silhouette on right (Asset_chara_for_Interface.png)
+            Sprite charaSpr = VNAssetRegistry.LoadMainMenuAsset("chara");
+            if (charaSpr != null)
+            {
+                RectTransform charaRt = VNTheme.CreateRect("MenuSilhouette", root);
+                charaRt.anchorMin = new Vector2(0.5f, 0.5f);
+                charaRt.anchorMax = new Vector2(0.5f, 0.5f);
+                charaRt.pivot = new Vector2(0.5f, 0.5f);
+                charaRt.anchoredPosition = new Vector2(440f, -10f);
+                charaRt.sizeDelta = new Vector2(760f, 900f);
 
-            CreateTitleText(col, "MBC LABORATORY WORKSHOP 2026 • GAME TECH", 18, VNTheme.AccentAmber, true, 30f);
-            CreateTitleText(col, "BOJONGSOANG", 66, VNTheme.TextPrimary, true, 78f);
-            CreateTitleText(col, "STORY", 56, VNTheme.AccentGoldSoft, true, 68f);
+                UnityEngine.UI.Image charaImg = charaRt.gameObject.AddComponent<UnityEngine.UI.Image>();
+                charaImg.sprite = charaSpr;
+                charaImg.preserveAspect = true;
+                charaImg.raycastTarget = false;
+                menuCharaRect = charaRt;
+            }
 
-            UnityEngine.UI.Image divider = VNTheme.CreatePanel("TitleRule", col, VNTheme.AccentAmber, null, false);
-            divider.rectTransform.sizeDelta = new Vector2(180f, 4f);
-            UnityEngine.UI.LayoutElement divLe = divider.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
-            divLe.preferredHeight = 4f;
+            // Left Composition Column (Open & Clean over animated BG)
+            RectTransform leftCol = VNTheme.CreateRect("MenuLeftColumn", root);
+            leftCol.anchorMin = new Vector2(0f, 0.5f);
+            leftCol.anchorMax = new Vector2(0f, 0.5f);
+            leftCol.pivot = new Vector2(0f, 0.5f);
+            leftCol.anchoredPosition = new Vector2(96f, 10f);
+            leftCol.sizeDelta = new Vector2(780f, 880f);
 
-            CreateTitleText(col, "7 Hari  •  Skripsi  •  Kerja Paruh Waktu  •  Cinta", 22, VNTheme.TextSecondary, false, 36f);
-            AddSpacer(col, 24f);
+            UnityEngine.UI.VerticalLayoutGroup vl = leftCol.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
+            vl.spacing = 16f;
+            vl.childAlignment = TextAnchor.MiddleLeft;
+            vl.childControlWidth = false;
+            vl.childControlHeight = false;
+            vl.childForceExpandWidth = false;
+            vl.childForceExpandHeight = false;
 
-            AddMenuButton(col, "Mulai Permainan", VNTheme.AccentAmberDeep, VNTheme.AccentAmber, Color.white, 70f, () =>
+            // Brand Subtitle Pill
+            UnityEngine.UI.Image brandPill = VNTheme.CreatePanel("BrandPill", leftCol, VNTheme.InkSoft, VNTheme.RoundedPillSprite, false);
+            brandPill.rectTransform.sizeDelta = new Vector2(460f, 38f);
+            UnityEngine.UI.Text brandTxt = VNTheme.CreateText("Txt", brandPill.transform, "MBC LABORATORY WORKSHOP 2026 • GAME TECH", 15, VNTheme.DrySage, TextAnchor.MiddleCenter, true, false);
+            VNTheme.StretchFull(brandTxt.rectTransform, 14f, 4f, 14f, 4f);
+
+            // Hand-Brushed Game Title Logo (Title Game.png)
+            Sprite titleSpr = VNAssetRegistry.LoadMainMenuAsset("title");
+            if (titleSpr != null)
+            {
+                RectTransform titleRt = VNTheme.CreateRect("TitleLogo", leftCol);
+                titleRt.sizeDelta = new Vector2(760f, 168f);
+                UnityEngine.UI.Image titleImg = titleRt.gameObject.AddComponent<UnityEngine.UI.Image>();
+                titleImg.sprite = titleSpr;
+                titleImg.preserveAspect = true;
+                titleImg.raycastTarget = false;
+                VNTheme.AddHardShadow(titleRt.gameObject, 4f, -5f);
+            }
+            else
+            {
+                UnityEngine.UI.Text fallbackTitle = VNTheme.CreateText("FallbackTitle", leftCol, "Bojongsoang Story", 68, VNTheme.DrySage, TextAnchor.MiddleLeft, true, true);
+                fallbackTitle.rectTransform.sizeDelta = new Vector2(760f, 92f);
+            }
+
+            // Cozy Tagline Pill
+            UnityEngine.UI.Image tagPill = VNTheme.CreatePanel("TaglinePill", leftCol, VNTheme.IndigoBloom, VNTheme.OutlinedPillSprite, false);
+            tagPill.rectTransform.sizeDelta = new Vector2(480f, 42f);
+            UnityEngine.UI.Text tagTxt = VNTheme.CreateText("Txt", tagPill.transform, "7 Hari  •  Skripsi  •  Kerja  •  Cinta", 19, VNTheme.PetalFrost, TextAnchor.MiddleCenter, true, false);
+            VNTheme.StretchFull(tagTxt.rectTransform, 16f, 4f, 16f, 4f);
+
+            AddSpacer(leftCol, 14f);
+
+            // Custom Cropped Main Menu Buttons (Play, Load Game, Options, Quit)
+            Vector2 btnSize = new Vector2(360f, 114f);
+
+            AddCustomMenuButton(leftCol, "PlayBtn", "btn_play", "PLAY", btnSize, () =>
             {
                 PlayClick();
                 inGameplay = true;
@@ -240,25 +299,19 @@ namespace BojongsoangStory
                 OnStartNewGame?.Invoke();
             });
 
-            AddMenuButton(col, "Muat Permainan (Load)", VNTheme.SurfaceCard, VNTheme.SurfaceCardHover, VNTheme.TextPrimary, 60f, () =>
+            AddCustomMenuButton(leftCol, "LoadBtn", "btn_load", "LOAD GAME", btnSize, () =>
             {
                 PlayClick();
                 OpenSaveLoadModal(false);
             });
 
-            AddMenuButton(col, "Pengaturan (Settings)", VNTheme.SurfaceCard, VNTheme.SurfaceCardHover, VNTheme.TextPrimary, 60f, () =>
+            AddCustomMenuButton(leftCol, "OptionsBtn", "btn_options", "OPTIONS", btnSize, () =>
             {
                 PlayClick();
                 OpenSettingsModal();
             });
 
-            AddMenuButton(col, "Tentang Game (About)", VNTheme.SurfaceCard, VNTheme.SurfaceCardHover, VNTheme.TextPrimary, 60f, () =>
-            {
-                PlayClick();
-                OpenAboutModal();
-            });
-
-            AddMenuButton(col, "Keluar", new Color(0.16f, 0.09f, 0.14f, 0.9f), new Color(0.45f, 0.14f, 0.18f, 0.96f), VNTheme.TextPrimary, 60f, () =>
+            AddCustomMenuButton(leftCol, "QuitBtn", "btn_quit", "QUIT", btnSize, () =>
             {
                 PlayClick();
 #if UNITY_EDITOR
@@ -268,56 +321,66 @@ namespace BojongsoangStory
 #endif
             });
 
-            AddSpacer(col, 22f);
-            CreateTitleText(col, $"v{GameConfig.Version}  •  2D Visual Novel  •  Unity Edition", 18, VNTheme.TextMuted, false, 28f);
+            AddSpacer(leftCol, 6f);
+
+            // Compact About & Version row
+            RectTransform footRow = VNTheme.CreateRect("FooterRow", leftCol);
+            footRow.sizeDelta = new Vector2(460f, 42f);
+            UnityEngine.UI.HorizontalLayoutGroup fh = footRow.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+            fh.spacing = 16f;
+            fh.childAlignment = TextAnchor.MiddleLeft;
+            fh.childControlWidth = false;
+            fh.childControlHeight = true;
+
+            UnityEngine.UI.Button aboutBtn = VNTheme.CreateStyledButton(
+                "AboutBtn", footRow, "Tentang Game", 17, VNTheme.InkSoft, VNTheme.IndigoBloom, VNTheme.PetalFrost,
+                () => { PlayClick(); OpenAboutModal(); },
+                VNTheme.RoundedPillSprite, TextAnchor.MiddleCenter, true, false
+            );
+            aboutBtn.GetComponent<RectTransform>().sizeDelta = new Vector2(180f, 38f);
+
+            UnityEngine.UI.Text verTxt = VNTheme.CreateText("Ver", footRow, $"v{GameConfig.Version} • Unity Edition", 16, VNTheme.PetalFrost, TextAnchor.MiddleLeft, false, true);
+            verTxt.rectTransform.sizeDelta = new Vector2(220f, 38f);
         }
 
-        private void CreateTitleText(Transform parent, string text, int size, Color color, bool bold, float height)
+        private void AddCustomMenuButton(Transform parent, string name, string assetKey, string fallbackLabel, Vector2 size, Action onClick)
         {
-            UnityEngine.UI.Text t = VNTheme.CreateText("Txt", parent, text, size, color, TextAnchor.MiddleLeft, bold, true);
-            t.rectTransform.sizeDelta = new Vector2(0f, height);
-            UnityEngine.UI.LayoutElement le = t.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
-            le.preferredHeight = height;
+            Sprite spr = VNAssetRegistry.LoadMainMenuAsset(assetKey);
+            if (spr != null)
+            {
+                VNTheme.CreateImageSpriteButton(name, parent, spr, size, onClick);
+            }
+            else
+            {
+                UnityEngine.UI.Button b = VNTheme.CreateStyledButton(name, parent, fallbackLabel, 28, VNTheme.PetalFrost, VNTheme.PetalHover, VNTheme.IndigoBloom, onClick, VNTheme.OutlinedPillSprite);
+                b.GetComponent<RectTransform>().sizeDelta = new Vector2(size.x, 76f);
+            }
         }
 
         private void AddSpacer(Transform parent, float h)
         {
             RectTransform sp = VNTheme.CreateRect("Spacer", parent);
-            sp.sizeDelta = new Vector2(0f, h);
+            sp.sizeDelta = new Vector2(10f, h);
             UnityEngine.UI.LayoutElement le = sp.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
             le.preferredHeight = h;
-        }
-
-        private void AddMenuButton(Transform parent, string label, Color bg, Color hover, Color txtColor, float height, Action onClick)
-        {
-            UnityEngine.UI.Button btn = VNTheme.CreateStyledButton(
-                "MenuBtn_" + label,
-                parent,
-                label,
-                26,
-                bg,
-                hover,
-                txtColor,
-                onClick,
-                VNTheme.RoundedCardSprite,
-                TextAnchor.MiddleLeft,
-                true
-            );
-            RectTransform rt = btn.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(0f, height);
-            UnityEngine.UI.LayoutElement le = btn.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
-            le.preferredHeight = height;
         }
 
         public void ShowMainMenu(bool show)
         {
             if (mainMenuRoot != null) mainMenuRoot.SetActive(show);
+            if (menuVideoPlayer != null)
+            {
+                if (show) menuVideoPlayer.Prepare();
+                else menuVideoPlayer.Stop();
+            }
+
             if (show)
             {
                 inGameplay = false;
                 SetHudVisible(false);
                 if (endingRoot != null) endingRoot.SetActive(false);
                 if (activityRoot != null) activityRoot.SetActive(false);
+                if (notesModalRoot != null) notesModalRoot.SetActive(false);
                 if (dialogueUI != null)
                 {
                     dialogueUI.SetDialogueVisible(false);
@@ -329,133 +392,56 @@ namespace BojongsoangStory
         }
 
         // =====================================================================
-        // 2. TOP STATUS HUD (Floating Frosted Glass Bar)
+        // 2. ULTRA-CLEAN HUD: SINGLE FLOATING NOTEBOOK BUTTON (TOP-RIGHT)
         // =====================================================================
 
-        private void BuildStatusHud(Transform parent)
+        private void BuildCleanNotebookHud(Transform parent)
         {
-            UnityEngine.UI.Image bar = VNTheme.CreatePanel("StatusHUD", parent, VNTheme.SurfaceGlass, VNTheme.BorderedGlassSprite, true);
-            hudRoot = bar.gameObject;
-            bar.rectTransform.anchorMin = new Vector2(0.5f, 1f);
-            bar.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-            bar.rectTransform.pivot = new Vector2(0.5f, 1f);
-            bar.rectTransform.anchoredPosition = new Vector2(0f, -20f);
-            bar.rectTransform.sizeDelta = new Vector2(1840f, 94f);
+            RectTransform hudContainer = VNTheme.CreateRect("CleanNotebookHUD", parent);
+            hudContainer.anchorMin = new Vector2(1f, 1f);
+            hudContainer.anchorMax = new Vector2(1f, 1f);
+            hudContainer.pivot = new Vector2(1f, 1f);
+            hudContainer.anchoredPosition = new Vector2(-32f, -26f);
+            hudContainer.sizeDelta = new Vector2(104f, 124f);
+            hudRoot = hudContainer.gameObject;
 
-            UnityEngine.UI.Shadow sh = bar.gameObject.AddComponent<UnityEngine.UI.Shadow>();
-            sh.effectColor = new Color(0f, 0f, 0f, 0.42f);
-            sh.effectDistance = new Vector2(0f, -4f);
-
-            UnityEngine.UI.HorizontalLayoutGroup hlg = bar.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
-            hlg.padding = new RectOffset(22, 22, 12, 12);
-            hlg.spacing = 28f;
-            hlg.childAlignment = TextAnchor.MiddleLeft;
-            hlg.childControlWidth = false;
-            hlg.childControlHeight = true;
-            hlg.childForceExpandWidth = false;
-            hlg.childForceExpandHeight = true;
-
-            // Day & Time-Slot Pill Badge
-            hudBadgeBg = VNTheme.CreatePanel("DayBadge", bar.transform, VNTheme.AccentAmberDeep, VNTheme.RoundedCardSprite, false);
-            hudBadgeBg.rectTransform.sizeDelta = new Vector2(265f, 70f);
-            hudDayText = VNTheme.CreateText("DayTxt", hudBadgeBg.transform, "DAY 1 / 7", 22, Color.white, TextAnchor.UpperLeft, true, true);
-            VNTheme.StretchFull(hudDayText.rectTransform, 18f, 34f, 12f, 8f);
-            hudSlotText = VNTheme.CreateText("SlotTxt", hudBadgeBg.transform, "Slot 1 • Pagi–Siang", 16, new Color(1f, 0.95f, 0.80f, 1f), TextAnchor.LowerLeft, false, false);
-            VNTheme.StretchFull(hudSlotText.rectTransform, 18f, 8f, 12f, 34f);
-
-            // Money Block (dengan icon_uang.png dari gui/icon hud/)
-            RectTransform moneyBox = VNTheme.CreateRect("MoneyBlock", bar.transform);
-            moneyBox.sizeDelta = new Vector2(360f, 70f);
-            hudMoneyIcon = VNTheme.CreatePanel("MoneyIcon", moneyBox, Color.white, null, false);
-            hudMoneyIcon.preserveAspect = true;
-            hudMoneyIcon.rectTransform.anchorMin = new Vector2(0f, 0.5f);
-            hudMoneyIcon.rectTransform.anchorMax = new Vector2(0f, 0.5f);
-            hudMoneyIcon.rectTransform.pivot = new Vector2(0f, 0.5f);
-            hudMoneyIcon.rectTransform.anchoredPosition = new Vector2(0f, 0f);
-            hudMoneyIcon.rectTransform.sizeDelta = new Vector2(72f, 34f);
-            Sprite moneySpr = VNAssetRegistry.LoadHudIcon("uang");
-            if (moneySpr != null) hudMoneyIcon.sprite = moneySpr;
-
-            UnityEngine.UI.Text mCap = VNTheme.CreateText("Cap", moneyBox, "UANG", 15, VNTheme.TextMuted, TextAnchor.UpperLeft, true, false);
-            VNTheme.StretchFull(mCap.rectTransform, 84f, 44f, 180f, 2f);
-            hudMoneyHint = VNTheme.CreateText("Hint", moneyBox, "Target: Rp400k", 15, VNTheme.TextMuted, TextAnchor.UpperRight, true, false);
-            VNTheme.StretchFull(hudMoneyHint.rectTransform, 145f, 44f, 0f, 2f);
-            hudMoneyVal = VNTheme.CreateText("Val", moneyBox, "Rp200.000", 29, VNTheme.AccentAmber, TextAnchor.LowerLeft, true, true);
-            VNTheme.StretchFull(hudMoneyVal.rectTransform, 84f, 2f, 0f, 24f);
-
-            // Thesis Progress Block + Smooth Bar
-            CreateHudBarBlock(bar.transform, "PROGRES SKRIPSI", 355f, VNTheme.AccentSky, out hudThesisVal, out hudThesisFill);
-
-            // Love Meter Block (dengan 6 state ikon hati terbaru dari gui/icon hud/)
-            RectTransform loveGroup = VNTheme.CreateRect("LoveGroup", bar.transform);
-            loveGroup.sizeDelta = new Vector2(410f, 70f);
-
-            hudLoveIcon = VNTheme.CreatePanel("LoveHeartIcon", loveGroup, Color.white, null, false);
-            hudLoveIcon.preserveAspect = true;
-            hudLoveIcon.rectTransform.anchorMin = new Vector2(0f, 0.5f);
-            hudLoveIcon.rectTransform.anchorMax = new Vector2(0f, 0.5f);
-            hudLoveIcon.rectTransform.pivot = new Vector2(0f, 0.5f);
-            hudLoveIcon.rectTransform.anchoredPosition = new Vector2(0f, 0f);
-            hudLoveIcon.rectTransform.sizeDelta = new Vector2(64f, 64f);
-            Sprite initHeart = VNAssetRegistry.GetLoveHudIcon(GameConfig.StartLove);
-            if (initHeart != null) hudLoveIcon.sprite = initHeart;
-
-            RectTransform loveRight = VNTheme.CreateRect("LoveBarArea", loveGroup);
-            VNTheme.StretchFull(loveRight, 76f, 0f, 0f, 0f);
-            UnityEngine.UI.Text lCap = VNTheme.CreateText("Cap", loveRight, "LOVE METER ALYA", 15, VNTheme.TextMuted, TextAnchor.UpperLeft, true, false);
-            VNTheme.StretchFull(lCap.rectTransform, 0f, 42f, 80f, 4f);
-            hudLoveVal = VNTheme.CreateText("Val", loveRight, "40%", 21, VNTheme.AccentRose, TextAnchor.UpperRight, true, true);
-            VNTheme.StretchFull(hudLoveVal.rectTransform, 140f, 40f, 0f, 2f);
-            UnityEngine.UI.Image lTrack = VNTheme.CreatePanel("Track", loveRight, new Color(0.16f, 0.22f, 0.34f, 0.95f), VNTheme.RoundedPillSprite, false);
-            lTrack.rectTransform.anchorMin = new Vector2(0f, 0f);
-            lTrack.rectTransform.anchorMax = new Vector2(1f, 0f);
-            lTrack.rectTransform.pivot = new Vector2(0.5f, 0f);
-            lTrack.rectTransform.anchoredPosition = new Vector2(0f, 10f);
-            lTrack.rectTransform.sizeDelta = new Vector2(0f, 18f);
-            hudLoveFill = VNTheme.CreatePanel("Fill", lTrack.transform, VNTheme.AccentRose, VNTheme.RoundedPillSprite, false);
-            hudLoveFill.rectTransform.anchorMin = new Vector2(0f, 0f);
-            hudLoveFill.rectTransform.anchorMax = new Vector2(0.4f, 1f);
-            hudLoveFill.rectTransform.offsetMin = Vector2.zero;
-            hudLoveFill.rectTransform.offsetMax = Vector2.zero;
-
-            // Target & Info Button
-            UnityEngine.UI.Button infoBtn = VNTheme.CreateStyledButton(
-                "TargetInfoBtn",
-                bar.transform,
-                "Target & Info",
+            // Main tactile square-rounded Notebook Icon Button
+            UnityEngine.UI.Button noteBtn = VNTheme.CreateStyledButton(
+                "NotebookHudButton",
+                hudContainer,
+                "",
                 20,
-                VNTheme.SurfaceCard,
-                VNTheme.SurfaceCardHover,
-                VNTheme.TextPrimary,
-                () => { PlayClick(); OpenTargetModal(); },
-                VNTheme.RoundedPillSprite
+                VNTheme.PetalFrost,
+                VNTheme.PetalHover,
+                VNTheme.InkBlack,
+                () => { PlayClick(); OpenNotesModal(); },
+                VNTheme.OutlinedCardSprite,
+                TextAnchor.MiddleCenter,
+                true,
+                true
             );
-            infoBtn.GetComponent<RectTransform>().sizeDelta = new Vector2(210f, 54f);
-        }
+            RectTransform btnRt = noteBtn.GetComponent<RectTransform>();
+            btnRt.anchorMin = new Vector2(0.5f, 1f);
+            btnRt.anchorMax = new Vector2(0.5f, 1f);
+            btnRt.pivot = new Vector2(0.5f, 1f);
+            btnRt.anchoredPosition = Vector2.zero;
+            btnRt.sizeDelta = new Vector2(88f, 88f);
 
-        private void CreateHudBarBlock(Transform parent, string caption, float width, Color fillColor, out UnityEngine.UI.Text valTxt, out UnityEngine.UI.Image fillImg)
-        {
-            RectTransform block = VNTheme.CreateRect("Bar_" + caption, parent);
-            block.sizeDelta = new Vector2(width, 70f);
+            UnityEngine.UI.Image iconImg = VNTheme.CreatePanel("PaperIcon", btnRt, Color.white, null, false);
+            iconImg.sprite = VNTheme.NotebookIconSprite;
+            iconImg.preserveAspect = true;
+            VNTheme.StretchFull(iconImg.rectTransform, 11f, 11f, 11f, 11f);
 
-            UnityEngine.UI.Text cap = VNTheme.CreateText("Cap", block, caption, 15, VNTheme.TextMuted, TextAnchor.UpperLeft, true, false);
-            VNTheme.StretchFull(cap.rectTransform, 0f, 42f, 90f, 4f);
+            // Tiny compact DAY tag pill tucked cleanly beneath the notebook icon
+            UnityEngine.UI.Image dayTag = VNTheme.CreatePanel("MiniDayTag", hudContainer, VNTheme.IndigoBloom, VNTheme.OutlinedPillSprite, false);
+            dayTag.rectTransform.anchorMin = new Vector2(0.5f, 0f);
+            dayTag.rectTransform.anchorMax = new Vector2(0.5f, 0f);
+            dayTag.rectTransform.pivot = new Vector2(0.5f, 0f);
+            dayTag.rectTransform.anchoredPosition = new Vector2(0f, 0f);
+            dayTag.rectTransform.sizeDelta = new Vector2(96f, 30f);
 
-            valTxt = VNTheme.CreateText("Val", block, "0%", 21, fillColor, TextAnchor.UpperRight, true, true);
-            VNTheme.StretchFull(valTxt.rectTransform, 140f, 40f, 0f, 2f);
-
-            UnityEngine.UI.Image track = VNTheme.CreatePanel("Track", block, new Color(0.16f, 0.22f, 0.34f, 0.95f), VNTheme.RoundedPillSprite, false);
-            track.rectTransform.anchorMin = new Vector2(0f, 0f);
-            track.rectTransform.anchorMax = new Vector2(1f, 0f);
-            track.rectTransform.pivot = new Vector2(0.5f, 0f);
-            track.rectTransform.anchoredPosition = new Vector2(0f, 10f);
-            track.rectTransform.sizeDelta = new Vector2(0f, 18f);
-
-            fillImg = VNTheme.CreatePanel("Fill", track.transform, fillColor, VNTheme.RoundedPillSprite, false);
-            fillImg.rectTransform.anchorMin = new Vector2(0f, 0f);
-            fillImg.rectTransform.anchorMax = new Vector2(0.1f, 1f);
-            fillImg.rectTransform.offsetMin = Vector2.zero;
-            fillImg.rectTransform.offsetMax = Vector2.zero;
+            hudMiniDayTag = VNTheme.CreateText("Txt", dayTag.transform, "DAY 1", 15, VNTheme.PetalFrost, TextAnchor.MiddleCenter, true, false);
+            VNTheme.StretchFull(hudMiniDayTag.rectTransform, 6f, 2f, 6f, 2f);
         }
 
         public void SetHudVisible(bool visible)
@@ -466,60 +452,189 @@ namespace BojongsoangStory
 
         public void RefreshHudImmediate()
         {
-            if (liveState == null || hudDayText == null) return;
-
-            hudDayText.text = $"DAY {liveState.day} / 7";
-            hudSlotText.text = GameState.GetSlotName(liveState.currentSlot);
-            hudBadgeBg.color = liveState.currentSlot == 1 ? VNTheme.AccentAmberDeep : new Color(0.31f, 0.27f, 0.65f, 1f);
-
-            bool moneyOk = liveState.money >= GameConfig.TargetMoney;
-            hudMoneyVal.text = GameState.FormatRupiah(liveState.money);
-            hudMoneyVal.color = moneyOk ? VNTheme.AccentEmerald : VNTheme.AccentGoldSoft;
-            hudMoneyHint.text = moneyOk ? "✓ Target Tercapai!" : "Target: Rp400.000";
-            hudMoneyHint.color = moneyOk ? VNTheme.AccentEmerald : VNTheme.TextMuted;
-
-            bool thesisOk = liveState.thesis >= GameConfig.TargetThesis;
-            hudThesisVal.text = $"{liveState.thesis}%";
-            hudThesisVal.color = thesisOk ? VNTheme.AccentEmerald : VNTheme.AccentSky;
-            hudThesisFill.color = thesisOk ? VNTheme.AccentEmerald : VNTheme.AccentSky;
-
-            hudLoveVal.text = $"{liveState.love}%";
-            hudLoveVal.color = liveState.love >= GameConfig.TargetLoveGood ? VNTheme.AccentRose : VNTheme.AccentDanger;
-            hudLoveFill.color = liveState.love >= GameConfig.TargetLoveProposal ? VNTheme.AccentRoseDeep : VNTheme.AccentRose;
-            if (hudLoveIcon != null)
-            {
-                Sprite heartSpr = VNAssetRegistry.GetLoveHudIcon(liveState.love);
-                if (heartSpr != null) hudLoveIcon.sprite = heartSpr;
-            }
+            if (liveState == null) return;
+            if (hudMiniDayTag != null) hudMiniDayTag.text = $"DAY {liveState.day}";
+            if (notesModalRoot != null && notesModalRoot.activeSelf) RefreshNotesModalContents();
         }
 
         // =====================================================================
-        // 3. TOAST NOTIFICATION
+        // 3. BUKU CATATAN KEVIN (STATUS, LOVE HEART ICON ONLY, & OBJEKTIF)
+        // =====================================================================
+
+        private void BuildNotesObjectiveModal(Transform parent)
+        {
+            RectTransform body = CreateModalShell(parent, "NotesObjectiveModal", "BUKU CATATAN — STATUS & OBJEKTIF", 1040f, 700f, out notesModalRoot, () =>
+            {
+                notesModalRoot.SetActive(false);
+                UpdateModalBlock();
+            });
+
+            UnityEngine.UI.VerticalLayoutGroup vl = body.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
+            vl.spacing = 18f;
+            vl.childControlWidth = true;
+            vl.childControlHeight = false;
+            vl.childForceExpandWidth = true;
+
+            // Day & Time-Slot Header Strip
+            UnityEngine.UI.Image dayStrip = VNTheme.CreatePanel("DaySlotStrip", body, VNTheme.IndigoBloom, VNTheme.OutlinedPillSprite, false);
+            dayStrip.rectTransform.sizeDelta = new Vector2(0f, 52f);
+            notesDaySlotBadge = VNTheme.CreateText("Txt", dayStrip.transform, "DAY 1 / 7  •  Slot 1 • Pagi–Siang", 22, VNTheme.PetalFrost, TextAnchor.MiddleCenter, true, false);
+            VNTheme.StretchFull(notesDaySlotBadge.rectTransform, 20f, 4f, 20f, 4f);
+
+            // 3 Visual Status Cards Row (Uang | Progres Skripsi | Love Meter Heart Icon Only!)
+            RectTransform statRow = VNTheme.CreateRect("StatCardsRow", body);
+            statRow.sizeDelta = new Vector2(0f, 210f);
+            UnityEngine.UI.HorizontalLayoutGroup sh = statRow.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+            sh.spacing = 18f;
+            sh.childControlWidth = true;
+            sh.childControlHeight = true;
+            sh.childForceExpandWidth = true;
+            sh.childForceExpandHeight = true;
+
+            // Card A: Uang (dengan icon_uang.png)
+            UnityEngine.UI.Image moneyCard = VNTheme.CreatePanel("MoneyCard", statRow, VNTheme.PetalFrost, VNTheme.OutlinedCardSprite, false);
+            VNTheme.AddHardShadow(moneyCard.gameObject, 4f, -5f);
+            UnityEngine.UI.Text mCap = VNTheme.CreateText("Cap", moneyCard.transform, "KEUANGAN", 16, VNTheme.IndigoBloom, TextAnchor.UpperCenter, true, false);
+            VNTheme.StretchFull(mCap.rectTransform, 14f, 168f, 14f, 14f);
+
+            UnityEngine.UI.Image mIcon = VNTheme.CreatePanel("MoneyIcon", moneyCard.transform, Color.white, null, false);
+            mIcon.preserveAspect = true;
+            mIcon.rectTransform.anchorMin = new Vector2(0.5f, 0.58f);
+            mIcon.rectTransform.anchorMax = new Vector2(0.5f, 0.58f);
+            mIcon.rectTransform.sizeDelta = new Vector2(106f, 48f);
+            Sprite mSpr = VNAssetRegistry.LoadHudIcon("uang");
+            if (mSpr != null) mIcon.sprite = mSpr;
+
+            notesMoneyVal = VNTheme.CreateText("Val", moneyCard.transform, "Rp200.000", 30, VNTheme.InkBlack, TextAnchor.MiddleCenter, true, false);
+            VNTheme.StretchFull(notesMoneyVal.rectTransform, 12f, 44f, 12f, 118f);
+
+            notesMoneyTarget = VNTheme.CreateText("Sub", moneyCard.transform, "Target >= Rp400.000", 16, VNTheme.TextMutedLight, TextAnchor.LowerCenter, true, false);
+            VNTheme.StretchFull(notesMoneyTarget.rectTransform, 12f, 14f, 12f, 168f);
+
+            // Card B: Progres Skripsi
+            UnityEngine.UI.Image thesisCard = VNTheme.CreatePanel("ThesisCard", statRow, VNTheme.PetalFrost, VNTheme.OutlinedCardSprite, false);
+            VNTheme.AddHardShadow(thesisCard.gameObject, 4f, -5f);
+            UnityEngine.UI.Text tCap = VNTheme.CreateText("Cap", thesisCard.transform, "PROGRES SKRIPSI", 16, VNTheme.IndigoBloom, TextAnchor.UpperCenter, true, false);
+            VNTheme.StretchFull(tCap.rectTransform, 14f, 168f, 14f, 14f);
+
+            notesThesisVal = VNTheme.CreateText("Val", thesisCard.transform, "10%", 42, VNTheme.IndigoBloom, TextAnchor.MiddleCenter, true, false);
+            VNTheme.StretchFull(notesThesisVal.rectTransform, 12f, 82f, 12f, 44f);
+
+            UnityEngine.UI.Image tTrack = VNTheme.CreatePanel("Track", thesisCard.transform, new Color(0.86f, 0.78f, 0.84f, 1f), VNTheme.OutlinedPillSprite, false);
+            tTrack.rectTransform.anchorMin = new Vector2(0.10f, 0.25f);
+            tTrack.rectTransform.anchorMax = new Vector2(0.90f, 0.37f);
+            tTrack.rectTransform.offsetMin = Vector2.zero;
+            tTrack.rectTransform.offsetMax = Vector2.zero;
+            notesThesisFill = VNTheme.CreatePanel("Fill", tTrack.transform, VNTheme.IndigoBloom, VNTheme.RoundedPillSprite, false);
+            notesThesisFill.rectTransform.anchorMin = Vector2.zero;
+            notesThesisFill.rectTransform.anchorMax = new Vector2(0.1f, 1f);
+            notesThesisFill.rectTransform.offsetMin = new Vector2(3f, 3f);
+            notesThesisFill.rectTransform.offsetMax = new Vector2(-3f, -3f);
+
+            UnityEngine.UI.Text tSub = VNTheme.CreateText("Sub", thesisCard.transform, "Target: 100% (+18%/sesi)", 16, VNTheme.TextMutedLight, TextAnchor.LowerCenter, true, false);
+            VNTheme.StretchFull(tSub.rectTransform, 12f, 14f, 12f, 168f);
+
+            // Card C: Love Meter Alya (100% DIGANTI LOVE HEART ICON — TANPA PROGRESS BAR!)
+            UnityEngine.UI.Image loveCard = VNTheme.CreatePanel("LoveCard", statRow, VNTheme.PetalFrost, VNTheme.OutlinedCardSprite, false);
+            VNTheme.AddHardShadow(loveCard.gameObject, 4f, -5f);
+            UnityEngine.UI.Text lCap = VNTheme.CreateText("Cap", loveCard.transform, "HUBUNGAN ALYA", 16, VNTheme.AccentRose, TextAnchor.UpperCenter, true, false);
+            VNTheme.StretchFull(lCap.rectTransform, 14f, 168f, 14f, 14f);
+
+            notesLoveHeartIcon = VNTheme.CreatePanel("LoveHeartIcon", loveCard.transform, Color.white, null, false);
+            notesLoveHeartIcon.preserveAspect = true;
+            notesLoveHeartIcon.rectTransform.anchorMin = new Vector2(0.5f, 0.56f);
+            notesLoveHeartIcon.rectTransform.anchorMax = new Vector2(0.5f, 0.56f);
+            notesLoveHeartIcon.rectTransform.sizeDelta = new Vector2(96f, 96f);
+
+            notesLoveVal = VNTheme.CreateText("Val", loveCard.transform, "40%", 24, VNTheme.InkBlack, TextAnchor.LowerCenter, true, false);
+            VNTheme.StretchFull(notesLoveVal.rectTransform, 12f, 38f, 12f, 140f);
+
+            notesLoveStatus = VNTheme.CreateText("Status", loveCard.transform, "Perlu Perhatian", 15, VNTheme.AccentRose, TextAnchor.LowerCenter, true, false);
+            VNTheme.StretchFull(notesLoveStatus.rectTransform, 12f, 12f, 12f, 170f);
+
+            // Cozy Dry Sage Notebook Checklist Box
+            UnityEngine.UI.Image memoBox = VNTheme.CreatePanel("MemoChecklist", body, VNTheme.SageCard, VNTheme.OutlinedCardSprite, false);
+            memoBox.rectTransform.sizeDelta = new Vector2(0f, 250f);
+
+            UnityEngine.UI.Text rulesTxt = VNTheme.CreateText(
+                "RulesTxt",
+                memoBox.transform,
+                "<b>CATATAN TARGET DAY 7 & ATURAN PERMAINAN:</b>\n" +
+                "• <b>Good Ending:</b> Uang >= Rp400.000, Skripsi 100%, dan Love Alya >= 50% (Love 100% membuka bonus melamar!).\n" +
+                "• <b>2 Slot Waktu/Hari (Day 1–6):</b> Pagi–Siang & Sore–Malam. Aktivitas yang sama boleh diulang.\n" +
+                "• <b>Kerja Paruh Waktu:</b> Kurir & Barista sama-sama memberi <b>+Rp75.000</b>.\n" +
+                "• <b>Hangout:</b> Warnet khusus Slot 1 (<b>-Rp30.000</b>); Karaoke khusus Slot 2 (<b>Rp0</b>, namun Slot 1 besok hangus!).\n" +
+                "• <b>Date Alya (Day 2 & Day 5 Slot 2):</b> Terima (-Rp30.000, +30% Love) atau Tolak (-20% Love).",
+                19,
+                VNTheme.InkBlack,
+                TextAnchor.UpperLeft,
+                false,
+                false
+            );
+            rulesTxt.lineSpacing = 1.32f;
+            VNTheme.StretchFull(rulesTxt.rectTransform, 26f, 16f, 26f, 18f);
+        }
+
+        public void OpenNotesModal()
+        {
+            RefreshNotesModalContents();
+            notesModalRoot.SetActive(true);
+            UpdateModalBlock();
+        }
+
+        private void RefreshNotesModalContents()
+        {
+            if (liveState == null || notesDaySlotBadge == null) return;
+
+            notesDaySlotBadge.text = $"DAY {liveState.day} / 7  •  {GameState.GetSlotName(liveState.currentSlot)}  —  {GameState.GetDaySubtitle(liveState.day)}";
+
+            bool moneyOk = liveState.money >= GameConfig.TargetMoney;
+            notesMoneyVal.text = GameState.FormatRupiah(liveState.money);
+            notesMoneyVal.color = moneyOk ? VNTheme.SageDeep : VNTheme.InkBlack;
+            notesMoneyTarget.text = moneyOk ? "✓ Target Rp400.000 Tercapai!" : "Target >= Rp400.000";
+            notesMoneyTarget.color = moneyOk ? VNTheme.SageDeep : VNTheme.TextMutedLight;
+
+            bool thesisOk = liveState.thesis >= GameConfig.TargetThesis;
+            notesThesisVal.text = $"{liveState.thesis}%";
+            notesThesisVal.color = thesisOk ? VNTheme.SageDeep : VNTheme.IndigoBloom;
+            notesThesisFill.color = thesisOk ? VNTheme.SageDeep : VNTheme.IndigoBloom;
+            notesThesisFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(liveState.thesis / 100f), 1f);
+
+            Sprite heartSpr = VNAssetRegistry.GetLoveHudIcon(liveState.love);
+            if (heartSpr != null) notesLoveHeartIcon.sprite = heartSpr;
+            notesLoveVal.text = $"{liveState.love}%";
+            notesLoveStatus.text = VNAssetRegistry.GetLoveStatusLabel(liveState.love);
+            notesLoveStatus.color = liveState.love >= GameConfig.TargetLoveGood ? VNTheme.AccentRose : VNTheme.AccentDanger;
+        }
+
+        // =====================================================================
+        // 4. TOAST NOTIFICATION (Tactile Ink/Petal Pill)
         // =====================================================================
 
         private void BuildToast(Transform parent)
         {
-            UnityEngine.UI.Image bg = VNTheme.CreatePanel("StatusToast", parent, VNTheme.SurfaceDeep, VNTheme.BorderedGlassSprite, false);
+            UnityEngine.UI.Image bg = VNTheme.CreatePanel("StatusToast", parent, VNTheme.InkBlack, VNTheme.OutlinedPillSprite, false);
             toastRect = bg.rectTransform;
             toastRect.anchorMin = new Vector2(0.5f, 1f);
             toastRect.anchorMax = new Vector2(0.5f, 1f);
             toastRect.pivot = new Vector2(0.5f, 1f);
-            toastRect.anchoredPosition = new Vector2(0f, -130f);
-            toastRect.sizeDelta = new Vector2(780f, 64f);
+            toastRect.anchoredPosition = new Vector2(0f, -28f);
+            toastRect.sizeDelta = new Vector2(760f, 60f);
+            VNTheme.AddHardShadow(bg.gameObject, 4f, -5f);
 
             toastGroup = bg.gameObject.AddComponent<CanvasGroup>();
             toastGroup.alpha = 0f;
             toastGroup.blocksRaycasts = false;
 
-            toastAccent = VNTheme.CreatePanel("Accent", toastRect, VNTheme.AccentAmber, null, false);
-            toastAccent.rectTransform.anchorMin = new Vector2(0f, 0f);
-            toastAccent.rectTransform.anchorMax = new Vector2(0f, 1f);
-            toastAccent.rectTransform.pivot = new Vector2(0f, 0.5f);
-            toastAccent.rectTransform.anchoredPosition = new Vector2(14f, 0f);
-            toastAccent.rectTransform.sizeDelta = new Vector2(8f, -22f);
+            toastAccent = VNTheme.CreatePanel("Dot", toastRect, VNTheme.Violet, VNTheme.SoftCircleSprite, false);
+            toastAccent.type = UnityEngine.UI.Image.Type.Simple;
+            toastAccent.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+            toastAccent.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            toastAccent.rectTransform.anchoredPosition = new Vector2(30f, 0f);
+            toastAccent.rectTransform.sizeDelta = new Vector2(18f, 18f);
 
-            toastText = VNTheme.CreateText("ToastText", toastRect, "", 23, Color.white, TextAnchor.MiddleLeft, true, true);
-            VNTheme.StretchFull(toastText.rectTransform, 36f, 6f, 24f, 6f);
+            toastText = VNTheme.CreateText("ToastText", toastRect, "", 22, VNTheme.PetalFrost, TextAnchor.MiddleLeft, true, false);
+            VNTheme.StretchFull(toastText.rectTransform, 52f, 6f, 26f, 6f);
         }
 
         public void ShowToast(string message, Color accent)
@@ -534,8 +649,8 @@ namespace BojongsoangStory
             toastText.text = message;
             toastAccent.color = accent;
 
-            float w = Mathf.Clamp(message.Length * 13.5f + 96f, 520f, 1100f);
-            toastRect.sizeDelta = new Vector2(w, 64f);
+            float w = Mathf.Clamp(message.Length * 13f + 108f, 500f, 1080f);
+            toastRect.sizeDelta = new Vector2(w, 60f);
 
             float t = 0f;
             while (t < 0.25f)
@@ -543,7 +658,7 @@ namespace BojongsoangStory
                 t += Time.unscaledDeltaTime;
                 float p = Mathf.SmoothStep(0f, 1f, t / 0.25f);
                 toastGroup.alpha = p;
-                toastRect.anchoredPosition = new Vector2(0f, Mathf.Lerp(-108f, -130f, p));
+                toastRect.anchoredPosition = new Vector2(0f, Mathf.Lerp(-8f, -28f, p));
                 yield return null;
             }
 
@@ -555,7 +670,7 @@ namespace BojongsoangStory
                 t += Time.unscaledDeltaTime;
                 float p = Mathf.Clamp01(t / 0.28f);
                 toastGroup.alpha = 1f - p;
-                toastRect.anchoredPosition = new Vector2(0f, Mathf.Lerp(-130f, -110f, p));
+                toastRect.anchoredPosition = new Vector2(0f, Mathf.Lerp(-28f, -10f, p));
                 yield return null;
             }
             toastGroup.alpha = 0f;
@@ -563,47 +678,49 @@ namespace BojongsoangStory
         }
 
         // =====================================================================
-        // 4. DAY TRANSITION BANNER
+        // 5. DAY TRANSITION CALENDAR NOTEBOOK BANNER
         // =====================================================================
 
         private void BuildDayBanner(Transform parent)
         {
-            UnityEngine.UI.Image bg = VNTheme.CreatePanel("DayBanner", parent, new Color(0.02f, 0.03f, 0.08f, 0.94f), null, true);
+            UnityEngine.UI.Image bg = VNTheme.CreatePanel("DayBanner", parent, new Color(0.0f, 0.065f, 0.062f, 0.94f), null, true);
             VNTheme.StretchFull(bg.rectTransform);
             bannerGroup = bg.gameObject.AddComponent<CanvasGroup>();
             bannerGroup.alpha = 0f;
             bannerGroup.blocksRaycasts = false;
             bg.gameObject.SetActive(false);
 
-            RectTransform box = VNTheme.CreateRect("BannerBox", bg.transform);
-            box.anchorMin = new Vector2(0.5f, 0.5f);
-            box.anchorMax = new Vector2(0.5f, 0.5f);
-            box.sizeDelta = new Vector2(1200f, 320f);
+            // Notebook Calendar Page Card
+            UnityEngine.UI.Image card = VNTheme.CreatePanel("CalendarCard", bg.transform, VNTheme.PetalFrost, VNTheme.OutlinedCardSprite, false);
+            card.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
+            card.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            card.rectTransform.sizeDelta = new Vector2(780f, 360f);
+            VNTheme.AddHardShadow(card.gameObject, 10f, -12f);
 
-            UnityEngine.UI.VerticalLayoutGroup vlg = box.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
-            vlg.spacing = 16f;
-            vlg.childAlignment = TextAnchor.MiddleCenter;
-            vlg.childControlWidth = true;
-            vlg.childControlHeight = false;
-            vlg.childForceExpandWidth = true;
-            vlg.childForceExpandHeight = false;
+            // Top Indigo Bloom calendar header band
+            UnityEngine.UI.Image topBand = VNTheme.CreatePanel("TopBand", card.transform, VNTheme.IndigoBloom, null, false);
+            topBand.rectTransform.anchorMin = new Vector2(0f, 1f);
+            topBand.rectTransform.anchorMax = new Vector2(1f, 1f);
+            topBand.rectTransform.pivot = new Vector2(0.5f, 1f);
+            topBand.rectTransform.anchoredPosition = new Vector2(0f, -4f);
+            topBand.rectTransform.sizeDelta = new Vector2(-10f, 64f);
 
-            UnityEngine.UI.Text brand = VNTheme.CreateText("Brand", box, "B O J O N G S O A N G   S T O R Y", 21, VNTheme.AccentAmber, TextAnchor.MiddleCenter, true, false);
-            brand.rectTransform.sizeDelta = new Vector2(0f, 34f);
+            UnityEngine.UI.Text brand = VNTheme.CreateText("Brand", topBand.transform, "B O J O N G S O A N G   S T O R Y", 20, VNTheme.PetalFrost, TextAnchor.MiddleCenter, true, false);
+            VNTheme.StretchFull(brand.rectTransform);
 
-            bannerTitle = VNTheme.CreateText("Title", box, "DAY 1", 78, Color.white, TextAnchor.MiddleCenter, true, true);
-            bannerTitle.rectTransform.sizeDelta = new Vector2(0f, 94f);
+            bannerTitle = VNTheme.CreateText("Title", card.transform, "DAY 1", 82, VNTheme.InkBlack, TextAnchor.MiddleCenter, true, false);
+            VNTheme.StretchFull(bannerTitle.rectTransform, 24f, 128f, 24f, 84f);
 
-            UnityEngine.UI.Image rule = VNTheme.CreatePanel("Rule", box, VNTheme.AccentAmber, null, false);
-            rule.rectTransform.sizeDelta = new Vector2(240f, 4f);
-            UnityEngine.UI.LayoutElement rle = rule.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
-            rle.preferredHeight = 4f;
+            UnityEngine.UI.Image rule = VNTheme.CreatePanel("Rule", card.transform, VNTheme.DrySage, null, false);
+            rule.rectTransform.anchorMin = new Vector2(0.5f, 0.34f);
+            rule.rectTransform.anchorMax = new Vector2(0.5f, 0.34f);
+            rule.rectTransform.sizeDelta = new Vector2(280f, 6f);
 
-            bannerSub = VNTheme.CreateText("Sub", box, "Awal Perjuangan", 31, VNTheme.TextSecondary, TextAnchor.MiddleCenter, false, true);
-            bannerSub.rectTransform.sizeDelta = new Vector2(0f, 46f);
+            bannerSub = VNTheme.CreateText("Sub", card.transform, "Awal Perjuangan", 30, VNTheme.IndigoBloom, TextAnchor.MiddleCenter, true, false);
+            VNTheme.StretchFull(bannerSub.rectTransform, 32f, 24f, 32f, 242f);
         }
 
-        public IEnumerator ShowDayBanner(string title, string subtitle, float holdSeconds = 1.75f)
+        public IEnumerator ShowDayBanner(string title, string subtitle, float holdSeconds = 1.7f)
         {
             bannerTitle.text = title;
             bannerSub.text = subtitle;
@@ -611,10 +728,10 @@ namespace BojongsoangStory
             bannerGroup.blocksRaycasts = true;
 
             float t = 0f;
-            while (t < 0.45f)
+            while (t < 0.42f)
             {
                 t += Time.unscaledDeltaTime;
-                bannerGroup.alpha = Mathf.SmoothStep(0f, 1f, t / 0.45f);
+                bannerGroup.alpha = Mathf.SmoothStep(0f, 1f, t / 0.42f);
                 yield return null;
             }
             bannerGroup.alpha = 1f;
@@ -622,10 +739,10 @@ namespace BojongsoangStory
             yield return new WaitForSecondsRealtime(holdSeconds);
 
             t = 0f;
-            while (t < 0.45f)
+            while (t < 0.42f)
             {
                 t += Time.unscaledDeltaTime;
-                bannerGroup.alpha = 1f - Mathf.SmoothStep(0f, 1f, t / 0.45f);
+                bannerGroup.alpha = 1f - Mathf.SmoothStep(0f, 1f, t / 0.42f);
                 yield return null;
             }
             bannerGroup.alpha = 0f;
@@ -634,7 +751,7 @@ namespace BojongsoangStory
         }
 
         // =====================================================================
-        // 5. ACTIVITY SELECTOR SCREEN (2x3 Aesthetic Card Grid)
+        // 6. ACTIVITY SELECTOR — POLAROID LOCATION THUMBNAIL CARDS!
         // =====================================================================
 
         private void BuildActivitySelector(Transform parent)
@@ -643,34 +760,35 @@ namespace BojongsoangStory
             VNTheme.StretchFull(dim.rectTransform);
             activityRoot = dim.gameObject;
 
-            UnityEngine.UI.Image cardFrame = VNTheme.CreatePanel("ActivityFrame", dim.transform, VNTheme.SurfaceDeep, VNTheme.BorderedGlassSprite, true);
-            cardFrame.rectTransform.anchorMin = new Vector2(0.5f, 0.48f);
-            cardFrame.rectTransform.anchorMax = new Vector2(0.5f, 0.48f);
-            cardFrame.rectTransform.sizeDelta = new Vector2(1480f, 820f);
+            UnityEngine.UI.Image cardFrame = VNTheme.CreatePanel("ActivityFrame", dim.transform, VNTheme.PetalPaper, VNTheme.OutlinedCardSprite, true);
+            cardFrame.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
+            cardFrame.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            cardFrame.rectTransform.sizeDelta = new Vector2(1540f, 860f);
+            VNTheme.AddHardShadow(cardFrame.gameObject, 10f, -12f);
 
             UnityEngine.UI.VerticalLayoutGroup vlg = cardFrame.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(44, 44, 34, 34);
-            vlg.spacing = 18f;
+            vlg.padding = new RectOffset(44, 44, 32, 32);
+            vlg.spacing = 14f;
             vlg.childControlWidth = true;
             vlg.childControlHeight = false;
             vlg.childForceExpandWidth = true;
             vlg.childForceExpandHeight = false;
 
-            activityHeader = VNTheme.CreateText("Header", cardFrame.transform, "PILIH AKTIVITAS", 34, VNTheme.AccentGoldSoft, TextAnchor.MiddleLeft, true, true);
+            activityHeader = VNTheme.CreateText("Header", cardFrame.transform, "PILIH AKTIVITAS", 34, VNTheme.IndigoBloom, TextAnchor.MiddleLeft, true, false);
             activityHeader.rectTransform.sizeDelta = new Vector2(0f, 44f);
 
-            UnityEngine.UI.Text sub = VNTheme.CreateText("Sub", cardFrame.transform, "Atur waktumu dengan bijak. Kamu boleh memilih aktivitas yang sama di kedua slot.", 21, VNTheme.TextSecondary, TextAnchor.MiddleLeft, false, false);
-            sub.rectTransform.sizeDelta = new Vector2(0f, 30f);
+            UnityEngine.UI.Text sub = VNTheme.CreateText("Sub", cardFrame.transform, "Pilih tujuan Kevin hari ini — aktivitas yang sama boleh dipilih di kedua slot.", 20, VNTheme.TextMutedLight, TextAnchor.MiddleLeft, false, false);
+            sub.rectTransform.sizeDelta = new Vector2(0f, 28f);
 
-            UnityEngine.UI.Image div = VNTheme.CreatePanel("Div", cardFrame.transform, VNTheme.BorderSubtle, null, false);
-            div.rectTransform.sizeDelta = new Vector2(0f, 2f);
+            UnityEngine.UI.Image div = VNTheme.CreatePanel("Div", cardFrame.transform, VNTheme.DrySage, null, false);
+            div.rectTransform.sizeDelta = new Vector2(0f, 4f);
 
             activityGrid = VNTheme.CreateRect("Grid", cardFrame.transform);
-            activityGrid.sizeDelta = new Vector2(1392f, 620f);
+            activityGrid.sizeDelta = new Vector2(1452f, 676f);
 
             UnityEngine.UI.GridLayoutGroup grid = activityGrid.gameObject.AddComponent<UnityEngine.UI.GridLayoutGroup>();
-            grid.cellSize = new Vector2(680f, 192f);
-            grid.spacing = new Vector2(24f, 20f);
+            grid.cellSize = new Vector2(710f, 208f);
+            grid.spacing = new Vector2(26f, 20f);
             grid.constraint = UnityEngine.UI.GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = 2;
 
@@ -680,7 +798,7 @@ namespace BojongsoangStory
         public IEnumerator ShowActivitySelector(int dayNum, int slotNum, Action<ActivityType> onPicked)
         {
             if (dialogueUI != null) dialogueUI.SetDialogueVisible(false);
-            activityHeader.text = $"PILIH AKTIVITAS — DAY {dayNum} ({GameState.GetSlotName(slotNum)})";
+            activityHeader.text = $"AGENDA BOJONGSOANG — DAY {dayNum} ({GameState.GetSlotName(slotNum)})";
 
             for (int i = activityGrid.childCount - 1; i >= 0; i--)
             {
@@ -689,95 +807,116 @@ namespace BojongsoangStory
 
             ActivityType? selected = null;
 
-            // 1. Progres Skripsi
             bool thesisMax = liveState.thesis >= 100;
-            AddActivityCard(
+            AddLocationActivityCard(
                 "Progres Skripsi",
-                thesisMax ? "SUDAH 100%" : "+18% Skripsi",
-                "Bimbingan dosen atau mengerjakan revisi skripsi agar lulus semester 14.",
-                "Biaya: Rp0  •  Tersedia di Slot 1 & 2",
-                VNTheme.AccentSky,
-                VNTheme.AccentEmerald,
+                thesisMax ? "100% SELESAI" : "+18% Skripsi",
+                "Kerjakan revisi di kos atau bimbingan dosen di kampus.",
+                "Biaya: Rp0  •  Slot 1 & 2",
+                "kampus",
+                VNTheme.IndigoBloom,
                 true,
                 () => selected = ActivityType.Skripsi
             );
 
-            // 2. Kerja Barista
-            AddActivityCard(
+            AddLocationActivityCard(
                 "Kerja – Barista",
                 "+Rp75.000",
-                "Ambil shift paruh waktu meracik kopi di kafe dekat kawasan kampus.",
-                "Lokasi: Kafe Bojongsoang  •  Gaji sama dengan Kurir",
-                VNTheme.AccentAmber,
-                VNTheme.AccentEmerald,
+                "Ambil shift meracik kopi di kafe sekitar Bojongsoang.",
+                "Lokasi: Kafe Bojongsoang",
+                "kafe_barista",
+                VNTheme.SageDeep,
                 true,
                 () => selected = ActivityType.Barista
             );
 
-            // 3. Kerja Kurir
-            AddActivityCard(
+            AddLocationActivityCard(
                 "Kerja – Kurir",
                 "+Rp75.000",
-                "Keliling Bojongsoang mengantar pesanan pelanggan untuk tabungan kos & sidang.",
-                "Lokasi: Jalanan Bojongsoang  •  Gaji sama dengan Barista",
-                VNTheme.AccentOrange,
-                VNTheme.AccentEmerald,
+                "Antar pesanan makanan & paket keliling area kampus.",
+                "Lokasi: Jalanan Bojongsoang",
+                "jalan_kurir",
+                VNTheme.SageDeep,
                 true,
                 () => selected = ActivityType.Kurir
             );
 
-            // 4. Hangout Warnet (Slot 1 ONLY, -Rp30.000)
             bool warnetOk = slotNum == 1 && liveState.CanAffordWarnet();
-            string warnetDesc;
-            if (slotNum != 1)
-                warnetDesc = "Hanya tersedia pada Slot 1 (Pagi–Siang) bersama Jonathan.";
-            else if (warnetOk)
-                warnetDesc = "Mabar game bareng Jonathan di warnet untuk melepas penat kuliah.";
-            else if (liveState.dateScheduledToday && liveState.CanAfford(GameConfig.CostWarnet))
-                warnetDesc = "Sisakan minimal Rp30.000 untuk Date bersama Alya di Slot 2 hari ini.";
-            else
-                warnetDesc = "Uang tidak mencukupi (butuh minimal Rp30.000).";
+            string warnetDesc = slotNum != 1
+                ? "Terkunci — Hanya tersedia pada Slot 1 (Pagi–Siang)."
+                : (warnetOk
+                    ? "Mabar game bareng Jonathan buat melepas penat."
+                    : (liveState.dateScheduledToday && liveState.CanAfford(GameConfig.CostWarnet)
+                        ? "Sisakan Rp30.000 untuk Date bersama Alya hari ini!"
+                        : "Saldo tidak mencukupi (butuh Rp30.000)."));
 
-            AddActivityCard(
+            AddLocationActivityCard(
                 "Hangout – Warnet",
                 "-Rp30.000 • Slot 1",
                 warnetDesc,
                 "Lokasi: Warnet Bareng Jonathan",
-                VNTheme.AccentViolet,
+                "warnet",
                 VNTheme.AccentDanger,
                 warnetOk,
                 () => selected = ActivityType.Warnet
             );
 
-            // 5. Hangout Karaoke (Slot 2 ONLY, Rp0, skips next Slot 1)
             bool karaokeOk = slotNum == 2;
-            AddActivityCard(
+            AddLocationActivityCard(
                 "Hangout – Karaoke",
                 "Rp0 • Tidur Larut",
                 karaokeOk
-                    ? "Karaoke santai di kos Radit. Peringatan: Slot 1 besok otomatis dilewati!"
-                    : "Hanya tersedia pada Slot 2 (Sore–Malam) saat Radit di kos.",
-                "Tidak mengubah Uang, Skripsi, atau Love Meter",
-                VNTheme.AccentEmerald,
-                VNTheme.AccentAmber,
+                    ? "Nyanyi santai di kos Radit. Peringatan: Slot 1 besok hangus!"
+                    : "Terkunci — Hanya tersedia pada Slot 2 (Sore–Malam).",
+                "Tidak mengubah Uang / Skripsi / Love",
+                "kos_radit",
+                VNTheme.IndigoBloom,
                 karaokeOk,
                 () => selected = ActivityType.Karaoke
             );
 
-            // 6. Target Reminder Info Card
-            UnityEngine.UI.Image infoCard = VNTheme.CreatePanel("TargetReminderCard", activityGrid, new Color(0.08f, 0.12f, 0.21f, 0.86f), VNTheme.BorderedGlassSprite, false);
-            UnityEngine.UI.VerticalLayoutGroup iv = infoCard.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
-            iv.padding = new RectOffset(24, 24, 18, 18);
-            iv.spacing = 8f;
-            iv.childControlWidth = true;
-            iv.childControlHeight = false;
-            iv.childForceExpandWidth = true;
-            iv.childForceExpandHeight = false;
+            // 6th Slot: Cozy Dry Sage Sticky-Note Status Card (with Heart Icon & Money Icon!)
+            UnityEngine.UI.Image memoCard = VNTheme.CreatePanel("QuickMemoCard", activityGrid, VNTheme.SageCard, VNTheme.OutlinedCardSprite, false);
+            VNTheme.AddHardShadow(memoCard.gameObject, 4f, -5f);
 
-            CreateTitleText(infoCard.transform, "CATATAN TARGET DAY 7 (6 ENDING)", 21, VNTheme.AccentGoldSoft, true, 28f);
-            CreateTitleText(infoCard.transform, "• Good Ending: Uang >= Rp400.000, Skripsi 100%, Love >= 50%", 18, VNTheme.TextPrimary, false, 26f);
-            CreateTitleText(infoCard.transform, "• Bonus Melamar Alya: Capai Good Ending dengan Love 100%!", 18, VNTheme.AccentRose, false, 26f);
-            CreateTitleText(infoCard.transform, "• Tips: Sisakan Rp30.000 untuk Date di Day 2 & Day 5.", 17, VNTheme.TextMuted, false, 26f);
+            UnityEngine.UI.Text mTitle = VNTheme.CreateText("T", memoCard.transform, "CATATAN STATUS KEVIN", 21, VNTheme.InkBlack, TextAnchor.UpperLeft, true, false);
+            VNTheme.StretchFull(mTitle.rectTransform, 24f, 158f, 24f, 16f);
+
+            UnityEngine.UI.Image mMoneyIcon = VNTheme.CreatePanel("MI", memoCard.transform, Color.white, null, false);
+            mMoneyIcon.preserveAspect = true;
+            mMoneyIcon.rectTransform.anchorMin = new Vector2(0f, 0.56f);
+            mMoneyIcon.rectTransform.anchorMax = new Vector2(0f, 0.56f);
+            mMoneyIcon.rectTransform.pivot = new Vector2(0f, 0.5f);
+            mMoneyIcon.rectTransform.anchoredPosition = new Vector2(24f, 0f);
+            mMoneyIcon.rectTransform.sizeDelta = new Vector2(60f, 28f);
+            Sprite mSpr = VNAssetRegistry.LoadHudIcon("uang");
+            if (mSpr != null) mMoneyIcon.sprite = mSpr;
+
+            UnityEngine.UI.Text mStats = VNTheme.CreateText(
+                "S",
+                memoCard.transform,
+                $"<b>{GameState.FormatRupiah(liveState.money)}</b>  (Target Rp400k)\nSkripsi: <b>{liveState.thesis}%</b>  (Target 100%)",
+                20,
+                VNTheme.InkBlack,
+                TextAnchor.MiddleLeft,
+                false,
+                false
+            );
+            VNTheme.StretchFull(mStats.rectTransform, 96f, 64f, 160f, 54f);
+
+            // Expressive Heart Icon on the right side of the memo card (NO progress bar!)
+            UnityEngine.UI.Image mHeart = VNTheme.CreatePanel("HI", memoCard.transform, Color.white, null, false);
+            mHeart.preserveAspect = true;
+            mHeart.rectTransform.anchorMin = new Vector2(1f, 0.55f);
+            mHeart.rectTransform.anchorMax = new Vector2(1f, 0.55f);
+            mHeart.rectTransform.pivot = new Vector2(1f, 0.5f);
+            mHeart.rectTransform.anchoredPosition = new Vector2(-34f, 0f);
+            mHeart.rectTransform.sizeDelta = new Vector2(82f, 82f);
+            Sprite hSpr = VNAssetRegistry.GetLoveHudIcon(liveState.love);
+            if (hSpr != null) mHeart.sprite = hSpr;
+
+            UnityEngine.UI.Text mFoot = VNTheme.CreateText("F", memoCard.transform, $"Love Alya: {liveState.love}%  •  Sisakan Rp30k untuk Date Day 2 & 5", 16, VNTheme.TextMutedLight, TextAnchor.LowerLeft, true, false);
+            VNTheme.StretchFull(mFoot.rectTransform, 24f, 16f, 24f, 160f);
 
             activityRoot.SetActive(true);
             UpdateModalBlock();
@@ -792,13 +931,13 @@ namespace BojongsoangStory
             onPicked?.Invoke(selected.Value);
         }
 
-        private void AddActivityCard(
+        private void AddLocationActivityCard(
             string title,
             string badge,
             string desc,
             string footer,
-            Color titleColor,
-            Color badgeColor,
+            string bgThumbKey,
+            Color badgeBgColor,
             bool interactable,
             Action onClick)
         {
@@ -807,88 +946,129 @@ namespace BojongsoangStory
                 activityGrid,
                 "",
                 24,
-                interactable ? VNTheme.SurfaceCard : VNTheme.SurfaceDisabled,
-                interactable ? VNTheme.SurfaceCardHover : VNTheme.SurfaceDisabled,
-                Color.white,
+                interactable ? VNTheme.PetalFrost : VNTheme.SurfaceDisabled,
+                interactable ? VNTheme.PetalHover : VNTheme.SurfaceDisabled,
+                VNTheme.InkBlack,
                 () => { PlayClick(); onClick?.Invoke(); },
-                VNTheme.BorderedGlassSprite
+                VNTheme.OutlinedCardSprite,
+                TextAnchor.MiddleCenter,
+                true,
+                true
             );
             btn.interactable = interactable;
 
             RectTransform rt = btn.GetComponent<RectTransform>();
 
-            // Left semantic accent bar
-            UnityEngine.UI.Image bar = VNTheme.CreatePanel("Stripe", rt, interactable ? titleColor : VNTheme.TextDisabled, null, false);
-            bar.rectTransform.anchorMin = new Vector2(0f, 0f);
-            bar.rectTransform.anchorMax = new Vector2(0f, 1f);
-            bar.rectTransform.pivot = new Vector2(0f, 0.5f);
-            bar.rectTransform.anchoredPosition = Vector2.zero;
-            bar.rectTransform.sizeDelta = new Vector2(8f, -24f);
+            // Polaroid Location Thumbnail framed in Ink Black on the left!
+            UnityEngine.UI.Image thumbFrame = VNTheme.CreatePanel("ThumbFrame", rt, VNTheme.InkBlack, VNTheme.RoundedCardSprite, false);
+            thumbFrame.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+            thumbFrame.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            thumbFrame.rectTransform.pivot = new Vector2(0f, 0.5f);
+            thumbFrame.rectTransform.anchoredPosition = new Vector2(18f, 0f);
+            thumbFrame.rectTransform.sizeDelta = new Vector2(214f, 166f);
 
-            UnityEngine.UI.Text tTitle = VNTheme.CreateText("Title", rt, title, 27, interactable ? titleColor : VNTheme.TextDisabled, TextAnchor.UpperLeft, true, true);
-            VNTheme.StretchFull(tTitle.rectTransform, 26f, 128f, 230f, 18f);
+            UnityEngine.UI.Image thumbMask = VNTheme.CreatePanel("Mask", thumbFrame.transform, Color.white, null, false);
+            VNTheme.StretchFull(thumbMask.rectTransform, 4f, 4f, 4f, 4f);
+            thumbMask.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
 
-            UnityEngine.UI.Text tBadge = VNTheme.CreateText("Badge", rt, badge, 20, interactable ? badgeColor : VNTheme.TextDisabled, TextAnchor.UpperRight, true, false);
-            VNTheme.StretchFull(tBadge.rectTransform, 260f, 130f, 22f, 20f);
+            UnityEngine.UI.Image thumbImg = VNTheme.CreatePanel("Photo", thumbMask.transform, interactable ? Color.white : new Color(0.55f, 0.55f, 0.58f, 0.85f), null, false);
+            VNTheme.StretchFull(thumbImg.rectTransform);
+            Sprite bgSpr = VNAssetRegistry.LoadBackground(bgThumbKey);
+            if (bgSpr != null)
+            {
+                thumbImg.sprite = bgSpr;
+                UnityEngine.UI.AspectRatioFitter arf = thumbImg.gameObject.AddComponent<UnityEngine.UI.AspectRatioFitter>();
+                arf.aspectMode = UnityEngine.UI.AspectRatioFitter.AspectMode.EnvelopeParent;
+                arf.aspectRatio = bgSpr.rect.width / Mathf.Max(1f, bgSpr.rect.height);
+            }
 
-            UnityEngine.UI.Text tDesc = VNTheme.CreateText("Desc", rt, desc, 19, interactable ? VNTheme.TextSecondary : VNTheme.TextMuted, TextAnchor.UpperLeft, false, false);
-            VNTheme.StretchFull(tDesc.rectTransform, 26f, 48f, 22f, 64f);
+            // Right text content area
+            UnityEngine.UI.Text tTitle = VNTheme.CreateText("Title", rt, title, 25, interactable ? VNTheme.IndigoBloom : VNTheme.TextDisabled, TextAnchor.UpperLeft, true, false);
+            VNTheme.StretchFull(tTitle.rectTransform, 250f, 146f, 20f, 18f);
 
-            UnityEngine.UI.Text tFoot = VNTheme.CreateText("Foot", rt, footer, 16, VNTheme.TextMuted, TextAnchor.LowerLeft, false, false);
-            VNTheme.StretchFull(tFoot.rectTransform, 26f, 16f, 22f, 144f);
+            // Reward / Cost Pill Badge
+            UnityEngine.UI.Image badgePill = VNTheme.CreatePanel("BadgePill", rt, interactable ? badgeBgColor : VNTheme.TextDisabled, VNTheme.RoundedPillSprite, false);
+            badgePill.rectTransform.anchorMin = new Vector2(0f, 1f);
+            badgePill.rectTransform.anchorMax = new Vector2(0f, 1f);
+            badgePill.rectTransform.pivot = new Vector2(0f, 1f);
+            badgePill.rectTransform.anchoredPosition = new Vector2(250f, -54f);
+            badgePill.rectTransform.sizeDelta = new Vector2(216f, 32f);
+            UnityEngine.UI.Text tBadge = VNTheme.CreateText("BadgeTxt", badgePill.transform, badge, 16, VNTheme.PetalFrost, TextAnchor.MiddleCenter, true, false);
+            VNTheme.StretchFull(tBadge.rectTransform, 10f, 2f, 10f, 2f);
+
+            UnityEngine.UI.Text tDesc = VNTheme.CreateText("Desc", rt, desc, 18, interactable ? VNTheme.InkBlack : VNTheme.TextMutedLight, TextAnchor.UpperLeft, false, false);
+            VNTheme.StretchFull(tDesc.rectTransform, 250f, 44f, 20f, 96f);
+
+            UnityEngine.UI.Text tFoot = VNTheme.CreateText("Foot", rt, footer, 15, VNTheme.TextMutedLight, TextAnchor.LowerLeft, true, false);
+            VNTheme.StretchFull(tFoot.rectTransform, 250f, 16f, 20f, 164f);
         }
 
         // =====================================================================
-        // 6. ENDING SUMMARY SCREEN (Supports all 6 Final Endings + Bonus)
+        // 7. ENDING SUMMARY SCREEN (With Love Heart Icon!)
         // =====================================================================
 
         private void BuildEndingSummary(Transform parent)
         {
-            UnityEngine.UI.Image dim = VNTheme.CreatePanel("EndingSummaryScreen", parent, new Color(0.015f, 0.025f, 0.065f, 0.85f), null, true);
+            UnityEngine.UI.Image dim = VNTheme.CreatePanel("EndingSummaryScreen", parent, VNTheme.BackdropDim, null, true);
             VNTheme.StretchFull(dim.rectTransform);
             endingRoot = dim.gameObject;
 
-            UnityEngine.UI.Image card = VNTheme.CreatePanel("EndingCard", dim.transform, VNTheme.SurfaceDeep, VNTheme.BorderedGlassSprite, true);
+            UnityEngine.UI.Image card = VNTheme.CreatePanel("EndingCard", dim.transform, VNTheme.PetalPaper, VNTheme.OutlinedCardSprite, true);
             card.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
             card.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            card.rectTransform.sizeDelta = new Vector2(1160f, 660f);
+            card.rectTransform.sizeDelta = new Vector2(1160f, 680f);
+            VNTheme.AddHardShadow(card.gameObject, 10f, -12f);
 
             UnityEngine.UI.VerticalLayoutGroup vlg = card.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(56, 56, 44, 44);
-            vlg.spacing = 18f;
+            vlg.padding = new RectOffset(56, 56, 40, 40);
+            vlg.spacing = 16f;
             vlg.childAlignment = TextAnchor.UpperCenter;
             vlg.childControlWidth = true;
             vlg.childControlHeight = false;
             vlg.childForceExpandWidth = true;
             vlg.childForceExpandHeight = false;
 
-            endingBadge = VNTheme.CreateText("Badge", card.transform, "★ GOOD ENDING ★", 24, VNTheme.AccentEmerald, TextAnchor.MiddleCenter, true, true);
+            endingBadge = VNTheme.CreateText("Badge", card.transform, "★ GOOD ENDING ★", 23, VNTheme.IndigoBloom, TextAnchor.MiddleCenter, true, false);
             endingBadge.rectTransform.sizeDelta = new Vector2(0f, 34f);
 
-            endingTitle = VNTheme.CreateText("Title", card.transform, "Good Ending", 48, Color.white, TextAnchor.MiddleCenter, true, true);
-            endingTitle.rectTransform.sizeDelta = new Vector2(0f, 64f);
+            endingTitle = VNTheme.CreateText("Title", card.transform, "Good Ending", 44, VNTheme.InkBlack, TextAnchor.MiddleCenter, true, false);
+            endingTitle.rectTransform.sizeDelta = new Vector2(0f, 60f);
 
-            UnityEngine.UI.Image rule = VNTheme.CreatePanel("Rule", card.transform, VNTheme.AccentAmber, null, false);
-            rule.rectTransform.sizeDelta = new Vector2(300f, 4f);
+            UnityEngine.UI.Image rule = VNTheme.CreatePanel("Rule", card.transform, VNTheme.DrySage, null, false);
+            rule.rectTransform.sizeDelta = new Vector2(300f, 5f);
 
-            endingDesc = VNTheme.CreateText("Desc", card.transform, "", 23, VNTheme.TextSecondary, TextAnchor.MiddleCenter, false, false);
-            endingDesc.rectTransform.sizeDelta = new Vector2(0f, 92f);
+            endingDesc = VNTheme.CreateText("Desc", card.transform, "", 22, VNTheme.TextMutedLight, TextAnchor.MiddleCenter, false, false);
+            endingDesc.rectTransform.sizeDelta = new Vector2(0f, 82f);
 
             // 3 Final Stats Cards
-            UnityEngine.UI.Image statsBox = VNTheme.CreatePanel("StatsBox", card.transform, VNTheme.SurfaceCard, VNTheme.RoundedCardSprite, false);
-            statsBox.rectTransform.sizeDelta = new Vector2(0f, 152f);
-
-            UnityEngine.UI.HorizontalLayoutGroup sh = statsBox.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
-            sh.padding = new RectOffset(28, 28, 20, 20);
-            sh.spacing = 24f;
+            RectTransform statsRow = VNTheme.CreateRect("StatsRow", card.transform);
+            statsRow.sizeDelta = new Vector2(0f, 178f);
+            UnityEngine.UI.HorizontalLayoutGroup sh = statsRow.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+            sh.spacing = 20f;
             sh.childControlWidth = true;
             sh.childControlHeight = true;
             sh.childForceExpandWidth = true;
             sh.childForceExpandHeight = true;
 
-            CreateEndingStatCol(statsBox.transform, "UANG AKHIR", out endMoneyVal, out endMoneySub);
-            CreateEndingStatCol(statsBox.transform, "PROGRES SKRIPSI", out endThesisVal, out endThesisSub);
-            CreateEndingStatCol(statsBox.transform, "LOVE METER ALYA", out endLoveVal, out endLoveSub);
+            CreateEndingStatCol(statsRow, "UANG AKHIR", out endMoneyVal, out endMoneySub);
+            CreateEndingStatCol(statsRow, "PROGRES SKRIPSI", out endThesisVal, out endThesisSub);
+
+            // Love Column with Heart Icon
+            UnityEngine.UI.Image loveCol = VNTheme.CreatePanel("Col_Love", statsRow, VNTheme.PetalFrost, VNTheme.OutlinedCardSprite, false);
+            UnityEngine.UI.Text lc = VNTheme.CreateText("Cap", loveCol.transform, "HUBUNGAN ALYA", 16, VNTheme.AccentRose, TextAnchor.UpperCenter, true, false);
+            VNTheme.StretchFull(lc.rectTransform, 10f, 140f, 10f, 12f);
+
+            endLoveIcon = VNTheme.CreatePanel("Heart", loveCol.transform, Color.white, null, false);
+            endLoveIcon.preserveAspect = true;
+            endLoveIcon.rectTransform.anchorMin = new Vector2(0.5f, 0.56f);
+            endLoveIcon.rectTransform.anchorMax = new Vector2(0.5f, 0.56f);
+            endLoveIcon.rectTransform.sizeDelta = new Vector2(72f, 72f);
+
+            endLoveVal = VNTheme.CreateText("Val", loveCol.transform, "100%", 22, VNTheme.InkBlack, TextAnchor.LowerCenter, true, false);
+            VNTheme.StretchFull(endLoveVal.rectTransform, 10f, 36f, 10f, 114f);
+
+            endLoveSub = VNTheme.CreateText("Sub", loveCol.transform, "", 15, VNTheme.AccentRose, TextAnchor.LowerCenter, true, false);
+            VNTheme.StretchFull(endLoveSub.rectTransform, 10f, 10f, 10f, 144f);
 
             AddSpacer(card.transform, 14f);
 
@@ -901,7 +1081,7 @@ namespace BojongsoangStory
             bh.childControlHeight = true;
 
             UnityEngine.UI.Button replayBtn = VNTheme.CreateStyledButton(
-                "ReplayBtn", btnRow, "Main Lagi", 25, VNTheme.AccentAmberDeep, VNTheme.AccentAmber, Color.white,
+                "ReplayBtn", btnRow, "Main Lagi", 25, VNTheme.IndigoBloom, VNTheme.IndigoDeep, VNTheme.PetalFrost,
                 () =>
                 {
                     PlayClick();
@@ -909,19 +1089,19 @@ namespace BojongsoangStory
                     UpdateModalBlock();
                     OnStartNewGame?.Invoke();
                 },
-                VNTheme.RoundedPillSprite
+                VNTheme.OutlinedPillSprite
             );
             replayBtn.GetComponent<RectTransform>().sizeDelta = new Vector2(280f, 62f);
 
             UnityEngine.UI.Button homeBtn = VNTheme.CreateStyledButton(
-                "HomeBtn", btnRow, "Kembali ke Main Menu", 25, VNTheme.SurfaceCard, VNTheme.SurfaceCardHover, VNTheme.TextPrimary,
+                "HomeBtn", btnRow, "Kembali ke Main Menu", 25, VNTheme.PetalFrost, VNTheme.PetalHover, VNTheme.IndigoBloom,
                 () =>
                 {
                     PlayClick();
                     endingRoot.SetActive(false);
                     OnReturnToMainMenu?.Invoke();
                 },
-                VNTheme.RoundedPillSprite
+                VNTheme.OutlinedPillSprite
             );
             homeBtn.GetComponent<RectTransform>().sizeDelta = new Vector2(360f, 62f);
 
@@ -930,21 +1110,15 @@ namespace BojongsoangStory
 
         private void CreateEndingStatCol(Transform parent, string cap, out UnityEngine.UI.Text valTxt, out UnityEngine.UI.Text subTxt)
         {
-            RectTransform col = VNTheme.CreateRect("Col_" + cap, parent);
-            UnityEngine.UI.VerticalLayoutGroup vl = col.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
-            vl.spacing = 6f;
-            vl.childControlWidth = true;
-            vl.childControlHeight = false;
-            vl.childForceExpandWidth = true;
+            UnityEngine.UI.Image col = VNTheme.CreatePanel("Col_" + cap, parent, VNTheme.PetalFrost, VNTheme.OutlinedCardSprite, false);
+            UnityEngine.UI.Text c = VNTheme.CreateText("Cap", col.transform, cap, 16, VNTheme.IndigoBloom, TextAnchor.UpperCenter, true, false);
+            VNTheme.StretchFull(c.rectTransform, 12f, 138f, 12f, 14f);
 
-            UnityEngine.UI.Text c = VNTheme.CreateText("Cap", col, cap, 16, VNTheme.TextMuted, TextAnchor.MiddleLeft, true, false);
-            c.rectTransform.sizeDelta = new Vector2(0f, 24f);
+            valTxt = VNTheme.CreateText("Val", col.transform, "-", 36, VNTheme.InkBlack, TextAnchor.MiddleCenter, true, false);
+            VNTheme.StretchFull(valTxt.rectTransform, 12f, 44f, 12f, 42f);
 
-            valTxt = VNTheme.CreateText("Val", col, "-", 34, Color.white, TextAnchor.MiddleLeft, true, true);
-            valTxt.rectTransform.sizeDelta = new Vector2(0f, 44f);
-
-            subTxt = VNTheme.CreateText("Sub", col, "", 17, VNTheme.TextSecondary, TextAnchor.MiddleLeft, false, false);
-            subTxt.rectTransform.sizeDelta = new Vector2(0f, 28f);
+            subTxt = VNTheme.CreateText("Sub", col.transform, "", 16, VNTheme.TextMutedLight, TextAnchor.LowerCenter, true, false);
+            VNTheme.StretchFull(subTxt.rectTransform, 12f, 14f, 12f, 136f);
         }
 
         public void ShowEndingSummary(EndingType type, string title, string description)
@@ -959,22 +1133,22 @@ namespace BojongsoangStory
             switch (type)
             {
                 case EndingType.GoodProposal:
-                    endingBadge.text = "★ GOOD ENDING (BONUS MELAMAR ALYA) ★";
+                    endingBadge.text = "★ GOOD ENDING (TRUE — BONUS MELAMAR) ★";
                     endingBadge.color = VNTheme.AccentRose;
                     break;
                 case EndingType.Good:
                     endingBadge.text = "✓ GOOD ENDING TERCAPAI";
-                    endingBadge.color = VNTheme.AccentEmerald;
+                    endingBadge.color = VNTheme.SageDeep;
                     break;
                 case EndingType.SuccessAtACost:
                 case EndingType.HumbleNewBeginning:
                 case EndingType.GraduatedWithLoss:
                     endingBadge.text = "◆ ENDING TERCAPAI (LULUS DENGAN KONSEKUENSI)";
-                    endingBadge.color = VNTheme.AccentAmber;
+                    endingBadge.color = VNTheme.IndigoBloom;
                     break;
                 case EndingType.DropOut:
                     endingBadge.text = "✕ ENDING: DROP OUT";
-                    endingBadge.color = VNTheme.AccentOrange;
+                    endingBadge.color = VNTheme.AccentDanger;
                     break;
                 default:
                     endingBadge.text = "✕ ENDING: THE WORST OUTCOME";
@@ -987,40 +1161,28 @@ namespace BojongsoangStory
 
             bool moneyOk = liveState.money >= GameConfig.TargetMoney;
             endMoneyVal.text = GameState.FormatRupiah(liveState.money);
-            endMoneyVal.color = moneyOk ? VNTheme.AccentEmerald : VNTheme.AccentDanger;
+            endMoneyVal.color = moneyOk ? VNTheme.SageDeep : VNTheme.AccentDanger;
             endMoneySub.text = moneyOk ? "✓ Target Rp400.000 Tercapai" : "✕ Target Rp400.000 Belum";
-            endMoneySub.color = moneyOk ? VNTheme.AccentEmerald : VNTheme.AccentDanger;
+            endMoneySub.color = moneyOk ? VNTheme.SageDeep : VNTheme.AccentDanger;
 
             bool thesisOk = liveState.thesis >= GameConfig.TargetThesis;
             endThesisVal.text = $"{liveState.thesis}%";
-            endThesisVal.color = thesisOk ? VNTheme.AccentEmerald : VNTheme.AccentDanger;
+            endThesisVal.color = thesisOk ? VNTheme.SageDeep : VNTheme.AccentDanger;
             endThesisSub.text = thesisOk ? "✓ Skripsi 100% Selesai" : "✕ Skripsi Belum 100%";
-            endThesisSub.color = thesisOk ? VNTheme.AccentEmerald : VNTheme.AccentDanger;
+            endThesisSub.color = thesisOk ? VNTheme.SageDeep : VNTheme.AccentDanger;
 
+            Sprite heartSpr = VNAssetRegistry.GetLoveHudIcon(liveState.love);
+            if (heartSpr != null) endLoveIcon.sprite = heartSpr;
             endLoveVal.text = $"{liveState.love}%";
-            endLoveVal.color = liveState.love >= GameConfig.TargetLoveGood ? VNTheme.AccentRose : VNTheme.AccentDanger;
-            if (liveState.love >= GameConfig.TargetLoveProposal)
-            {
-                endLoveSub.text = "★ 100% — Bonus Melamar Terbuka!";
-                endLoveSub.color = VNTheme.AccentRose;
-            }
-            else if (liveState.love >= GameConfig.TargetLoveGood)
-            {
-                endLoveSub.text = "✓ Target >= 50% Tercapai";
-                endLoveSub.color = VNTheme.AccentEmerald;
-            }
-            else
-            {
-                endLoveSub.text = "✕ Hubungan Berakhir (0%)";
-                endLoveSub.color = VNTheme.AccentDanger;
-            }
+            endLoveSub.text = VNAssetRegistry.GetLoveStatusLabel(liveState.love);
+            endLoveSub.color = liveState.love >= GameConfig.TargetLoveGood ? VNTheme.AccentRose : VNTheme.AccentDanger;
 
             endingRoot.SetActive(true);
             UpdateModalBlock();
         }
 
         // =====================================================================
-        // 7. MODALS: TARGET INFO, BACKLOG, SAVE/LOAD, SETTINGS, ABOUT
+        // 8. SHARED MODAL SHELL + BACKLOG, SAVE/LOAD, SETTINGS, ABOUT
         // =====================================================================
 
         private RectTransform CreateModalShell(Transform parent, string name, string title, float width, float height, out GameObject rootObj, Action onClose)
@@ -1029,75 +1191,43 @@ namespace BojongsoangStory
             VNTheme.StretchFull(dim.rectTransform);
             rootObj = dim.gameObject;
 
-            UnityEngine.UI.Image card = VNTheme.CreatePanel("ModalCard", dim.transform, VNTheme.SurfaceDeep, VNTheme.BorderedGlassSprite, true);
+            UnityEngine.UI.Image card = VNTheme.CreatePanel("ModalCard", dim.transform, VNTheme.PetalPaper, VNTheme.OutlinedCardSprite, true);
             card.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
             card.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             card.rectTransform.sizeDelta = new Vector2(width, height);
+            VNTheme.AddHardShadow(card.gameObject, 10f, -12f);
 
-            UnityEngine.UI.Text titleTxt = VNTheme.CreateText("ModalTitle", card.transform, title, 32, VNTheme.AccentGoldSoft, TextAnchor.MiddleLeft, true, true);
+            UnityEngine.UI.Text titleTxt = VNTheme.CreateText("ModalTitle", card.transform, title, 30, VNTheme.IndigoBloom, TextAnchor.MiddleLeft, true, false);
             titleTxt.rectTransform.anchorMin = new Vector2(0f, 1f);
             titleTxt.rectTransform.anchorMax = new Vector2(1f, 1f);
             titleTxt.rectTransform.pivot = new Vector2(0.5f, 1f);
-            titleTxt.rectTransform.offsetMin = new Vector2(38f, -74f);
+            titleTxt.rectTransform.offsetMin = new Vector2(38f, -76f);
             titleTxt.rectTransform.offsetMax = new Vector2(-196f, -24f);
 
             UnityEngine.UI.Button closeBtn = VNTheme.CreateStyledButton(
-                "CloseBtn", card.transform, "Tutup ✕", 20, VNTheme.SurfaceCard, VNTheme.AccentAmberDeep, Color.white,
+                "CloseBtn", card.transform, "Tutup ✕", 19, VNTheme.InkBlack, VNTheme.IndigoBloom, VNTheme.PetalFrost,
                 () => { PlayClick(); onClose?.Invoke(); },
-                VNTheme.RoundedPillSprite
+                VNTheme.RoundedPillSprite, TextAnchor.MiddleCenter, true, false
             );
             RectTransform crt = closeBtn.GetComponent<RectTransform>();
             crt.anchorMin = new Vector2(1f, 1f);
             crt.anchorMax = new Vector2(1f, 1f);
             crt.pivot = new Vector2(1f, 1f);
             crt.anchoredPosition = new Vector2(-34f, -26f);
-            crt.sizeDelta = new Vector2(138f, 46f);
+            crt.sizeDelta = new Vector2(138f, 44f);
 
-            UnityEngine.UI.Image rule = VNTheme.CreatePanel("Rule", card.transform, VNTheme.BorderSubtle, null, false);
+            UnityEngine.UI.Image rule = VNTheme.CreatePanel("Rule", card.transform, VNTheme.DrySage, null, false);
             rule.rectTransform.anchorMin = new Vector2(0f, 1f);
             rule.rectTransform.anchorMax = new Vector2(1f, 1f);
             rule.rectTransform.pivot = new Vector2(0.5f, 1f);
             rule.rectTransform.anchoredPosition = new Vector2(0f, -86f);
-            rule.rectTransform.sizeDelta = new Vector2(-72f, 2f);
+            rule.rectTransform.sizeDelta = new Vector2(-72f, 4f);
 
             RectTransform body = VNTheme.CreateRect("Body", card.transform);
             VNTheme.StretchFull(body, 38f, 34f, 38f, 106f);
 
             rootObj.SetActive(false);
             return body;
-        }
-
-        private void BuildTargetModal(Transform parent)
-        {
-            RectTransform body = CreateModalShell(parent, "TargetModal", "PANDUAN STATUS & TARGET ENDING", 1040f, 640f, out targetModalRoot, () =>
-            {
-                targetModalRoot.SetActive(false);
-                UpdateModalBlock();
-            });
-
-            targetLiveBody = VNTheme.CreateText("TargetText", body, "", 22, VNTheme.TextPrimary, TextAnchor.UpperLeft, false, false);
-            targetLiveBody.lineSpacing = 1.35f;
-            VNTheme.StretchFull(targetLiveBody.rectTransform);
-        }
-
-        public void OpenTargetModal()
-        {
-            if (liveState != null)
-            {
-                targetLiveBody.text =
-                    $"<b>Status Saat Ini (Day {liveState.day} — {GameState.GetSlotName(liveState.currentSlot)}):</b>\n" +
-                    $"• Uang: <b>{GameState.FormatRupiah(liveState.money)}</b>   (Target minimal Rp400.000 untuk kos & sidang)\n" +
-                    $"• Progres Skripsi: <b>{liveState.thesis}%</b>   (Target 100% — +18% per sesi)\n" +
-                    $"• Love Meter Alya: <b>{liveState.love}%</b>   (Cukup >= 50%, Bonus Melamar = 100%)\n\n" +
-                    "<b>Aturan Penting (Balancing Final v1.1):</b>\n" +
-                    "• Setiap hari (Day 1–6) memiliki 2 slot: Pagi–Siang dan Sore–Malam (aktivitas boleh diulang).\n" +
-                    "• Kerja Kurir (+Rp75.000) & Kerja Barista (+Rp75.000) memiliki gaji yang sama.\n" +
-                    "• Hangout Warnet khusus Slot 1 (-Rp30.000); Karaoke khusus Slot 2 (Rp0, namun Slot 1 besok hangus!).\n" +
-                    "• Event Date bersama Alya hadir di Day 2 & Day 5 Slot 2 (-Rp30.000, +30% Love; menolak -20% Love).\n" +
-                    "• Terdapat <b>6 Ending Final</b> di Day 7 berdasarkan kombinasi Uang, Skripsi, dan Love Meter.";
-            }
-            targetModalRoot.SetActive(true);
-            UpdateModalBlock();
         }
 
         private void BuildBacklogModal(Transform parent)
@@ -1141,21 +1271,19 @@ namespace BojongsoangStory
         public void OpenBacklogModal()
         {
             for (int i = backlogContent.childCount - 1; i >= 0; i--)
-            {
                 Destroy(backlogContent.GetChild(i).gameObject);
-            }
 
             IReadOnlyList<DialogueLogEntry> entries = dialogueUI != null ? dialogueUI.Backlog : null;
             if (entries == null || entries.Count == 0)
             {
-                VNTheme.CreateText("Empty", backlogContent, "Belum ada riwayat dialog.", 22, VNTheme.TextMuted, TextAnchor.MiddleCenter, false, false);
+                VNTheme.CreateText("Empty", backlogContent, "Belum ada riwayat dialog.", 22, VNTheme.TextMutedLight, TextAnchor.MiddleCenter, false, false);
             }
             else
             {
                 for (int i = 0; i < entries.Count; i++)
                 {
                     DialogueLogEntry e = entries[i];
-                    UnityEngine.UI.Image item = VNTheme.CreatePanel($"Log_{i}", backlogContent, VNTheme.SurfaceCard, VNTheme.RoundedCardSprite, false);
+                    UnityEngine.UI.Image item = VNTheme.CreatePanel($"Log_{i}", backlogContent, VNTheme.PetalFrost, VNTheme.OutlinedCardSprite, false);
                     UnityEngine.UI.VerticalLayoutGroup vl = item.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
                     vl.padding = new RectOffset(20, 20, 12, 12);
                     vl.spacing = 4f;
@@ -1166,7 +1294,7 @@ namespace BojongsoangStory
 
                     UnityEngine.UI.Text spk = VNTheme.CreateText("Spk", item.transform, e.speaker, 19, e.speakerColor, TextAnchor.MiddleLeft, true, false);
                     spk.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
-                    UnityEngine.UI.Text txt = VNTheme.CreateText("Txt", item.transform, e.text, 22, VNTheme.TextPrimary, TextAnchor.UpperLeft, false, false);
+                    UnityEngine.UI.Text txt = VNTheme.CreateText("Txt", item.transform, e.text, 22, VNTheme.InkBlack, TextAnchor.UpperLeft, false, false);
                     txt.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
                 }
             }
@@ -1208,9 +1336,7 @@ namespace BojongsoangStory
         private void RefreshSaveLoadGrid()
         {
             for (int i = saveLoadGrid.childCount - 1; i >= 0; i--)
-            {
                 Destroy(saveLoadGrid.GetChild(i).gameObject);
-            }
 
             for (int slot = 1; slot <= VNSaveManager.MaxSlots; slot++)
             {
@@ -1224,16 +1350,16 @@ namespace BojongsoangStory
                     saveLoadGrid,
                     "",
                     22,
-                    canClick ? VNTheme.SurfaceCard : VNTheme.SurfaceDisabled,
-                    canClick ? VNTheme.SurfaceCardHover : VNTheme.SurfaceDisabled,
-                    Color.white,
+                    canClick ? VNTheme.PetalFrost : VNTheme.SurfaceDisabled,
+                    canClick ? VNTheme.PetalHover : VNTheme.SurfaceDisabled,
+                    VNTheme.InkBlack,
                     () =>
                     {
                         PlayClick();
                         if (isSaveMode)
                         {
                             VNSaveManager.SaveSlot(slotIdx, liveState);
-                            ShowToast($"Tersimpan di Slot {slotIdx}!", VNTheme.AccentEmerald);
+                            ShowToast($"Tersimpan di Slot {slotIdx}!", VNTheme.DrySage);
                             RefreshSaveLoadGrid();
                         }
                         else if (hasData)
@@ -1245,15 +1371,15 @@ namespace BojongsoangStory
                             OnLoadGameState?.Invoke(saved);
                         }
                     },
-                    VNTheme.BorderedGlassSprite
+                    VNTheme.OutlinedCardSprite
                 );
                 btn.interactable = canClick;
 
                 RectTransform rt = btn.GetComponent<RectTransform>();
-                UnityEngine.UI.Text head = VNTheme.CreateText("Head", rt, $"SLOT {slotIdx}", 22, hasData ? VNTheme.AccentAmber : VNTheme.TextMuted, TextAnchor.UpperLeft, true, false);
+                UnityEngine.UI.Text head = VNTheme.CreateText("Head", rt, $"SLOT {slotIdx}", 22, hasData ? VNTheme.IndigoBloom : VNTheme.TextMutedLight, TextAnchor.UpperLeft, true, false);
                 VNTheme.StretchFull(head.rectTransform, 22f, 108f, 220f, 16f);
 
-                UnityEngine.UI.Text timeTxt = VNTheme.CreateText("Time", rt, hasData ? saved.saveTimestamp : "Kosong", 17, VNTheme.TextMuted, TextAnchor.UpperRight, false, false);
+                UnityEngine.UI.Text timeTxt = VNTheme.CreateText("Time", rt, hasData ? saved.saveTimestamp : "Kosong", 17, VNTheme.TextMutedLight, TextAnchor.UpperRight, false, false);
                 VNTheme.StretchFull(timeTxt.rectTransform, 140f, 110f, 22f, 18f);
 
                 UnityEngine.UI.Text desc = VNTheme.CreateText(
@@ -1261,7 +1387,7 @@ namespace BojongsoangStory
                     rt,
                     hasData ? saved.summaryText : (isSaveMode ? "Klik untuk menyimpan progres di slot ini." : "Belum ada data tersimpan."),
                     19,
-                    hasData ? VNTheme.TextPrimary : VNTheme.TextDisabled,
+                    hasData ? VNTheme.InkBlack : VNTheme.TextDisabled,
                     TextAnchor.MiddleLeft,
                     false,
                     false
@@ -1272,7 +1398,7 @@ namespace BojongsoangStory
 
         private void BuildSettingsModal(Transform parent)
         {
-            RectTransform body = CreateModalShell(parent, "SettingsModal", "PENGATURAN (SETTINGS)", 880f, 600f, out settingsModalRoot, () =>
+            RectTransform body = CreateModalShell(parent, "SettingsModal", "PENGATURAN (OPTIONS)", 880f, 600f, out settingsModalRoot, () =>
             {
                 VNSaveManager.SaveSettings(settings);
                 settingsModalRoot.SetActive(false);
@@ -1285,27 +1411,27 @@ namespace BojongsoangStory
             vl.childControlHeight = false;
             vl.childForceExpandWidth = true;
 
-            bgmSlider = CreateSliderRow(body, "Volume Musik (BGM)", 0f, 1f, settings.bgmVolume, out bgmPctTxt, v =>
+            CreateSliderRow(body, "Volume Musik (BGM)", 0f, 1f, settings.bgmVolume, out bgmPctTxt, v =>
             {
                 settings.bgmVolume = v;
                 bgmPctTxt.text = $"{Mathf.RoundToInt(v * 100)}%";
                 audioManager?.ApplySettings(settings);
             });
 
-            sfxSlider = CreateSliderRow(body, "Volume Efek Suara (SFX)", 0f, 1f, settings.sfxVolume, out sfxPctTxt, v =>
+            CreateSliderRow(body, "Volume Efek Suara (SFX)", 0f, 1f, settings.sfxVolume, out sfxPctTxt, v =>
             {
                 settings.sfxVolume = v;
                 sfxPctTxt.text = $"{Mathf.RoundToInt(v * 100)}%";
                 audioManager?.ApplySettings(settings);
             });
 
-            speedSlider = CreateSliderRow(body, "Kecepatan Teks Dialog", 20f, 100f, settings.charsPerSecond, out speedValTxt, v =>
+            CreateSliderRow(body, "Kecepatan Teks Dialog", 20f, 100f, settings.charsPerSecond, out speedValTxt, v =>
             {
                 settings.charsPerSecond = v;
                 speedValTxt.text = $"{Mathf.RoundToInt(v)} ch/s";
             });
 
-            autoSlider = CreateSliderRow(body, "Jeda Mode Auto", 0.6f, 4.0f, settings.autoDelaySeconds, out autoValTxt, v =>
+            CreateSliderRow(body, "Jeda Mode Auto", 0.6f, 4.0f, settings.autoDelaySeconds, out autoValTxt, v =>
             {
                 settings.autoDelaySeconds = v;
                 autoValTxt.text = $"{v:0.1} dtk";
@@ -1318,9 +1444,9 @@ namespace BojongsoangStory
                 body,
                 "Kembali ke Main Menu",
                 23,
-                new Color(0.32f, 0.12f, 0.16f, 0.92f),
-                new Color(0.55f, 0.16f, 0.22f, 0.96f),
-                Color.white,
+                VNTheme.IndigoBloom,
+                VNTheme.IndigoDeep,
+                VNTheme.PetalFrost,
                 () =>
                 {
                     PlayClick();
@@ -1328,7 +1454,7 @@ namespace BojongsoangStory
                     settingsModalRoot.SetActive(false);
                     OnReturnToMainMenu?.Invoke();
                 },
-                VNTheme.RoundedPillSprite
+                VNTheme.OutlinedPillSprite
             );
             retBtn.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 58f);
             returnMenuBtnObj = retBtn.gameObject;
@@ -1346,10 +1472,10 @@ namespace BojongsoangStory
             RectTransform row = VNTheme.CreateRect("Row_" + label, parent);
             row.sizeDelta = new Vector2(0f, 68f);
 
-            UnityEngine.UI.Text lbl = VNTheme.CreateText("Lbl", row, label, 22, VNTheme.TextPrimary, TextAnchor.UpperLeft, true, false);
+            UnityEngine.UI.Text lbl = VNTheme.CreateText("Lbl", row, label, 22, VNTheme.InkBlack, TextAnchor.UpperLeft, true, false);
             VNTheme.StretchFull(lbl.rectTransform, 0f, 36f, 140f, 0f);
 
-            valueText = VNTheme.CreateText("Val", row, "", 21, VNTheme.AccentGoldSoft, TextAnchor.UpperRight, true, false);
+            valueText = VNTheme.CreateText("Val", row, "", 21, VNTheme.IndigoBloom, TextAnchor.UpperRight, true, false);
             VNTheme.StretchFull(valueText.rectTransform, 200f, 36f, 0f, 0f);
 
             RectTransform sliderRt = VNTheme.CreateRect("Slider", row);
@@ -1363,7 +1489,7 @@ namespace BojongsoangStory
             slider.minValue = min;
             slider.maxValue = max;
 
-            UnityEngine.UI.Image bg = VNTheme.CreatePanel("Bg", sliderRt, new Color(0.16f, 0.22f, 0.34f, 1f), VNTheme.RoundedPillSprite, false);
+            UnityEngine.UI.Image bg = VNTheme.CreatePanel("Bg", sliderRt, VNTheme.DrySage, VNTheme.RoundedPillSprite, false);
             bg.rectTransform.anchorMin = new Vector2(0f, 0.25f);
             bg.rectTransform.anchorMax = new Vector2(1f, 0.75f);
             bg.rectTransform.offsetMin = Vector2.zero;
@@ -1371,13 +1497,13 @@ namespace BojongsoangStory
 
             RectTransform fillArea = VNTheme.CreateRect("FillArea", sliderRt);
             VNTheme.StretchFull(fillArea, 0f, 6f, 0f, 6f);
-            UnityEngine.UI.Image fill = VNTheme.CreatePanel("Fill", fillArea, VNTheme.AccentAmber, VNTheme.RoundedPillSprite, false);
+            UnityEngine.UI.Image fill = VNTheme.CreatePanel("Fill", fillArea, VNTheme.IndigoBloom, VNTheme.RoundedPillSprite, false);
             VNTheme.StretchFull(fill.rectTransform);
             slider.fillRect = fill.rectTransform;
 
             RectTransform handleArea = VNTheme.CreateRect("HandleArea", sliderRt);
             VNTheme.StretchFull(handleArea, 10f, 0f, 10f, 0f);
-            UnityEngine.UI.Image handle = VNTheme.CreatePanel("Handle", handleArea, Color.white, VNTheme.RoundedPillSprite, true);
+            UnityEngine.UI.Image handle = VNTheme.CreatePanel("Handle", handleArea, VNTheme.InkBlack, VNTheme.RoundedPillSprite, true);
             handle.rectTransform.sizeDelta = new Vector2(24f, 24f);
             slider.handleRect = handle.rectTransform;
             slider.targetGraphic = handle;
@@ -1412,7 +1538,7 @@ namespace BojongsoangStory
                 "Kisah Kevin Nugraha, mahasiswa Informatika semester 14 di kawasan Bojongsoang yang berjuang menuntaskan skripsinya, bekerja paruh waktu sebagai Kurir atau Barista, serta menjaga hubungannya dengan Alya Kinanti dalam tujuh hari yang menentukan.\n\n" +
                 "<i>Every choice shapes Kevin's story.</i>",
                 22,
-                VNTheme.TextSecondary,
+                VNTheme.InkBlack,
                 TextAnchor.UpperLeft,
                 false,
                 false

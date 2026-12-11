@@ -194,7 +194,7 @@ namespace BojongsoangStory
             // Update drifting bokeh motes
             Color moteTint = horrorMode
                 ? new Color(0.75f, 0.88f, 1f, 1f)
-                : new Color(1f, 0.89f, 0.65f, 1f);
+                : new Color(1f, 0.78f, 0.96f, 1f);
 
             for (int i = 0; i < motes.Count; i++)
             {
